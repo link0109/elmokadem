@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELMOKADEM | لوحة الإدارة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --card: rgba(24, 24, 24, 0.9);
+      --border: rgba(212, 175, 55, 0.28);
+      --gold: #d4af37;
+      --gold-light: #f3d576;
+      --text: #f5f5f5;
+      --muted: #9ca3af;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+
+    /* شاشة القفل */
+    #loginScreen {
+      position: fixed; inset: 0; background: #050505; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+    }
+    .brand-logo { font-family: 'Cinzel', serif; color: var(--gold); font-size: 2rem; letter-spacing: 3px; margin-bottom: 8px; }
+    .login-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px; width: 100%; max-width: 360px; text-align: center;
+    }
+    .pin-input {
+      width: 100%; padding: 14px; margin: 16px 0; border-radius: 10px; border: 1px solid var(--border);
+      background: #111; color: var(--gold); font-size: 1.4rem; text-align: center; letter-spacing: 8px;
+    }
+
+    header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(10,10,10,0.95); position: sticky; top: 0; z-index: 50;
+    }
+    header h1 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.25rem; letter-spacing: 2px; }
+    .sync-btn {
+      background: rgba(212,175,55,0.15); color: var(--gold); border: 1px solid var(--gold);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 700;
+    }
+
+    .tabs { display: flex; gap: 8px; padding: 14px 16px; max-width: 900px; margin: 0 auto; }
+    .tab-btn {
+      flex: 1; padding: 11px 6px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 0.88rem;
+    }
+    .tab-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* التقويم */
+    .cal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .cal-nav {
+      background: #1a1a1a; border: 1px solid var(--border); color: var(--gold);
+      width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 1.1rem;
+    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-day-name { text-align: center; color: var(--gold); font-size: 0.8rem; padding: 6px 0; font-weight: 700; }
+    .cal-cell {
+      aspect-ratio: 1 / 1.05; background: var(--card); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px; padding: 5px; cursor: pointer; display: flex; flex-direction: column;
+      justify-content: space-between; align-items: center;
+    }
+    .cal-cell:hover { border-color: var(--gold); }
+    .cal-cell.empty { background: transparent; border: none; cursor: default; }
+    .cal-cell.today { border: 1.5px solid var(--gold); }
+    .cal-cell.has-booking { background: rgba(212, 175, 55, 0.18); border-color: var(--gold); }
+    .day-num { font-size: 0.95rem; font-weight: 700; }
+    .booking-badge {
+      font-size: 0.65rem; background: var(--gold); color: #000; padding: 1px 5px;
+      border-radius: 5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* الإحصائيات */
+    select, input {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #141414; color: var(--text); font-size: 0.95rem; outline: none;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .stat-title { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--gold); }
+    .stat-val.green { color: var(--success); }
+    .stat-val.red { color: var(--danger); }
+
+    /* البحث والعملاء */
+    .client-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .client-info h3 { font-size: 1.05rem; color: var(--gold-light); }
+    .client-info p { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+    .btn { padding: 9px 14px; border-radius: 9px; border: none; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+    .btn-whatsapp { background: #25D366; color: #fff; text-decoration: none; display: inline-block; text-align: center; }
+
+    /* النوافذ المنبثقة */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #121212; border: 1px solid var(--gold); border-radius: 18px;
+      width: 100%; max-width: 470px; max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--gold-light); margin-bottom: 4px; }
+    .money-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .rem-box {
+      background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4);
+      padding: 10px; border-radius: 10px; text-align: center; font-weight: 800; color: var(--danger);
+    }
+    .rem-box.settled { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.4); color: var(--success); }
+    .booking-item-box { background: #1a1a1a; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .loader { text-align: center; padding: 25px; color: var(--gold); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة القفل -->
+  <div id="loginScreen">
+    <div class="brand-logo">ELMOKADEM</div>
+    <p style="color: var(--muted); margin-bottom: 18px; font-size: 0.9rem;">لوحة إدارة الحجوزات والحسابات</p>
+    <div class="login-box">
+      <label style="color: var(--gold-light); font-size: 0.9rem;">الرقم السري للإدارة</label>
+      <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
+      <button class="btn btn-gold" style="width: 100%; padding: 12px;" onclick="checkPin()">دخول</button>
+      <p id="pinError" style="color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none;">الرقم السري غير صحيح</p>
+    </div>
+  </div>
+
+  <header>
+    <h1>ELMOKADEM ADMIN</h1>
+    <button class="sync-btn" onclick="fetchBookings()">🔄 تحديث</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('calendarTab', this)">📅 التقويم</button>
+    <button class="tab-btn" onclick="switchTab('statsTab', this)">📊 الإحصائيات</button>
+    <button class="tab-btn" onclick="switchTab('searchTab', this)">🔍 العملاء</button>
+  </div>
+
+  <div class="container">
+    <div id="loader" class="loader">جاري تحميل الحجوزات من الشيت...</div>
+
+    <!-- 1. التقويم -->
+    <div id="calendarTab" class="section active">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="changeMonth(-1)">❯</button>
+        <h2 id="monthYearLabel" style="font-size: 1.1rem; color: var(--gold);"></h2>
+        <button class="cal-nav" onclick="changeMonth(1)">❮</button>
+      </div>
+      <div class="cal-grid" id="calDayNames"></div>
+      <div class="cal-grid" id="calDays"></div>
+    </div>
+
+    <!-- 2. الإحصائيات -->
+    <div id="statsTab" class="section">
+      <select id="statsMonthSelect" onchange="renderStats()"></select>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">عدد الحجوزات</div>
+          <div class="stat-val" id="statCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">إجمالي المتفق عليه</div>
+          <div class="stat-val" id="statTotal">0 ج.م</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">إجمالي المدفوع</div>
+          <div class="stat-val green" id="statPaid">0 ج.م</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">المتبقي عند العملاء</div>
+          <div class="stat-val red" id="statRem">0 ج.م</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. البحث -->
+    <div id="searchTab" class="section">
+      <input type="text" id="searchInput" placeholder="ابحث باسم العميل أو رقم الموبايل..." oninput="renderSearch()" />
+      <div id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- تفاصيل اليوم -->
+  <div class="modal-overlay" id="dayModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="dayModalTitle" style="color: var(--gold);">تفاصيل اليوم</h3>
+        <button class="close-btn" onclick="closeModal('dayModal')">&times;</button>
+      </div>
+      <div id="dayBookingsList"></div>
+      <button class="btn btn-outline" style="width: 100%; margin-top: 8px;" onclick="openBookingForm()">+ إضافة حجز جديد في هذا اليوم</button>
+    </div>
+  </div>
+
+  <!-- فورم إضافة / تعديل -->
+  <div class="modal-overlay" id="formModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="formModalTitle" style="color: var(--gold);">بيانات الحجز</h3>
+        <button class="close-btn" onclick="closeModal('formModal')">&times;</button>
+      </div>
+      <input type="hidden" id="editRowIndex" />
+      <div class="form-group">
+        <label>اسم العميل</label>
+        <input type="text" id="fName" placeholder="مثال: محمد أحمد" />
+      </div>
+      <div class="form-group">
+        <label>رقم الموبايل</label>
+        <input type="tel" id="fPhone" placeholder="010xxxxxxxx" />
+      </div>
+      <div class="form-group">
+        <label>التاريخ (يوم/شهر مثل 10/12)</label>
+        <input type="text" id="fDate" placeholder="10/12" />
+      </div>
+      <div class="form-group">
+        <label>نوع المناسبة</label>
+        <input type="text" id="fEvent" placeholder="فرح / خطوبة / سيشن" />
+      </div>
+      <div class="form-group">
+        <label>المكان / القاعة</label>
+        <input type="text" id="fLocation" placeholder="اسم القاعة أو المكان" />
+      </div>
+      <div class="money-row form-group">
+        <div>
+          <label>المتفق عليه</label>
+          <input type="number" id="fTotal" value="0" oninput="calcRemaining()" />
+        </div>
+        <div>
+          <label>المدفوع</label>
+          <input type="number" id="fPaid" value="0" oninput="calcRemaining()" />
+        </div>
+        <div>
+          <label>المتبقي</label>
+          <div id="fRemDisplay" class="rem-box">0</div>
+        </div>
+      </div>
+      <button class="btn btn-gold" id="saveBtn" style="width: 100%; padding: 12px; font-size: 1rem;" onclick="saveBooking()">💾 حفظ في الشيت</button>
+    </div>
+  </div>
+
+  <!-- ملف العميل -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="color: var(--gold);">📂 ملف العميل</h3>
+        <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
+      </div>
+      <div id="profileContent"></div>
+    </div>
+  </div>
+
+<script>
+  // ضع رابط Google Apps Script Web App الخاص بك هنا:
+  const SCRIPT_URL = "ضع_رابط_الاسكريبت_هنا";
+  const ADMIN_PIN = "2026"; // الرقم السري للدخول
+
+  let allBookings = [];
+  let currentDate = new Date();
+  let selectedDayMonth = "";
+
+  const arabicMonths = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  const dayNames = ["سبت", "أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة"];
+
+  function checkPin() {
+    if (document.getElementById("pinInput").value === ADMIN_PIN) {
+      sessionStorage.setItem("elmokadem_auth", "1");
+      document.getElementById("loginScreen").style.display = "none";
+      initApp();
+    } else {
+      document.getElementById("pinError").style.display = "block";
+    }
+  }
+  document.getElementById("pinInput").addEventListener("keyup", e => { if (e.key === "Enter") checkPin(); });
+
+  window.onload = () => {
+    if (sessionStorage.getItem("elmokadem_auth") === "1") {
+      document.getElementById("loginScreen").style.display = "none";
+      initApp();
+    }
+  };
+
+  function initApp() {
+    document.getElementById("calDayNames").innerHTML = dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join("");
+    populateMonthFilter();
+    fetchBookings();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  async function fetchBookings() {
+    const loader = document.getElementById("loader");
+    loader.style.display = "block";
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      allBookings = Array.isArray(data) ? data : [];
+      renderCalendar();
+      renderStats();
+      renderSearch();
+    } catch (err) {
+      alert("تعذر الاتصال بالشيت، تأكد من وضع رابط الـ Script الصحيح.");
+    } finally {
+      loader.style.display = "none";
+    }
+  }
+
+  // استخراج صيغة يوم/شهر (DD/MM) لمطابقة نظام شيتك القديم
+  function getDayMonth(dateStr) {
+    if (!dateStr) return "";
+    if (dateStr.includes("/")) {
+      const p = dateStr.split("/");
+      return `${p[0].padStart(2, "0")}/${p[1].padStart(2, "0")}`;
+    }
+    if (dateStr.includes("-")) {
+      const p = dateStr.split("-");
+      return `${p[2].slice(0,2)}/${p[1]}`;
+    }
+    return dateStr;
+  }
+
+  // 1. التقويم
+  function changeMonth(step) {
+    currentDate.setMonth(currentDate.getMonth() + step);
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    document.getElementById("monthYearLabel").innerText = `${arabicMonths[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const startOffset = (firstDay + 1) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    const todayDM = `${String(today.getDate()).padStart(2, "0")}/${String(today.getMonth() + 1).padStart(2, "0")}`;
+
+    let html = "";
+    for (let i = 0; i < startOffset; i++) html += `<div class="cal-cell empty"></div>`;
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dm = `${String(day).padStart(2, "0")}/${String(month + 1).padStart(2, "0")}`;
+      const dayBookings = allBookings.filter(b => getDayMonth(b.date) === dm);
+      const hasBooking = dayBookings.length > 0;
+      const isToday = dm === todayDM && month === today.getMonth();
+
+      let badgeHtml = "";
+      if (hasBooking) {
+        badgeHtml = dayBookings.length === 1
+          ? `<div class="booking-badge">${dayBookings[0].name.split(" ")[0]}</div>`
+          : `<div class="booking-badge">${dayBookings.length} حجوزات</div>`;
+      }
+
+      html += `
+        <div class="cal-cell ${hasBooking ? 'has-booking' : ''} ${isToday ? 'today' : ''}" onclick="openDayDetails('${dm}')">
+          <span class="day-num">${day}</span>
+          ${badgeHtml}
+        </div>
+      `;
+    }
+    document.getElementById("calDays").innerHTML = html;
+  }
+
+  function openDayDetails(dm) {
+    selectedDayMonth = dm;
+    const bookings = allBookings.filter(b => getDayMonth(b.date) === dm);
+
+    document.getElementById("dayModalTitle").innerText = `حجوزات يوم ${dm}`;
+    const listEl = document.getElementById("dayBookingsList");
+
+    if (bookings.length === 0) {
+      listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding: 15px 0;">لا توجد حجوزات في هذا اليوم.</p>`;
+    } else {
+      listEl.innerHTML = bookings.map(b => {
+        const rem = (Number(b.total) || 0) - (Number(b.paid) || 0);
+        return `
+          <div class="booking-item-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:var(--gold); font-size:1.05rem;">${b.name}</strong>
+              <span style="font-size:0.8rem; background:#222; padding:3px 8px; border-radius:6px;">${b.event || "حجز"}</span>
+            </div>
+            <p style="font-size:0.85rem; color:var(--muted); margin: 6px 0;">📍 ${b.location || "غير محدد"} | 📞 ${b.phone || "-"}</p>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; background:#111; padding:8px; border-radius:8px; margin:8px 0;">
+              <span>المتفق: <b>${b.total}</b></span>
+              <span style="color:var(--success)">المدفوع: <b>${b.paid}</b></span>
+              <span style="color:var(--danger)">المتبقي: <b>${rem}</b></span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-gold" style="flex:1;" onclick='editBooking(${JSON.stringify(b)})'>✏️ تعديل الحساب</button>
+              <button class="btn btn-outline" onclick='openClientProfile(${JSON.stringify(b)})'>ملف العميل</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    document.getElementById("dayModal").classList.add("open");
+  }
+
+  function openBookingForm() {
+    closeModal("dayModal");
+    document.getElementById("formModalTitle").innerText = "إضافة حجز جديد";
+    document.getElementById("editRowIndex").value = "";
+    document.getElementById("fName").value = "";
+    document.getElementById("fPhone").value = "";
+    document.getElementById("fDate").value = selectedDayMonth;
+    document.getElementById("fEvent").value = "";
+    document.getElementById("fLocation").value = "";
+    document.getElementById("fTotal").value = 0;
+    document.getElementById("fPaid").value = 0;
+    calcRemaining();
+    document.getElementById("formModal").classList.add("open");
+  }
+
+  function editBooking(b) {
+    closeModal("dayModal");
+    closeModal("profileModal");
+    document.getElementById("formModalTitle").innerText = `تعديل: ${b.name}`;
+    document.getElementById("editRowIndex").value = b.rowIndex;
+    document.getElementById("fName").value = b.name;
+    document.getElementById("fPhone").value = b.phone;
+    document.getElementById("fDate").value = getDayMonth(b.date);
+    document.getElementById("fEvent").value = b.event;
+    document.getElementById("fLocation").value = b.location;
+    document.getElementById("fTotal").value = b.total;
+    document.getElementById("fPaid").value = b.paid;
+    calcRemaining();
+    document.getElementById("formModal").classList.add("open");
+  }
+
+  function calcRemaining() {
+    const total = Number(document.getElementById("fTotal").value) || 0;
+    const paid = Number(document.getElementById("fPaid").value) || 0;
+    const rem = total - paid;
+    const box = document.getElementById("fRemDisplay");
+    box.innerText = rem + " ج.م";
+    box.className = rem <= 0 ? "rem-box settled" : "rem-box";
+  }
+
+  async function saveBooking() {
+    const btn = document.getElementById("saveBtn");
+    const name = document.getElementById("fName").value.trim();
+    if (!name) return alert("اكتب اسم العميل أولاً");
+
+    const rowIndex = document.getElementById("editRowIndex").value;
+    const payload = {
+      action: rowIndex ? "admin_update" : "admin_add",
+      rowIndex: rowIndex,
+      name: name,
+      phone: document.getElementById("fPhone").value.trim(),
+      date: document.getElementById("fDate").value.trim(),
+      event: document.getElementById("fEvent").value.trim(),
+      location: document.getElementById("fLocation").value.trim(),
+      total: Number(document.getElementById("fTotal").value) || 0,
+      paid: Number(document.getElementById("fPaid").value) || 0
+    };
+
+    btn.innerText = "جاري الحفظ...";
+    btn.disabled = true;
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(payload)
+      });
+      closeModal("formModal");
+      setTimeout(fetchBookings, 1200);
+    } catch (e) {
+      alert("حدث خطأ أثناء الحفظ");
+    } finally {
+      btn.innerText = "💾 حفظ في الشيت";
+      btn.disabled = false;
+    }
+  }
+
+  // 2. الإحصائيات
+  function populateMonthFilter() {
+    const sel = document.getElementById("statsMonthSelect");
+    const curMonth = new Date().getMonth() + 1;
+    let opts = `<option value="all">كل الشهور (الإجمالي العام)</option>`;
+    arabicMonths.forEach((m, idx) => {
+      const mNum = String(idx + 1).padStart(2, "0");
+      opts += `<option value="${mNum}" ${idx + 1 === curMonth ? "selected" : ""}>شهر ${m} (${mNum})</option>`;
+    });
+    sel.innerHTML = opts;
+  }
+
+  function renderStats() {
+    const selectedM = document.getElementById("statsMonthSelect").value;
+    const filtered = allBookings.filter(b => {
+      if (selectedM === "all") return true;
+      const dm = getDayMonth(b.date);
+      return dm.split("/")[1] === selectedM;
+    });
+
+    let totalSum = 0, paidSum = 0, remSum = 0;
+    filtered.forEach(b => {
+      const t = Number(b.total) || 0;
+      const p = Number(b.paid) || 0;
+      totalSum += t;
+      paidSum += p;
+      remSum += (t - p);
+    });
+
+    document.getElementById("statCount").innerText = filtered.length;
+    document.getElementById("statTotal").innerText = totalSum.toLocaleString() + " ج.م";
+    document.getElementById("statPaid").innerText = paidSum.toLocaleString() + " ج.م";
+    document.getElementById("statRem").innerText = remSum.toLocaleString() + " ج.م";
+  }
+
+  // 3. البحث وملف العميل
+  function renderSearch() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const resEl = document.getElementById("searchResults");
+    const list = allBookings.filter(b => b.name.toLowerCase().includes(q) || (b.phone && b.phone.includes(q)));
+
+    if (list.length === 0) {
+      resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا توجد نتائج مطابقة</p>`;
+      return;
+    }
+
+    resEl.innerHTML = list.map(b => `
+      <div class="client-card">
+        <div class="client-info">
+          <h3>${b.name}</h3>
+          <p>📅 ${getDayMonth(b.date)} | 📞 ${b.phone || "بدون رقم"}</p>
+        </div>
+        <button class="btn btn-gold" onclick='openClientProfile(${JSON.stringify(b)})'>ملف العميل</button>
+      </div>
+    `).join("");
+  }
+
+  function openClientProfile(b) {
+    const rem = (Number(b.total) || 0) - (Number(b.paid) || 0);
+    const cleanPhone = (b.phone || "").replace(/\D/g, "");
+    const waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
+
+    document.getElementById("profileContent").innerHTML = `
+      <div style="line-height: 2; font-size: 0.95rem;">
+        <p><strong>👤 الاسم:</strong> ${b.name}</p>
+        <p><strong>📞 الموبايل:</strong> ${b.phone || "غير مسجل"}</p>
+        <p><strong>📅 التاريخ:</strong> ${getDayMonth(b.date)}</p>
+        <p><strong>📸 المناسبة:</strong> ${b.event || "غير محدد"}</p>
+        <p><strong>📍 المكان:</strong> ${b.location || "غير محدد"}</p>
+        <hr style="border-color: var(--border); margin: 12px 0;" />
+        <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:8px; text-align:center; margin-bottom:16px;">
+          <div style="background:#1a1a1a; padding:10px; border-radius:10px;">
+            <div style="font-size:0.75rem; color:var(--muted);">المتفق عليه</div>
+            <div style="font-weight:800; color:var(--gold);">${b.total} ج.م</div>
+          </div>
+          <div style="background:#1a1a1a; padding:10px; border-radius:10px;">
+            <div style="font-size:0.75rem; color:var(--muted);">المدفوع</div>
+            <div style="font-weight:800; color:var(--success);">${b.paid} ج.م</div>
+          </div>
+          <div style="background:#1a1a1a; padding:10px; border-radius:10px;">
+            <div style="font-size:0.75rem; color:var(--muted);">المتبقي</div>
+            <div style="font-weight:800; color:var(--danger);">${rem} ج.م</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-outline" style="flex:1; text-align:center; text-decoration:none;">📞 اتصال</a>` : ""}
+          ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-whatsapp" style="flex:1;">💬 واتساب</a>` : ""}
+          <button class="btn btn-gold" style="width:100%; margin-top:6px;" onclick='editBooking(${JSON.stringify(b)})'>✏️ تعديل الحساب والبيانات</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("profileModal").classList.add("open");
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+</script>
+</body>
+</html>
