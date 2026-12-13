@@ -54,12 +54,18 @@
       padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 700;
     }
 
-    .tabs { display: flex; gap: 6px; padding: 12px 14px; max-width: 900px; margin: 0 auto; }
+    .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 12px 14px; max-width: 900px; margin: 0 auto; }
     .tab-btn {
-      flex: 1; padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 0.85rem;
+      padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 0.78rem;
+      display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
     }
     .tab-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+    .badge-count {
+      background: var(--danger); color: #fff; font-size: 0.68rem; padding: 1px 5px;
+      border-radius: 999px; font-weight: 800;
+    }
+    .tab-btn.active .badge-count { background: #000; color: var(--gold); }
 
     .container { max-width: 900px; margin: 0 auto; padding: 0 14px; width: 100%; }
     .section { display: none; width: 100%; }
@@ -104,15 +110,30 @@
     .stat-val.red { color: var(--danger); }
 
     /* البحث والعملاء */
+    .search-bar-wrap { display: flex; gap: 8px; align-items: center; }
+    .clear-search-btn {
+      background: #1f1f1f; border: 1px solid var(--border); color: var(--gold);
+      padding: 11px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.85rem; white-space: nowrap;
+    }
     .client-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 14px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .debt-card {
+      background: var(--card); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 14px;
+      padding: 14px; margin-top: 10px;
+    }
+    .debt-banner {
+      background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
     }
     .client-info { min-width: 0; flex: 1; }
     .client-info h3 { font-size: 1rem; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .client-info p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
     .btn { padding: 9px 12px; border-radius: 9px; border: none; font-weight: 700; cursor: pointer; font-size: 0.82rem; white-space: nowrap; }
     .btn-gold { background: var(--gold); color: #000; }
+    .btn-green { background: var(--success); color: #000; }
     .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
     .btn-whatsapp { background: #25D366; color: #fff; text-decoration: none; display: inline-block; text-align: center; }
 
@@ -164,6 +185,7 @@
 
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('calendarTab', this)">📅 التقويم</button>
+    <button class="tab-btn" onclick="switchTab('debtsTab', this)">💰 عليهم فلوس <span id="debtCountBadge" class="badge-count">0</span></button>
     <button class="tab-btn" onclick="switchTab('statsTab', this)">📊 الإحصائيات</button>
     <button class="tab-btn" onclick="switchTab('searchTab', this)">🔍 العملاء</button>
   </div>
@@ -182,7 +204,20 @@
       <div class="cal-grid" id="calDays"></div>
     </div>
 
-    <!-- 2. الإحصائيات -->
+    <!-- 2. قسم عليهم فلوس -->
+    <div id="debtsTab" class="section">
+      <div class="debt-banner">
+        <div>
+          <div style="font-size: 0.8rem; color: var(--muted);">إجمالي المتبقي عند جميع العملاء</div>
+          <div id="totalAllDebts" style="font-size: 1.25rem; font-weight: 800; color: var(--danger);">0 ج.م</div>
+        </div>
+        <div id="debtClientsCount" style="font-size: 0.85rem; color: var(--gold); font-weight: 700;">0 عميل</div>
+      </div>
+      <input type="text" id="debtSearchInput" placeholder="فلترة بالاسم أو التاريخ (مثلاً 25/03 أو أحمد)..." oninput="renderDebts()" />
+      <div id="debtsResults"></div>
+    </div>
+
+    <!-- 3. الإحصائيات -->
     <div id="statsTab" class="section">
       <div style="display:flex; gap:8px;">
         <select id="statsMonthSelect" onchange="renderStats()"></select>
@@ -211,9 +246,12 @@
       </div>
     </div>
 
-    <!-- 3. البحث -->
+    <!-- 4. البحث بالاسم أو الموبايل أو التاريخ -->
     <div id="searchTab" class="section">
-      <input type="text" id="searchInput" placeholder="ابحث باسم العميل أو رقم الموبايل..." oninput="renderSearch()" />
+      <div class="search-bar-wrap">
+        <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الموبايل أو التاريخ (مثل 15/04/2026)..." oninput="renderSearch()" />
+        <button class="clear-search-btn" onclick="clearSearch()">مسح</button>
+      </div>
       <div id="searchResults"></div>
     </div>
   </div>
@@ -230,7 +268,7 @@
     </div>
   </div>
 
-  <!-- فورم إضافة / تعديل -->
+  <!-- فورم إضافة / تعديل كامل -->
   <div class="modal-overlay" id="formModal">
     <div class="modal">
       <div class="modal-header">
@@ -276,6 +314,56 @@
     </div>
   </div>
 
+  <!-- نافذة تحصيل دفعة أو إضافة مبلغ على العميل -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="payModalTitle" style="color: var(--gold); font-size: 1.05rem;">💵 تحديث حساب العميل</h3>
+        <button class="close-btn" onclick="closeModal('paymentModal')">&times;</button>
+      </div>
+      <input type="hidden" id="payRowIndex" />
+      
+      <div style="background:#1a1a1a; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
+        <div style="font-weight:800; color:var(--gold-light); font-size:1rem; margin-bottom:6px;" id="payClientName"></div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; text-align:center; font-size:0.82rem;">
+          <div style="background:#111; padding:6px; border-radius:8px;">
+            <div style="color:var(--muted); font-size:0.72rem;">الكلي الحالي</div>
+            <strong id="payCurTotal" style="color:var(--gold);">0</strong>
+          </div>
+          <div style="background:#111; padding:6px; border-radius:8px;">
+            <div style="color:var(--muted); font-size:0.72rem;">المدفوع حالياً</div>
+            <strong id="payCurPaid" style="color:var(--success);">0</strong>
+          </div>
+          <div style="background:#111; padding:6px; border-radius:8px;">
+            <div style="color:var(--muted); font-size:0.72rem;">المتبقي حالياً</div>
+            <strong id="payCurRem" style="color:var(--danger);">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>➕ إضافة مبلغ على المتفق عليه (اختياري - لو زود باكدج أو صور)</label>
+        <input type="number" id="addExtraTotal" placeholder="0" oninput="previewPaymentUpdate()" />
+      </div>
+
+      <div class="form-group">
+        <label>💵 دفع قد إيه دلوقتي؟ (تحصيل دفعة جديدة)</label>
+        <input type="number" id="addNewPaid" placeholder="اكتب المبلغ المدفوع الآن..." oninput="previewPaymentUpdate()" />
+      </div>
+
+      <div style="background:#141414; border:1px dashed var(--gold); border-radius:12px; padding:12px; margin-bottom:14px; text-align:center;">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:4px;">الحساب الجديد بعد التحديث:</div>
+        <div style="display:flex; justify-content:space-around; font-size:0.88rem;">
+          <span>الكلي: <b id="prevNewTotal" style="color:var(--gold);">0</b></span>
+          <span>المدفوع: <b id="prevNewPaid" style="color:var(--success);">0</b></span>
+          <span>المتبقي: <b id="prevNewRem" style="color:var(--danger);">0</b></span>
+        </div>
+      </div>
+
+      <button class="btn btn-green" id="savePayBtn" style="width: 100%; padding: 12px; font-size: 1rem;" onclick="saveQuickPayment()">✅ تأكيد وحفظ في الشيت</button>
+    </div>
+  </div>
+
   <!-- ملف العميل -->
   <div class="modal-overlay" id="profileModal">
     <div class="modal">
@@ -291,7 +379,6 @@
   // ================= الإعدادات الأساسية =================
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec";
   const ADMIN_PIN = "2857";
-  const START_FROM_ROW = 126;
 
   let allBookings = [];
   let currentDate = new Date();
@@ -331,6 +418,13 @@
     btn.classList.add("active");
   }
 
+  function cleanNumber(val) {
+    if (typeof val === "number") return val;
+    if (!val) return 0;
+    const num = Number(String(val).replace(/[^0-9.-]/g, ""));
+    return isNaN(num) ? 0 : num;
+  }
+
   async function fetchBookings() {
     const loader = document.getElementById("loader");
     loader.style.display = "block";
@@ -339,10 +433,23 @@
       const data = await res.json();
       const raw = Array.isArray(data) ? data : [];
       
-      // تجاهل الصفوف القديمة حتى صف 127 والبدء من 128
-      allBookings = raw.filter(b => Number(b.rowIndex) > START_FROM_ROW);
+      // قراءة كل الحجوزات من بداية الجدول وتجاهل صفوف فواصل الشهور أو الصفوف الفارغة
+      allBookings = raw
+        .filter(b => {
+          if (!b || !b.name) return false;
+          const nameStr = String(b.name).trim();
+          if (!nameStr || nameStr.startsWith("شهر ") || nameStr === "الاسم") return false;
+          return parseBookingDate(b.date) !== null;
+        })
+        .map(b => ({
+          ...b,
+          total: cleanNumber(b.total),
+          paid: cleanNumber(b.paid)
+        }));
       
+      populateYearFilter();
       renderCalendar();
+      renderDebts();
       renderStats();
       renderSearch();
     } catch (err) {
@@ -359,12 +466,24 @@
       const parts = clean.split("/");
       const d = parseInt(parts[0], 10);
       const m = parseInt(parts[1], 10);
-      const y = parts.length === 3 ? parseInt(parts[2], 10) : 2026;
+      if (isNaN(d) || isNaN(m) || d < 1 || d > 31 || m < 1 || m > 12) return null;
+      let y;
+      if (parts.length === 3 && parts[2].trim()) {
+        y = parseInt(parts[2], 10);
+        if (y < 100) y += 2000;
+      } else {
+        // الشهور من 3 إلى 12 تخص 2026، والشهور 1 و 2 تخص 2027
+        y = (m >= 3 && m <= 12) ? 2026 : 2027;
+      }
       return { d, m, y };
     }
     if (clean.includes("-")) {
       const parts = clean.split("-");
-      return { y: parseInt(parts[0], 10), m: parseInt(parts[1], 10), d: parseInt(parts[2], 10) };
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (isNaN(d) || isNaN(m) || isNaN(y)) return null;
+      return { y, m, d };
     }
     return null;
   }
@@ -435,7 +554,7 @@
       listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding: 15px 0;">لا توجد حجوزات في هذا اليوم.</p>`;
     } else {
       listEl.innerHTML = bookings.map(b => {
-        const rem = (Number(b.total) || 0) - (Number(b.paid) || 0);
+        const rem = b.total - b.paid;
         return `
           <div class="booking-item-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap: 6px;">
@@ -448,15 +567,165 @@
               <span style="color:var(--success)">المدفوع: <b>${b.paid}</b></span>
               <span style="color:var(--danger)">المتبقي: <b>${rem}</b></span>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-gold" style="flex:1;" onclick='editBooking(${JSON.stringify(b)})'>✏️ تعديل الحساب</button>
-              <button class="btn btn-outline" onclick='openClientProfile(${JSON.stringify(b)})'>ملف العميل</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل / إضافة</button>
+              <button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل</button>
+              <button class="btn btn-outline" onclick="openProfileByRow(${b.rowIndex})">ملف العميل</button>
             </div>
           </div>
         `;
       }).join("");
     }
     document.getElementById("dayModal").classList.add("open");
+  }
+
+  // 2. قسم عليهم فلوس + نافذة تحصيل الدفعات السريعة
+  function renderDebts() {
+    const q = (document.getElementById("debtSearchInput")?.value || "").trim().toLowerCase();
+    const debtors = allBookings.filter(b => (b.total - b.paid) > 0);
+    
+    const totalDebtSum = debtors.reduce((acc, b) => acc + (b.total - b.paid), 0);
+    document.getElementById("debtCountBadge").innerText = debtors.length;
+    document.getElementById("totalAllDebts").innerText = totalDebtSum.toLocaleString() + " ج.م";
+    document.getElementById("debtClientsCount").innerText = debtors.length + " عميل";
+
+    const filtered = debtors.filter(b => {
+      const dispDate = formatDisplayDate(b.date);
+      const rawDate = String(b.date || "");
+      return b.name.toLowerCase().includes(q) ||
+             (b.phone && String(b.phone).includes(q)) ||
+             dispDate.includes(q) ||
+             rawDate.includes(q);
+    });
+
+    const resEl = document.getElementById("debtsResults");
+    if (filtered.length === 0) {
+      resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:25px;">لا يوجد عملاء عليهم مبالغ متبقية مطابقة 🎉</p>`;
+      return;
+    }
+
+    resEl.innerHTML = filtered.map(b => {
+      const rem = b.total - b.paid;
+      const cleanPhone = String(b.phone || "").replace(/\D/g, "");
+      const waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
+      return `
+        <div class="debt-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div class="client-info">
+              <h3>${b.name}</h3>
+              <p>📅 ${formatDisplayDate(b.date)} | 📸 ${b.event || "حجز"}</p>
+            </div>
+            <span style="background:rgba(239,68,68,0.18); color:var(--danger); border:1px solid rgba(239,68,68,0.4); padding:3px 9px; border-radius:8px; font-weight:800; font-size:0.85rem;">
+              باقي ${rem.toLocaleString()} ج.م
+            </span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; background:#111; padding:8px 10px; border-radius:8px; margin:10px 0;">
+            <span>المتفق: <b>${b.total} ج.م</b></span>
+            <span style="color:var(--success)">المدفوع: <b>${b.paid} ج.م</b></span>
+            <span style="color:var(--danger)">المتبقي: <b>${rem} ج.م</b></span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة / إضافة مبلغ</button>
+            ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-whatsapp">💬 واتساب</a>` : ""}
+            <button class="btn btn-outline" onclick="openProfileByRow(${b.rowIndex})">ملف</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openPaymentModalByRow(rowIndex) {
+    const b = allBookings.find(item => Number(item.rowIndex) === Number(rowIndex));
+    if (!b) return;
+    closeModal("dayModal");
+    closeModal("profileModal");
+
+    document.getElementById("payRowIndex").value = b.rowIndex;
+    document.getElementById("payClientName").innerText = `${b.name} (${formatDisplayDate(b.date)})`;
+    document.getElementById("payCurTotal").innerText = b.total + " ج.م";
+    document.getElementById("payCurPaid").innerText = b.paid + " ج.م";
+    document.getElementById("payCurRem").innerText = (b.total - b.paid) + " ج.م";
+
+    document.getElementById("addExtraTotal").value = "";
+    document.getElementById("addNewPaid").value = "";
+    previewPaymentUpdate();
+    document.getElementById("paymentModal").classList.add("open");
+  }
+
+  function previewPaymentUpdate() {
+    const rowIndex = Number(document.getElementById("payRowIndex").value);
+    const b = allBookings.find(item => Number(item.rowIndex) === rowIndex);
+    if (!b) return;
+
+    const extraTotal = Number(document.getElementById("addExtraTotal").value) || 0;
+    const newPaidAdd = Number(document.getElementById("addNewPaid").value) || 0;
+
+    const updatedTotal = b.total + extraTotal;
+    const updatedPaid = b.paid + newPaidAdd;
+    const updatedRem = updatedTotal - updatedPaid;
+
+    document.getElementById("prevNewTotal").innerText = updatedTotal + " ج.م";
+    document.getElementById("prevNewPaid").innerText = updatedPaid + " ج.م";
+    const remEl = document.getElementById("prevNewRem");
+    remEl.innerText = updatedRem + " ج.م";
+    remEl.style.color = updatedRem <= 0 ? "var(--success)" : "var(--danger)";
+  }
+
+  async function saveQuickPayment() {
+    const rowIndex = Number(document.getElementById("payRowIndex").value);
+    const b = allBookings.find(item => Number(item.rowIndex) === rowIndex);
+    if (!b) return;
+
+    const extraTotal = Number(document.getElementById("addExtraTotal").value) || 0;
+    const newPaidAdd = Number(document.getElementById("addNewPaid").value) || 0;
+
+    if (extraTotal === 0 && newPaidAdd === 0) {
+      return alert("اكتب المبلغ المدفوع أو المبلغ المضاف أولاً");
+    }
+
+    const updatedTotal = b.total + extraTotal;
+    const updatedPaid = b.paid + newPaidAdd;
+
+    const btn = document.getElementById("savePayBtn");
+    btn.innerText = "جاري الحفظ...";
+    btn.disabled = true;
+
+    const payload = {
+      action: "admin_update",
+      rowIndex: b.rowIndex,
+      name: b.name,
+      phone: b.phone || "",
+      date: formatDisplayDate(b.date),
+      event: b.event || "",
+      location: b.location || "",
+      total: updatedTotal,
+      paid: updatedPaid
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(payload)
+      });
+      closeModal("paymentModal");
+      setTimeout(fetchBookings, 1500);
+    } catch (e) {
+      alert("حدث خطأ أثناء حفظ الدفعة");
+    } finally {
+      btn.innerText = "✅ تأكيد وحفظ في الشيت";
+      btn.disabled = false;
+    }
+  }
+
+  function editBookingByRow(rowIndex) {
+    const b = allBookings.find(item => Number(item.rowIndex) === Number(rowIndex));
+    if (b) editBooking(b);
+  }
+
+  function openProfileByRow(rowIndex) {
+    const b = allBookings.find(item => Number(item.rowIndex) === Number(rowIndex));
+    if (b) openClientProfile(b);
   }
 
   function openBookingForm() {
@@ -480,10 +749,10 @@
     document.getElementById("formModalTitle").innerText = `تعديل: ${b.name}`;
     document.getElementById("editRowIndex").value = b.rowIndex;
     document.getElementById("fName").value = b.name;
-    document.getElementById("fPhone").value = b.phone;
+    document.getElementById("fPhone").value = b.phone || "";
     document.getElementById("fDate").value = formatDisplayDate(b.date);
-    document.getElementById("fEvent").value = b.event;
-    document.getElementById("fLocation").value = b.location;
+    document.getElementById("fEvent").value = b.event || "";
+    document.getElementById("fLocation").value = b.location || "";
     document.getElementById("fTotal").value = b.total;
     document.getElementById("fPaid").value = b.paid;
     calcRemaining();
@@ -527,7 +796,7 @@
         body: JSON.stringify(payload)
       });
       closeModal("formModal");
-      setTimeout(fetchBookings, 1200);
+      setTimeout(fetchBookings, 1500);
     } catch (e) {
       alert("حدث خطأ أثناء الحفظ");
     } finally {
@@ -536,7 +805,7 @@
     }
   }
 
-  // 2. الإحصائيات
+  // 3. الإحصائيات
   function populateMonthFilter() {
     const sel = document.getElementById("statsMonthSelect");
     const curMonth = new Date().getMonth() + 1;
@@ -546,6 +815,22 @@
       opts += `<option value="${mNum}" ${mNum === curMonth ? "selected" : ""}>شهر ${m}</option>`;
     });
     sel.innerHTML = opts;
+  }
+
+  function populateYearFilter() {
+    const yearSel = document.getElementById("statsYearSelect");
+    const currentSelected = parseInt(yearSel.value, 10) || new Date().getFullYear();
+    const yearsSet = new Set([2026, 2027, new Date().getFullYear()]);
+    
+    allBookings.forEach(b => {
+      const p = parseBookingDate(b.date);
+      if (p && p.y) yearsSet.add(p.y);
+    });
+
+    const sortedYears = Array.from(yearsSet).sort((a, b) => a - b);
+    yearSel.innerHTML = sortedYears
+      .map(y => `<option value="${y}" ${y === currentSelected ? "selected" : ""}>${y}</option>`)
+      .join("");
   }
 
   function renderStats() {
@@ -561,11 +846,9 @@
 
     let totalSum = 0, paidSum = 0, remSum = 0;
     filtered.forEach(b => {
-      const t = Number(b.total) || 0;
-      const p = Number(b.paid) || 0;
-      totalSum += t;
-      paidSum += p;
-      remSum += (t - p);
+      totalSum += b.total;
+      paidSum += b.paid;
+      remSum += (b.total - b.paid);
     });
 
     document.getElementById("statCount").innerText = filtered.length;
@@ -574,31 +857,46 @@
     document.getElementById("statRem").innerText = remSum.toLocaleString() + " ج.م";
   }
 
-  // 3. البحث وملف العميل
+  // 4. البحث (بالاسم، رقم الموبايل، أو التاريخ) وملف العميل
+  function clearSearch() {
+    document.getElementById("searchInput").value = "";
+    renderSearch();
+  }
+
   function renderSearch() {
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     const resEl = document.getElementById("searchResults");
-    const list = allBookings.filter(b => b.name.toLowerCase().includes(q) || (b.phone && b.phone.includes(q)));
+    const list = allBookings.filter(b => {
+      const dispDate = formatDisplayDate(b.date);
+      const rawDate = String(b.date || "");
+      return b.name.toLowerCase().includes(q) ||
+             (b.phone && String(b.phone).includes(q)) ||
+             dispDate.includes(q) ||
+             rawDate.includes(q);
+    });
 
     if (list.length === 0) {
       resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا توجد نتائج مطابقة</p>`;
       return;
     }
 
-    resEl.innerHTML = list.map(b => `
-      <div class="client-card">
-        <div class="client-info">
-          <h3>${b.name}</h3>
-          <p>📅 ${formatDisplayDate(b.date)} | 📞 ${b.phone || "بدون رقم"}</p>
+    resEl.innerHTML = list.map(b => {
+      const rem = b.total - b.paid;
+      return `
+        <div class="client-card">
+          <div class="client-info">
+            <h3>${b.name}</h3>
+            <p>📅 ${formatDisplayDate(b.date)} | 📞 ${b.phone || "بدون رقم"} ${rem > 0 ? `| <span style="color:var(--danger);font-weight:700;">باقي ${rem}</span>` : ""}</p>
+          </div>
+          <button class="btn btn-gold" onclick="openProfileByRow(${b.rowIndex})">ملف العميل</button>
         </div>
-        <button class="btn btn-gold" onclick='openClientProfile(${JSON.stringify(b)})'>ملف العميل</button>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   function openClientProfile(b) {
-    const rem = (Number(b.total) || 0) - (Number(b.paid) || 0);
-    const cleanPhone = (b.phone || "").replace(/\D/g, "");
+    const rem = b.total - b.paid;
+    const cleanPhone = String(b.phone || "").replace(/\D/g, "");
     const waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
 
     document.getElementById("profileContent").innerHTML = `
@@ -624,9 +922,10 @@
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-green" style="width:100%; padding:11px; margin-bottom:4px;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة / إضافة مبلغ</button>
           ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-outline" style="flex:1; text-align:center; text-decoration:none;">📞 اتصال</a>` : ""}
           ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-whatsapp" style="flex:1;">💬 واتساب</a>` : ""}
-          <button class="btn btn-gold" style="width:100%; margin-top:6px; padding:11px;" onclick='editBooking(${JSON.stringify(b)})'>✏️ تعديل الحساب والبيانات</button>
+          <button class="btn btn-gold" style="width:100%; margin-top:4px; padding:11px;" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل البيانات بالكامل</button>
         </div>
       </div>
     `;
