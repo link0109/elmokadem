@@ -3,217 +3,689 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ELMOKADEM | لوحة الإدارة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <title>ELMOKADEM | Studio OS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0a0a0a;
-      --card: rgba(24, 24, 24, 0.92);
-      --border: rgba(212, 175, 55, 0.28);
+      --bg: #050505;
+      --surface: #0f0f10;
+      --card: rgba(22, 22, 24, 0.78);
+      --border: rgba(212, 175, 55, 0.22);
+      --border-glow: rgba(212, 175, 55, 0.55);
       --gold: #d4af37;
-      --gold-light: #f3d576;
-      --text: #f5f5f5;
-      --muted: #9ca3af;
-      --success: #22c55e;
-      --danger: #ef4444;
+      --gold-light: #fae39c;
+      --gold-grad: linear-gradient(135deg, #f3d576 0%, #d4af37 50%, #9e7714 100%);
+      --text: #ffffff;
+      --muted: #8b929e;
+      --success: #10b981;
+      --danger: #f43f5e;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-    
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
-      background: var(--bg);
+      background: #050505;
+      background-image: 
+        radial-gradient(ellipse at 50% -10%, rgba(212, 175, 55, 0.16) 0%, transparent 55%),
+        radial-gradient(ellipse at 90% 90%, rgba(212, 175, 55, 0.06) 0%, transparent 45%);
       color: var(--text);
       min-height: 100vh;
       max-width: 100vw;
       overflow-x: hidden;
-      padding-bottom: 80px;
+      padding-bottom: 105px;
     }
 
     /* شاشة القفل */
     #loginScreen {
-      position: fixed; inset: 0; background: #050505; z-index: 9999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, #1c1608 0%, #050505 70%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
     }
-    .brand-logo { font-family: 'Cinzel', serif; color: var(--gold); font-size: 2rem; letter-spacing: 3px; margin-bottom: 8px; }
-    .login-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 28px; width: 100%; max-width: 360px; text-align: center;
+
+    .login-card {
+      background: rgba(18, 18, 20, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glow);
+      border-radius: 28px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(212, 175, 55, 0.08);
     }
+
+    .brand-logo {
+      font-family: 'Cinzel', serif;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
     .pin-input {
-      width: 100%; padding: 14px; margin: 16px 0; border-radius: 10px; border: 1px solid var(--border);
-      background: #111; color: var(--gold); font-size: 1.4rem; text-align: center; letter-spacing: 8px;
+      width: 100%;
+      padding: 14px;
+      margin: 14px 0 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border-glow);
+      background: #09090a;
+      color: var(--gold-light);
+      font-size: 1.6rem;
+      text-align: center;
+      letter-spacing: 12px;
+      outline: none;
     }
 
+    /* الهيدر العلوي */
     header {
-      padding: 14px 16px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(10,10,10,0.95); position: sticky; top: 0; z-index: 50;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(8, 8, 9, 0.75);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    header h1 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.15rem; letter-spacing: 2px; }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--gold-grad);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+    }
+
+    header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--gold-light);
+    }
+
+    .header-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+      margin-top: -2px;
+    }
+
     .sync-btn {
-      background: rgba(212,175,55,0.15); color: var(--gold); border: 1px solid var(--gold);
-      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 700;
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border: 1px solid var(--border-glow);
+      padding: 8px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
     }
 
-    .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 12px 14px; max-width: 900px; margin: 0 auto; }
-    .tab-btn {
-      padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 0.78rem;
-      display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
-    }
-    .tab-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
-    .badge-count {
-      background: var(--danger); color: #fff; font-size: 0.68rem; padding: 1px 5px;
-      border-radius: 999px; font-weight: 800;
-    }
-    .tab-btn.active .badge-count { background: #000; color: var(--gold); }
+    .sync-btn:active { transform: scale(0.95); }
 
-    .container { max-width: 900px; margin: 0 auto; padding: 0 14px; width: 100%; }
-    .section { display: none; width: 100%; }
+    /* المحتوى الرئيسي */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
+      width: 100%;
+    }
+
+    .section {
+      display: none;
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
     .section.active { display: block; }
 
-    /* التقويم */
-    .cal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 10px;
-    }
-    .cal-nav {
-      background: #1a1a1a; border: 1px solid var(--border); color: var(--gold);
-      width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1rem;
-    }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
-    .cal-day-name { text-align: center; color: var(--gold); font-size: 0.75rem; padding: 4px 0; font-weight: 700; }
-    .cal-cell {
-      aspect-ratio: 1 / 1.1; background: var(--card); border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 8px; padding: 3px; cursor: pointer; display: flex; flex-direction: column;
-      justify-content: space-between; align-items: center; min-width: 0; overflow: hidden;
-    }
-    .cal-cell:hover { border-color: var(--gold); }
-    .cal-cell.empty { background: transparent; border: none; cursor: default; }
-    .cal-cell.today { border: 1.5px solid var(--gold); }
-    .cal-cell.has-booking { background: rgba(212, 175, 55, 0.18); border-color: var(--gold); }
-    .day-num { font-size: 0.88rem; font-weight: 700; }
-    .booking-badge {
-      font-size: 0.6rem; background: var(--gold); color: #000; padding: 1px 4px;
-      border-radius: 4px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* الإحصائيات */
-    select, input {
-      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: #141414; color: var(--text); font-size: 0.95rem; outline: none;
+    /* شريط التنقل السفلي العائم */
+    .bottom-dock-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .stat-title { color: var(--muted); font-size: 0.82rem; margin-bottom: 6px; }
-    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--gold); }
+
+    .bottom-dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(16, 16, 18, 0.88);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.12);
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .dock-btn .ico { font-size: 1.15rem; line-height: 1.2; }
+
+    .dock-btn.active {
+      background: var(--gold-grad);
+      color: #000;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+    }
+
+    .dock-badge {
+      position: absolute;
+      top: 4px;
+      left: 16%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 999px;
+      border: 1.5px solid #101012;
+    }
+
+    .dock-btn.active .dock-badge {
+      background: #000;
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    /* كروت Bento */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18) 0%, rgba(20, 20, 22, 0.95) 60%, rgba(244, 63, 94, 0.14) 100%);
+      border: 1px solid var(--border-glow);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-label { font-size: 0.78rem; color: var(--gold-light); opacity: 0.9; }
+    .hero-num { font-size: 1.75rem; font-weight: 800; color: #fff; line-height: 1.2; margin-top: 2px; }
+    .hero-pill {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* التقويم */
+    .cal-box {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav {
+      background: #18181b;
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+
+    .cal-nav:active { background: var(--gold); color: #000; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .cal-day-name {
+      text-align: center;
+      color: var(--gold);
+      font-size: 0.72rem;
+      padding-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1.18;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 4px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      transition: 0.2s;
+    }
+
+    .cal-cell.empty { background: transparent; border: none; cursor: default; }
+    .cal-cell.today { border: 1.5px solid var(--gold-light); background: rgba(212, 175, 55, 0.08); }
+    .cal-cell.has-booking {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.24) 0%, rgba(212, 175, 55, 0.08) 100%);
+      border-color: var(--border-glow);
+    }
+
+    .day-num { font-size: 0.85rem; font-weight: 700; }
+
+    .booking-badge {
+      font-size: 0.56rem;
+      background: var(--gold-grad);
+      color: #000;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-weight: 800;
+      max-width: 95%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* حقول الإدخال */
+    select, input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(15, 15, 17, 0.95);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    select:focus, input:focus { border-color: var(--gold); }
+
+    /* الإحصائيات Bento */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+
+    .stat-title { color: var(--muted); font-size: 0.78rem; }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--gold-light); margin-top: 2px; }
     .stat-val.green { color: var(--success); }
     .stat-val.red { color: var(--danger); }
 
-    /* البحث والعملاء */
-    .search-bar-wrap { display: flex; gap: 8px; align-items: center; }
-    .clear-search-btn {
-      background: #1f1f1f; border: 1px solid var(--border); color: var(--gold);
-      padding: 11px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.85rem; white-space: nowrap;
+    /* كروت العملاء والديون */
+    .bento-card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-top: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
-    .client-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .debt-card {
-      background: var(--card); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 14px;
-      padding: 14px; margin-top: 10px;
-    }
-    .debt-banner {
-      background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4);
-      border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px;
-    }
-    .client-info { min-width: 0; flex: 1; }
-    .client-info h3 { font-size: 1rem; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .client-info p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-    .btn { padding: 9px 12px; border-radius: 9px; border: none; font-weight: 700; cursor: pointer; font-size: 0.82rem; white-space: nowrap; }
-    .btn-gold { background: var(--gold); color: #000; }
-    .btn-green { background: var(--success); color: #000; }
-    .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
-    .btn-whatsapp { background: #25D366; color: #fff; text-decoration: none; display: inline-block; text-align: center; }
 
-    /* النوافذ المنبثقة */
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .client-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .client-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .pill-due {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      padding: 4px 10px;
+      border-radius: 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill-paid {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 4px 10px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .prog-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .prog-bar {
+      height: 100%;
+      background: var(--gold-grad);
+      border-radius: 999px;
+    }
+
+    .money-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 8px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+    }
+
+    .money-grid span { color: var(--muted); display: block; font-size: 0.68rem; }
+    .money-grid b { font-size: 0.88rem; }
+
+    .actions-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .btn {
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      transition: 0.18s;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: var(--gold-grad); color: #000; font-weight: 800; }
+    .btn-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; font-weight: 800; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--gold-light); }
+    .btn-wa {
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid rgba(37, 211, 102, 0.45);
+      color: #4ade80;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* أزرار الدفع السريع */
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border-glow);
+      color: var(--gold-light);
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn:active { background: var(--gold); color: #000; }
+
+    /* النوافذ المنبثقة Bottom Sheet Style */
     .modal-overlay {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      width: 100%; height: 100%;
-      background: rgba(0,0,0,0.88); z-index: 100;
-      display: none; align-items: center; justify-content: center; padding: 14px;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 120;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
     }
+
+    @media (min-width: 600px) {
+      .modal-overlay { align-items: center; }
+    }
+
     .modal-overlay.open { display: flex; }
+
     .modal {
-      background: #121212; border: 1px solid var(--gold); border-radius: 18px;
-      width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; padding: 18px;
-      margin: auto;
+      background: #111113;
+      border: 1px solid var(--border-glow);
+      border-radius: 26px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.9);
+      animation: sheetUp 0.25s ease;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .close-btn { background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; padding: 0 6px; }
+
+    @keyframes sheetUp {
+      from { transform: translateY(25px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: none;
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
     .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.85rem; color: var(--gold-light); margin-bottom: 4px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--gold-light); margin-bottom: 5px; }
     .money-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .rem-box {
-      background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4);
-      padding: 10px 4px; border-radius: 10px; text-align: center; font-weight: 800; color: var(--danger); font-size: 0.9rem;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      padding: 11px 4px;
+      border-radius: 13px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--danger);
+      font-size: 0.88rem;
     }
-    .rem-box.settled { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.4); color: var(--success); }
-    .booking-item-box { background: #1a1a1a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .loader { text-align: center; padding: 25px; color: var(--gold); font-weight: 700; }
+    .rem-box.settled {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--success);
+    }
+
+    .loader {
+      text-align: center;
+      padding: 30px;
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
 
   <!-- شاشة القفل -->
   <div id="loginScreen">
-    <div class="brand-logo">ELMOKADEM</div>
-    <p style="color: var(--muted); margin-bottom: 18px; font-size: 0.9rem;">لوحة إدارة الحجوزات والحسابات</p>
-    <div class="login-box">
-      <label style="color: var(--gold-light); font-size: 0.9rem;">الرقم السري للإدارة</label>
+    <div class="login-card">
+      <div class="brand-logo">ELMOKADEM</div>
+      <div class="brand-sub">Photography Studio OS</div>
+      <label style="color: var(--gold-light); font-size: 0.88rem;">أدخل رمز الدخول</label>
       <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
-      <button class="btn btn-gold" style="width: 100%; padding: 12px;" onclick="checkPin()">دخول</button>
-      <p id="pinError" style="color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none;">الرقم السري غير صحيح</p>
+      <button class="btn btn-gold" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 16px;" onclick="checkPin()">فتح لوحة الإدارة</button>
+      <p id="pinError" style="color: var(--danger); font-size: 0.84rem; margin-top: 12px; display: none;">الرقم السري غير صحيح</p>
     </div>
   </div>
 
+  <!-- الهيدر -->
   <header>
-    <h1>ELMOKADEM ADMIN</h1>
+    <div class="brand-pill">
+      <div class="brand-avatar">E</div>
+      <div>
+        <h1>ELMOKADEM</h1>
+        <span class="header-sub">لوحة إدارة الحجوزات</span>
+      </div>
+    </div>
     <button class="sync-btn" onclick="fetchBookings()">🔄 تحديث</button>
   </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('calendarTab', this)">📅 التقويم</button>
-    <button class="tab-btn" onclick="switchTab('debtsTab', this)">💰 عليهم فلوس <span id="debtCountBadge" class="badge-count">0</span></button>
-    <button class="tab-btn" onclick="switchTab('statsTab', this)">📊 الإحصائيات</button>
-    <button class="tab-btn" onclick="switchTab('searchTab', this)">🔍 العملاء</button>
-  </div>
-
   <div class="container">
-    <div id="loader" class="loader">جاري تحميل الحجوزات من الشيت...</div>
+    <div id="loader" class="loader">جاري تحميل البيانات...</div>
 
     <!-- 1. التقويم -->
     <div id="calendarTab" class="section active">
-      <div class="cal-header">
-        <button class="cal-nav" onclick="changeMonth(-1)">❯</button>
-        <h2 id="monthYearLabel" style="font-size: 1.05rem; color: var(--gold);"></h2>
-        <button class="cal-nav" onclick="changeMonth(1)">❮</button>
+      <div class="cal-box">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="changeMonth(-1)">❯</button>
+          <h2 id="monthYearLabel" style="font-size: 1.05rem; color: var(--gold-light); font-weight: 800;"></h2>
+          <button class="cal-nav" onclick="changeMonth(1)">❮</button>
+        </div>
+        <div class="cal-grid" id="calDayNames"></div>
+        <div class="cal-grid" id="calDays"></div>
       </div>
-      <div class="cal-grid" id="calDayNames"></div>
-      <div class="cal-grid" id="calDays"></div>
     </div>
 
     <!-- 2. قسم عليهم فلوس -->
     <div id="debtsTab" class="section">
-      <div class="debt-banner">
+      <div class="hero-banner">
         <div>
-          <div style="font-size: 0.8rem; color: var(--muted);">إجمالي المتبقي عند جميع العملاء</div>
-          <div id="totalAllDebts" style="font-size: 1.25rem; font-weight: 800; color: var(--danger);">0 ج.م</div>
+          <div class="hero-label">إجمالي المستحقات المتبقية</div>
+          <div class="hero-num" id="totalAllDebts">0 ج.م</div>
         </div>
-        <div id="debtClientsCount" style="font-size: 0.85rem; color: var(--gold); font-weight: 700;">0 عميل</div>
+        <div class="hero-pill" id="debtClientsCount">0 عميل</div>
       </div>
-      <input type="text" id="debtSearchInput" placeholder="فلترة بالاسم أو التاريخ (مثلاً 25/03 أو أحمد)..." oninput="renderDebts()" />
+      <input type="text" id="debtSearchInput" placeholder="🔍 ابحث بالاسم، التاريخ (25/03)، أو الموبايل..." oninput="renderDebts()" />
       <div id="debtsResults"></div>
     </div>
 
@@ -221,58 +693,85 @@
     <div id="statsTab" class="section">
       <div style="display:flex; gap:8px;">
         <select id="statsMonthSelect" onchange="renderStats()"></select>
-        <select id="statsYearSelect" onchange="renderStats()" style="max-width:110px;">
+        <select id="statsYearSelect" onchange="renderStats()" style="max-width:115px;">
           <option value="2026">2026</option>
           <option value="2027">2027</option>
         </select>
       </div>
       <div class="stats-grid">
         <div class="stat-card">
+          <div class="stat-icon">📸</div>
           <div class="stat-title">عدد الحجوزات</div>
           <div class="stat-val" id="statCount">0</div>
         </div>
         <div class="stat-card">
+          <div class="stat-icon">💎</div>
           <div class="stat-title">إجمالي المتفق عليه</div>
           <div class="stat-val" id="statTotal">0 ج.م</div>
         </div>
         <div class="stat-card">
+          <div class="stat-icon">✅</div>
           <div class="stat-title">إجمالي المدفوع</div>
           <div class="stat-val green" id="statPaid">0 ج.م</div>
         </div>
         <div class="stat-card">
+          <div class="stat-icon">⏳</div>
           <div class="stat-title">المتبقي عند العملاء</div>
           <div class="stat-val red" id="statRem">0 ج.م</div>
         </div>
       </div>
     </div>
 
-    <!-- 4. البحث بالاسم أو الموبايل أو التاريخ -->
+    <!-- 4. البحث والعملاء -->
     <div id="searchTab" class="section">
-      <div class="search-bar-wrap">
-        <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الموبايل أو التاريخ (مثل 15/04/2026)..." oninput="renderSearch()" />
-        <button class="clear-search-btn" onclick="clearSearch()">مسح</button>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="searchInput" placeholder="🔍 ابحث بالاسم، الموبايل، أو التاريخ..." oninput="renderSearch()" />
+        <button class="btn btn-ghost" onclick="clearSearch()">مسح</button>
       </div>
       <div id="searchResults"></div>
     </div>
   </div>
 
-  <!-- تفاصيل اليوم -->
+  <!-- شريط التنقل السفلي العائم -->
+  <div class="bottom-dock-wrap">
+    <nav class="bottom-dock">
+      <button class="dock-btn active" onclick="switchTab('calendarTab', this)">
+        <span class="ico">📅</span>
+        <span>التقويم</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('debtsTab', this)">
+        <span class="dock-badge" id="debtCountBadge">0</span>
+        <span class="ico">💰</span>
+        <span>عليهم فلوس</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('statsTab', this)">
+        <span class="ico">📊</span>
+        <span>الإحصائيات</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('searchTab', this)">
+        <span class="ico">👥</span>
+        <span>العملاء</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- نافذة تفاصيل اليوم -->
   <div class="modal-overlay" id="dayModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="dayModalTitle" style="color: var(--gold); font-size: 1.05rem;">تفاصيل اليوم</h3>
+        <h3 id="dayModalTitle" style="color: var(--gold-light); font-size: 1.05rem;">تفاصيل اليوم</h3>
         <button class="close-btn" onclick="closeModal('dayModal')">&times;</button>
       </div>
       <div id="dayBookingsList"></div>
-      <button class="btn btn-outline" style="width: 100%; margin-top: 8px; padding: 11px;" onclick="openBookingForm()">+ إضافة حجز جديد في هذا اليوم</button>
+      <button class="btn btn-gold" style="width: 100%; margin-top: 8px; padding: 13px;" onclick="openBookingForm()">+ إضافة حجز جديد في هذا اليوم</button>
     </div>
   </div>
 
-  <!-- فورم إضافة / تعديل كامل -->
+  <!-- نافذة إضافة / تعديل حجز -->
   <div class="modal-overlay" id="formModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="formModalTitle" style="color: var(--gold); font-size: 1.05rem;">بيانات الحجز</h3>
+        <h3 id="formModalTitle" style="color: var(--gold-light); font-size: 1.05rem;">بيانات الحجز</h3>
         <button class="close-btn" onclick="closeModal('formModal')">&times;</button>
       </div>
       <input type="hidden" id="editRowIndex" />
@@ -285,7 +784,7 @@
         <input type="tel" id="fPhone" placeholder="010xxxxxxxx" />
       </div>
       <div class="form-group">
-        <label>التاريخ (يوم/شهر/سنة مثل 10/12/2026)</label>
+        <label>التاريخ (يوم/شهر/سنة)</label>
         <input type="text" id="fDate" placeholder="10/12/2026" />
       </div>
       <div class="form-group">
@@ -310,65 +809,62 @@
           <div id="fRemDisplay" class="rem-box">0</div>
         </div>
       </div>
-      <button class="btn btn-gold" id="saveBtn" style="width: 100%; padding: 12px; font-size: 1rem;" onclick="saveBooking()">💾 حفظ في الشيت</button>
+      <button class="btn btn-gold" id="saveBtn" style="width: 100%; padding: 13px; font-size: 1rem;" onclick="saveBooking()">💾 حفظ في الشيت</button>
     </div>
   </div>
 
-  <!-- نافذة تحصيل دفعة أو إضافة مبلغ على العميل -->
+  <!-- نافذة تحصيل دفعة سريعة -->
   <div class="modal-overlay" id="paymentModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="payModalTitle" style="color: var(--gold); font-size: 1.05rem;">💵 تحديث حساب العميل</h3>
+        <h3 style="color: var(--gold-light); font-size: 1.05rem;">💵 تحصيل دفعة / تحديث حساب</h3>
         <button class="close-btn" onclick="closeModal('paymentModal')">&times;</button>
       </div>
       <input type="hidden" id="payRowIndex" />
       
-      <div style="background:#1a1a1a; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
-        <div style="font-weight:800; color:var(--gold-light); font-size:1rem; margin-bottom:6px;" id="payClientName"></div>
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; text-align:center; font-size:0.82rem;">
-          <div style="background:#111; padding:6px; border-radius:8px;">
-            <div style="color:var(--muted); font-size:0.72rem;">الكلي الحالي</div>
-            <strong id="payCurTotal" style="color:var(--gold);">0</strong>
-          </div>
-          <div style="background:#111; padding:6px; border-radius:8px;">
-            <div style="color:var(--muted); font-size:0.72rem;">المدفوع حالياً</div>
-            <strong id="payCurPaid" style="color:var(--success);">0</strong>
-          </div>
-          <div style="background:#111; padding:6px; border-radius:8px;">
-            <div style="color:var(--muted); font-size:0.72rem;">المتبقي حالياً</div>
-            <strong id="payCurRem" style="color:var(--danger);">0</strong>
-          </div>
+      <div style="background:#18181b; border:1px solid var(--border); border-radius:16px; padding:12px; margin-bottom:14px;">
+        <div style="font-weight:800; color:var(--gold-light); font-size:1rem; margin-bottom:8px;" id="payClientName"></div>
+        <div class="money-grid" style="margin-bottom:0;">
+          <div><span>الكلي</span><b id="payCurTotal" style="color:var(--gold-light);">0</b></div>
+          <div><span>المدفوع</span><b id="payCurPaid" style="color:var(--success);">0</b></div>
+          <div><span>المتبقي</span><b id="payCurRem" style="color:var(--danger);">0</b></div>
         </div>
       </div>
 
       <div class="form-group">
-        <label>➕ إضافة مبلغ على المتفق عليه (اختياري - لو زود باكدج أو صور)</label>
-        <input type="number" id="addExtraTotal" placeholder="0" oninput="previewPaymentUpdate()" />
+        <label>💵 دفع قد إيه دلوقتي؟ (يتخصم من المتبقي أوتوماتيك)</label>
+        <input type="number" id="addNewPaid" placeholder="اكتب المبلغ المدفوع..." oninput="previewPaymentUpdate()" />
+        <div class="quick-chips">
+          <button type="button" class="chip-btn" onclick="addQuickAmount(200)">+200</button>
+          <button type="button" class="chip-btn" onclick="addQuickAmount(500)">+500</button>
+          <button type="button" class="chip-btn" onclick="addQuickAmount(1000)">+1000</button>
+          <button type="button" class="chip-btn" style="border-color:var(--success); color:var(--success);" onclick="payFullRemaining()">سداد الباقي بالكامل</button>
+        </div>
       </div>
 
       <div class="form-group">
-        <label>💵 دفع قد إيه دلوقتي؟ (تحصيل دفعة جديدة)</label>
-        <input type="number" id="addNewPaid" placeholder="اكتب المبلغ المدفوع الآن..." oninput="previewPaymentUpdate()" />
+        <label>➕ إضافة مبلغ على المتفق عليه (اختياري)</label>
+        <input type="number" id="addExtraTotal" placeholder="0" oninput="previewPaymentUpdate()" />
       </div>
 
-      <div style="background:#141414; border:1px dashed var(--gold); border-radius:12px; padding:12px; margin-bottom:14px; text-align:center;">
-        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:4px;">الحساب الجديد بعد التحديث:</div>
+      <div style="background:#151518; border:1px dashed var(--gold); border-radius:14px; padding:12px; margin-bottom:14px; text-align:center;">
+        <div style="font-size:0.75rem; color:var(--muted); margin-bottom:4px;">الصافي الجديد بعد الحفظ:</div>
         <div style="display:flex; justify-content:space-around; font-size:0.88rem;">
-          <span>الكلي: <b id="prevNewTotal" style="color:var(--gold);">0</b></span>
+          <span>الكلي: <b id="prevNewTotal" style="color:var(--gold-light);">0</b></span>
           <span>المدفوع: <b id="prevNewPaid" style="color:var(--success);">0</b></span>
           <span>المتبقي: <b id="prevNewRem" style="color:var(--danger);">0</b></span>
         </div>
       </div>
 
-      <button class="btn btn-green" id="savePayBtn" style="width: 100%; padding: 12px; font-size: 1rem;" onclick="saveQuickPayment()">✅ تأكيد وحفظ في الشيت</button>
+      <button class="btn btn-green" id="savePayBtn" style="width: 100%; padding: 13px; font-size: 1rem;" onclick="saveQuickPayment()">✅ تأكيد وحفظ في الشيت</button>
     </div>
   </div>
 
-  <!-- ملف العميل -->
+  <!-- نافذة ملف العميل -->
   <div class="modal-overlay" id="profileModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 style="color: var(--gold); font-size: 1.05rem;">📂 ملف العميل</h3>
+        <h3 style="color: var(--gold-light); font-size: 1.05rem;">📂 ملف العميل</h3>
         <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
       </div>
       <div id="profileContent"></div>
@@ -376,7 +872,6 @@
   </div>
 
 <script>
-  // ================= الإعدادات الأساسية =================
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec";
   const ADMIN_PIN = "2857";
 
@@ -413,12 +908,12 @@
 
   function switchTab(tabId, btn) {
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(tabId).classList.add("active");
     btn.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // استخراج الرقم الصحيح وإزالة النقاط والفواصل وكلمة EGP (مثل 1.700EGP -> 1700)
   function cleanNumber(val) {
     if (typeof val === "number") return Math.round(val);
     if (!val) return 0;
@@ -438,7 +933,6 @@
       const data = await res.json();
       const raw = Array.isArray(data) ? data : [];
       
-      // قراءة كل الحجوزات من بداية الجدول وتجاهل صفوف فواصل الشهور أو الصفوف الفارغة
       allBookings = raw
         .filter(b => {
           if (!b || !b.name) return false;
@@ -446,11 +940,15 @@
           if (!nameStr || nameStr.startsWith("شهر ") || nameStr === "الاسم") return false;
           return parseBookingDate(b.date) !== null;
         })
-        .map(b => ({
-          ...b,
-          total: cleanNumber(b.total),
-          paid: cleanNumber(b.paid)
-        }));
+        .map(b => {
+          const rawTotal = b.total ?? b.price ?? b.amount ?? b.agreed ?? 0;
+          const rawPaid  = b.paid  ?? b.deposit ?? b.advance ?? 0;
+          return {
+            ...b,
+            total: cleanNumber(rawTotal),
+            paid: cleanNumber(rawPaid)
+          };
+        });
       
       populateYearFilter();
       renderCalendar();
@@ -458,7 +956,7 @@
       renderStats();
       renderSearch();
     } catch (err) {
-      alert("تعذر الاتصال بالشيت، تأكد من صلاحيات النشر.");
+      alert("تعذر الاتصال بالشيت، تأكد من الاتصال بالإنترنت.");
     } finally {
       loader.style.display = "none";
     }
@@ -477,7 +975,6 @@
         y = parseInt(parts[2], 10);
         if (y < 100) y += 2000;
       } else {
-        // الشهور من 3 إلى 12 تخص 2026، والشهور 1 و 2 تخص 2027
         y = (m >= 3 && m <= 12) ? 2026 : 2027;
       }
       return { d, m, y };
@@ -556,26 +1053,28 @@
     const listEl = document.getElementById("dayBookingsList");
 
     if (bookings.length === 0) {
-      listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding: 15px 0;">لا توجد حجوزات في هذا اليوم.</p>`;
+      listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding: 18px 0;">لا توجد حجوزات في هذا اليوم.</p>`;
     } else {
       listEl.innerHTML = bookings.map(b => {
         const rem = b.total - b.paid;
         return `
-          <div class="booking-item-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap: 6px;">
-              <strong style="color:var(--gold); font-size:1rem;">${b.name}</strong>
-              <span style="font-size:0.75rem; background:#222; padding:3px 7px; border-radius:6px;">${b.event || "حجز"}</span>
+          <div class="bento-card" style="margin-top:0; margin-bottom:10px; background:#17171a;">
+            <div class="card-top">
+              <div>
+                <div class="client-name">${b.name}</div>
+                <div class="client-meta">📸 ${b.event || "حجز"} &nbsp;|&nbsp; 📍 ${b.location || "غير محدد"}</div>
+              </div>
+              ${rem > 0 ? `<span class="pill-due">باقي ${rem}</span>` : `<span class="pill-paid">خالص</span>`}
             </div>
-            <p style="font-size:0.8rem; color:var(--muted); margin: 6px 0;">📍 ${b.location || "غير محدد"} | 📞 ${b.phone || "-"}</p>
-            <div style="display:flex; justify-content:space-between; font-size:0.8rem; background:#111; padding:8px; border-radius:8px; margin:8px 0;">
-              <span>المتفق: <b>${b.total}</b></span>
-              <span style="color:var(--success)">المدفوع: <b>${b.paid}</b></span>
-              <span style="color:var(--danger)">المتبقي: <b>${rem}</b></span>
+            <div class="money-grid" style="margin-top:10px;">
+              <div><span>المتفق</span><b>${b.total}</b></div>
+              <div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div>
+              <div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل / إضافة</button>
+            <div class="actions-row">
+              <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل / دفعة</button>
               <button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل</button>
-              <button class="btn btn-outline" onclick="openProfileByRow(${b.rowIndex})">ملف العميل</button>
+              <button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">ملف</button>
             </div>
           </div>
         `;
@@ -584,7 +1083,7 @@
     document.getElementById("dayModal").classList.add("open");
   }
 
-  // 2. قسم عليهم فلوس + نافذة تحصيل الدفعات السريعة
+  // 2. قسم عليهم فلوس
   function renderDebts() {
     const q = (document.getElementById("debtSearchInput")?.value || "").trim().toLowerCase();
     const debtors = allBookings.filter(b => (b.total - b.paid) > 0);
@@ -605,34 +1104,38 @@
 
     const resEl = document.getElementById("debtsResults");
     if (filtered.length === 0) {
-      resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:25px;">لا يوجد عملاء عليهم مبالغ متبقية مطابقة 🎉</p>`;
+      resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:28px;">لا يوجد عملاء عليهم مبالغ متبقية مطابقة 🎉</p>`;
       return;
     }
 
     resEl.innerHTML = filtered.map(b => {
       const rem = b.total - b.paid;
+      const pct = b.total > 0 ? Math.min(100, Math.max(0, Math.round((b.paid / b.total) * 100))) : 0;
       const cleanPhone = String(b.phone || "").replace(/\D/g, "");
       const waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
+
       return `
-        <div class="debt-card">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-            <div class="client-info">
-              <h3>${b.name}</h3>
-              <p>📅 ${formatDisplayDate(b.date)} | 📸 ${b.event || "حجز"}</p>
+        <div class="bento-card">
+          <div class="card-top">
+            <div>
+              <div class="client-name">${b.name}</div>
+              <div class="client-meta">📅 ${formatDisplayDate(b.date)} &nbsp;•&nbsp; 📸 ${b.event || "حجز"}</div>
             </div>
-            <span style="background:rgba(239,68,68,0.18); color:var(--danger); border:1px solid rgba(239,68,68,0.4); padding:3px 9px; border-radius:8px; font-weight:800; font-size:0.85rem;">
-              باقي ${rem.toLocaleString()} ج.م
-            </span>
+            <span class="pill-due">باقي ${rem.toLocaleString()} ج.م</span>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:0.8rem; background:#111; padding:8px 10px; border-radius:8px; margin:10px 0;">
-            <span>المتفق: <b>${b.total} ج.م</b></span>
-            <span style="color:var(--success)">المدفوع: <b>${b.paid} ج.م</b></span>
-            <span style="color:var(--danger)">المتبقي: <b>${rem} ج.م</b></span>
+
+          <div class="prog-bg"><div class="prog-bar" style="width:${pct}%"></div></div>
+
+          <div class="money-grid">
+            <div><span>المتفق عليه</span><b>${b.total.toLocaleString()}</b></div>
+            <div><span>المدفوع</span><b style="color:var(--success);">${b.paid.toLocaleString()}</b></div>
+            <div><span>المتبقي</span><b style="color:#fda4af;">${rem.toLocaleString()}</b></div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة / إضافة مبلغ</button>
-            ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-whatsapp">💬 واتساب</a>` : ""}
-            <button class="btn btn-outline" onclick="openProfileByRow(${b.rowIndex})">ملف</button>
+
+          <div class="actions-row">
+            <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button>
+            ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa">💬 واتساب</a>` : ""}
+            <button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button>
           </div>
         </div>
       `;
@@ -646,7 +1149,7 @@
     closeModal("profileModal");
 
     document.getElementById("payRowIndex").value = b.rowIndex;
-    document.getElementById("payClientName").innerText = `${b.name} (${formatDisplayDate(b.date)})`;
+    document.getElementById("payClientName").innerText = `${b.name} • ${formatDisplayDate(b.date)}`;
     document.getElementById("payCurTotal").innerText = b.total + " ج.م";
     document.getElementById("payCurPaid").innerText = b.paid + " ج.م";
     document.getElementById("payCurRem").innerText = (b.total - b.paid) + " ج.م";
@@ -655,6 +1158,22 @@
     document.getElementById("addNewPaid").value = "";
     previewPaymentUpdate();
     document.getElementById("paymentModal").classList.add("open");
+  }
+
+  function addQuickAmount(amt) {
+    const input = document.getElementById("addNewPaid");
+    input.value = (Number(input.value) || 0) + amt;
+    previewPaymentUpdate();
+  }
+
+  function payFullRemaining() {
+    const rowIndex = Number(document.getElementById("payRowIndex").value);
+    const b = allBookings.find(item => Number(item.rowIndex) === rowIndex);
+    if (!b) return;
+    const extraTotal = Number(document.getElementById("addExtraTotal").value) || 0;
+    const rem = (b.total + extraTotal) - b.paid;
+    document.getElementById("addNewPaid").value = Math.max(0, rem);
+    previewPaymentUpdate();
   }
 
   function previewPaymentUpdate() {
@@ -862,7 +1381,7 @@
     document.getElementById("statRem").innerText = remSum.toLocaleString() + " ج.م";
   }
 
-  // 4. البحث (بالاسم، رقم الموبايل، أو التاريخ) وملف العميل
+  // 4. البحث وملف العميل
   function clearSearch() {
     document.getElementById("searchInput").value = "";
     renderSearch();
@@ -881,17 +1400,17 @@
     });
 
     if (list.length === 0) {
-      resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا توجد نتائج مطابقة</p>`;
+      resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:24px;">لا توجد نتائج مطابقة</p>`;
       return;
     }
 
     resEl.innerHTML = list.map(b => {
       const rem = b.total - b.paid;
       return `
-        <div class="client-card">
-          <div class="client-info">
-            <h3>${b.name}</h3>
-            <p>📅 ${formatDisplayDate(b.date)} | 📞 ${b.phone || "بدون رقم"} ${rem > 0 ? `| <span style="color:var(--danger);font-weight:700;">باقي ${rem}</span>` : ""}</p>
+        <div class="bento-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px;">
+          <div style="min-width:0; flex:1;">
+            <div class="client-name" style="font-size:0.96rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.name}</div>
+            <div class="client-meta">📅 ${formatDisplayDate(b.date)} &nbsp;•&nbsp; ${rem > 0 ? `<span style="color:#fda4af;font-weight:700;">باقي ${rem}</span>` : `<span style="color:var(--success);">خالص</span>`}</div>
           </div>
           <button class="btn btn-gold" onclick="openProfileByRow(${b.rowIndex})">ملف العميل</button>
         </div>
@@ -905,32 +1424,22 @@
     const waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
 
     document.getElementById("profileContent").innerHTML = `
-      <div style="line-height: 2; font-size: 0.92rem;">
+      <div style="line-height: 2.1; font-size: 0.9rem;">
         <p><strong>👤 الاسم:</strong> ${b.name}</p>
         <p><strong>📞 الموبايل:</strong> ${b.phone || "غير مسجل"}</p>
         <p><strong>📅 التاريخ:</strong> ${formatDisplayDate(b.date)}</p>
         <p><strong>📸 المناسبة:</strong> ${b.event || "غير محدد"}</p>
         <p><strong>📍 المكان:</strong> ${b.location || "غير محدد"}</p>
-        <hr style="border-color: var(--border); margin: 12px 0;" />
-        <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:6px; text-align:center; margin-bottom:16px;">
-          <div style="background:#1a1a1a; padding:8px 4px; border-radius:10px;">
-            <div style="font-size:0.72rem; color:var(--muted);">المتفق عليه</div>
-            <div style="font-weight:800; color:var(--gold); font-size:0.9rem;">${b.total} ج.م</div>
-          </div>
-          <div style="background:#1a1a1a; padding:8px 4px; border-radius:10px;">
-            <div style="font-size:0.72rem; color:var(--muted);">المدفوع</div>
-            <div style="font-weight:800; color:var(--success); font-size:0.9rem;">${b.paid} ج.م</div>
-          </div>
-          <div style="background:#1a1a1a; padding:8px 4px; border-radius:10px;">
-            <div style="font-size:0.72rem; color:var(--muted);">المتبقي</div>
-            <div style="font-weight:800; color:var(--danger); font-size:0.9rem;">${rem} ج.م</div>
-          </div>
+        <div class="money-grid" style="margin-top:12px;">
+          <div><span>المتفق عليه</span><b style="color:var(--gold-light);">${b.total} ج.م</b></div>
+          <div><span>المدفوع</span><b style="color:var(--success);">${b.paid} ج.م</b></div>
+          <div><span>المتبقي</span><b style="color:var(--danger);">${rem} ج.م</b></div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-green" style="width:100%; padding:11px; margin-bottom:4px;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة / إضافة مبلغ</button>
-          ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-outline" style="flex:1; text-align:center; text-decoration:none;">📞 اتصال</a>` : ""}
-          ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-whatsapp" style="flex:1;">💬 واتساب</a>` : ""}
-          <button class="btn btn-gold" style="width:100%; margin-top:4px; padding:11px;" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل البيانات بالكامل</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-green" style="width:100%; padding:12px;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة / إضافة مبلغ</button>
+          ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-ghost" style="flex:1; text-align:center; text-decoration:none;">📞 اتصال</a>` : ""}
+          ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa" style="flex:1;">💬 واتساب</a>` : ""}
+          <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل البيانات بالكامل</button>
         </div>
       </div>
     `;
