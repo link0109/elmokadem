@@ -418,11 +418,16 @@
     btn.classList.add("active");
   }
 
+  // استخراج الرقم الصحيح وإزالة النقاط والفواصل وكلمة EGP (مثل 1.700EGP -> 1700)
   function cleanNumber(val) {
-    if (typeof val === "number") return val;
+    if (typeof val === "number") return Math.round(val);
     if (!val) return 0;
-    const num = Number(String(val).replace(/[^0-9.-]/g, ""));
-    return isNaN(num) ? 0 : num;
+    const str = String(val).trim();
+    const isNeg = str.startsWith("-");
+    const digitsOnly = str.replace(/[^0-9]/g, "");
+    if (!digitsOnly) return 0;
+    const num = parseInt(digitsOnly, 10);
+    return isNeg ? -num : num;
   }
 
   async function fetchBookings() {
