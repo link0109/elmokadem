@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ELMOKADEM | Studio OS</title>
+  <title>ELMOKADEM PHOTOGRAPHER | Booking OS</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -71,9 +71,9 @@
       background: var(--gold-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      font-size: 2rem;
+      font-size: 1.85rem;
       font-weight: 800;
-      letter-spacing: 4px;
+      letter-spacing: 3px;
     }
 
     .brand-sub {
@@ -135,17 +135,17 @@
 
     header h1 {
       font-family: 'Cinzel', serif;
-      font-size: 1.05rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.2px;
       color: var(--gold-light);
     }
 
     .header-sub {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--muted);
       display: block;
-      margin-top: -2px;
+      margin-top: -1px;
     }
 
     .sync-btn {
@@ -501,10 +501,11 @@
     .actions-row {
       display: flex;
       gap: 7px;
+      flex-wrap: wrap;
     }
 
     .btn {
-      padding: 10px 13px;
+      padding: 10px 12px;
       border-radius: 13px;
       border: none;
       font-weight: 700;
@@ -517,7 +518,7 @@
     .btn:active { transform: scale(0.96); }
     .btn-gold { background: var(--gold-grad); color: #000; font-weight: 800; }
     .btn-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; font-weight: 800; }
-    .btn-ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--gold-light); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--gold-light); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .btn-danger { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.5); color: #fda4af; }
     .btn-wa {
       background: rgba(37, 211, 102, 0.14);
@@ -641,7 +642,7 @@
   <div id="loginScreen">
     <div class="login-card">
       <div class="brand-logo">ELMOKADEM</div>
-      <div class="brand-sub">Photography Studio OS</div>
+      <div class="brand-sub">ELMOKADEM PHOTOGRAPHER</div>
       <label style="color: var(--gold-light); font-size: 0.88rem;">أدخل رمز الدخول</label>
       <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
       <button class="btn btn-gold" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 16px;" onclick="checkPin()">فتح لوحة الإدارة</button>
@@ -654,11 +655,11 @@
     <div class="brand-pill">
       <div class="brand-avatar">E</div>
       <div>
-        <h1>ELMOKADEM</h1>
-        <span class="header-sub">لوحة إدارة الحجوزات</span>
+        <h1>ELMOKADEM PHOTOGRAPHER</h1>
+        <span class="header-sub">إدارة الحجوزات والدفعات</span>
       </div>
     </div>
-    <button class="sync-btn" onclick="fetchBookings()">🔄 تحديث</button>
+    <button class="sync-btn" onclick="fetchBookings(false)">🔄 تحديث</button>
   </header>
 
   <div class="container">
@@ -878,6 +879,10 @@
   const CALENDAR_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec";
   const ADMIN_PIN = "2857";
 
+  const OFFLINE_QUEUE_KEY = "elmokadem_offline_queue_v2";
+  const OFFLINE_CACHE_KEY = "elmokadem_bookings_cache_v2";
+  let isSyncingQueue = false;
+
   let allBookings = [];
   let currentDate = new Date();
   let selectedFullDate = "";
@@ -906,7 +911,7 @@
   function initApp() {
     document.getElementById("calDayNames").innerHTML = dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join("");
     populateMonthFilter();
-    fetchBookings();
+    fetchBookings(false);
   }
 
   function switchTab(tabId, btn) {
@@ -928,11 +933,156 @@
     return isNeg ? -num : num;
   }
 
-  async function fetchBookings() {
-    const loader = document.getElementById("loader");
-    loader.style.display = "block";
+  function saveCache(list) {
     try {
-      const res = await fetch(SCRIPT_URL);
+      localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function loadCache() {
+    try {
+      const raw = localStorage.getItem(OFFLINE_CACHE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getOfflineQueue() {
+    try {
+      return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveOfflineQueue(q) {
+    try {
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q));
+    } catch (e) {}
+    updateSyncStatusUI();
+  }
+
+  function enqueueOfflineAction(item) {
+    const q = getOfflineQueue();
+    q.push({
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      createdAt: Date.now(),
+      ...item
+    });
+    saveOfflineQueue(q);
+  }
+
+  function rerenderAllViews() {
+    populateYearFilter();
+    renderCalendar();
+    renderDebts();
+    renderStats();
+    renderSearch();
+  }
+
+  function updateSyncStatusUI() {
+    const q = getOfflineQueue();
+    const syncBtn = document.querySelector(".sync-btn");
+    if (!syncBtn) return;
+
+    if (isSyncingQueue) {
+      syncBtn.innerHTML = `⏳ جاري الرفع...`;
+      return;
+    }
+
+    if (!navigator.onLine) {
+      syncBtn.innerHTML = q.length > 0 ? `📴 أوفلاين (${q.length})` : `📴 أوفلاين`;
+    } else if (q.length > 0) {
+      syncBtn.innerHTML = `⬆️ مزامنة (${q.length})`;
+    } else {
+      syncBtn.innerHTML = `🔄 تحديث`;
+    }
+  }
+
+  async function sendPayloadSet(sheetPayload, calendarPayload) {
+    const reqs = [];
+    if (sheetPayload) {
+      reqs.push(
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(sheetPayload)
+        })
+      );
+    }
+    if (calendarPayload && CALENDAR_SCRIPT_URL && CALENDAR_SCRIPT_URL.startsWith("http")) {
+      reqs.push(
+        fetch(CALENDAR_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(calendarPayload)
+        })
+      );
+    }
+    await Promise.all(reqs);
+  }
+
+  async function flushOfflineQueue(silent = true) {
+    if (!navigator.onLine || isSyncingQueue) {
+      updateSyncStatusUI();
+      return;
+    }
+
+    const q = getOfflineQueue();
+    if (q.length === 0) {
+      updateSyncStatusUI();
+      return;
+    }
+
+    isSyncingQueue = true;
+    updateSyncStatusUI();
+
+    const remaining = [];
+    let syncedCount = 0;
+
+    for (const item of q) {
+      try {
+        await sendPayloadSet(item.sheetPayload, item.calendarPayload);
+        syncedCount++;
+      } catch (e) {
+        remaining.push(item);
+      }
+    }
+
+    isSyncingQueue = false;
+    saveOfflineQueue(remaining);
+
+    if (syncedCount > 0) {
+      setTimeout(() => fetchBookings(true), 1200);
+      if (!silent && remaining.length === 0) {
+        alert(`تمت مزامنة ${syncedCount} عملية بنجاح مع الشيت والتقويم.`);
+      }
+    }
+  }
+
+  async function fetchBookings(silent = false) {
+    const loader = document.getElementById("loader");
+    updateSyncStatusUI();
+
+    const cached = loadCache();
+    if (cached.length > 0 && allBookings.length === 0) {
+      allBookings = cached;
+      rerenderAllViews();
+    }
+
+    if (!navigator.onLine) {
+      loader.style.display = "none";
+      if (!silent && allBookings.length === 0) {
+        alert("لا يوجد اتصال بالإنترنت ولا توجد بيانات محفوظة على الجهاز بعد.");
+      }
+      return;
+    }
+
+    if (!silent) loader.style.display = "block";
+
+    try {
+      const res = await fetch(SCRIPT_URL, { cache: "no-store" });
       const data = await res.json();
       const raw = Array.isArray(data) ? data : [];
       
@@ -952,16 +1102,20 @@
             paid: cleanNumber(rawPaid)
           };
         });
-      
-      populateYearFilter();
-      renderCalendar();
-      renderDebts();
-      renderStats();
-      renderSearch();
+
+      saveCache(allBookings);
+      rerenderAllViews();
+
+      if (getOfflineQueue().length > 0) {
+        await flushOfflineQueue(true);
+      }
     } catch (err) {
-      alert("تعذر الاتصال بالشيت، تأكد من الاتصال بالإنترنت.");
+      if (!silent && allBookings.length === 0) {
+        alert("تعذر الاتصال بالشيت، تأكد من الاتصال بالإنترنت.");
+      }
     } finally {
       loader.style.display = "none";
+      updateSyncStatusUI();
     }
   }
 
@@ -1143,6 +1297,7 @@
 
           <div class="actions-row">
             <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button>
+            ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-ghost">📞 اتصال</a>` : ""}
             ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa">💬 واتساب</a>` : ""}
             <button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button>
           </div>
@@ -1219,11 +1374,7 @@
     const updatedTotal = b.total + extraTotal;
     const updatedPaid = b.paid + newPaidAdd;
 
-    const btn = document.getElementById("savePayBtn");
-    btn.innerText = "جاري الحفظ...";
-    btn.disabled = true;
-
-    const payload = {
+    const sheetPayload = {
       action: "admin_update",
       rowIndex: b.rowIndex,
       name: b.name,
@@ -1235,19 +1386,29 @@
       paid: updatedPaid
     };
 
+    allBookings = allBookings.map(item =>
+      Number(item.rowIndex) === rowIndex
+        ? { ...item, total: updatedTotal, paid: updatedPaid }
+        : item
+    );
+    saveCache(allBookings);
+    rerenderAllViews();
+    closeModal("paymentModal");
+
+    if (!navigator.onLine) {
+      enqueueOfflineAction({ sheetPayload, calendarPayload: null });
+      alert("تم تسجيل الدفعة أوفلاين وتحديث المتبقي، وهتترفع للشيت أول ما تفتح النت.");
+      return;
+    }
+
     try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(payload)
-      });
-      closeModal("paymentModal");
-      setTimeout(fetchBookings, 1500);
+      await sendPayloadSet(sheetPayload, null);
+      setTimeout(() => fetchBookings(true), 1200);
     } catch (e) {
-      alert("حدث خطأ أثناء حفظ الدفعة");
+      enqueueOfflineAction({ sheetPayload, calendarPayload: null });
+      alert("النت فصل، تم حفظ الدفعة في قائمة المزامنة التلقائية.");
     } finally {
-      btn.innerText = "✅ تأكيد وحفظ في الشيت";
-      btn.disabled = false;
+      updateSyncStatusUI();
     }
   }
 
@@ -1339,22 +1500,49 @@
       skipTelegram: Boolean(rowIndex)
     };
 
+    const maxRow = allBookings.reduce((m, item) => Math.max(m, Number(item.rowIndex) || 2), 2);
+    const localRecord = {
+      rowIndex: rowIndex ? Number(rowIndex) : (maxRow + 1),
+      name: name,
+      phone: phoneVal,
+      date: formatDisplayDate(rawDate),
+      event: eventType,
+      location: locationVal,
+      total: totalVal,
+      paid: paidVal
+    };
+
+    if (rowIndex) {
+      allBookings = allBookings.map(item =>
+        Number(item.rowIndex) === Number(rowIndex) ? { ...item, ...localRecord } : item
+      );
+    } else {
+      allBookings.push(localRecord);
+    }
+
+    saveCache(allBookings);
+    rerenderAllViews();
+    closeModal("formModal");
+
+    if (!navigator.onLine) {
+      enqueueOfflineAction({ sheetPayload, calendarPayload });
+      alert("تم حفظ الحجز أوفلاين، وهيترفع للشيت والتقويم تلقائياً أول ما يتصل بالنت.");
+      return;
+    }
+
     btn.innerText = "جاري الحفظ...";
     btn.disabled = true;
 
     try {
-      const requests = [
-        fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(sheetPayload) }),
-        fetch(CALENDAR_SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(calendarPayload) })
-      ];
-      await Promise.all(requests);
-      closeModal("formModal");
-      setTimeout(fetchBookings, 1500);
+      await sendPayloadSet(sheetPayload, calendarPayload);
+      setTimeout(() => fetchBookings(true), 1200);
     } catch (e) {
-      alert("حدث خطأ أثناء الحفظ");
+      enqueueOfflineAction({ sheetPayload, calendarPayload });
+      alert("النت فصل أثناء الحفظ، تم وضع العملية في طابور المزامنة.");
     } finally {
       btn.innerText = "💾 حفظ في الشيت والتقويم";
       btn.disabled = false;
+      updateSyncStatusUI();
     }
   }
 
@@ -1366,31 +1554,27 @@
 
     if (!confirm(`هل أنت متأكد من حذف حجز "${name}" نهائياً من الشيت وتقويم الموبايل؟`)) return;
 
-    const btn = document.getElementById("deleteBtn");
-    btn.innerText = "جاري الحذف...";
-    btn.disabled = true;
+    const sheetPayload = { action: "admin_delete", rowIndex: rowIndex };
+    const calendarPayload = { action: "delete", name: name, date: toIsoDate(rawDate) };
+
+    allBookings = allBookings.filter(item => Number(item.rowIndex) !== Number(rowIndex));
+    saveCache(allBookings);
+    rerenderAllViews();
+    closeModal("formModal");
+
+    if (!navigator.onLine) {
+      enqueueOfflineAction({ sheetPayload, calendarPayload });
+      alert("تم حذف الحجز أوفلاين، وهيتحذف من الشيت والتقويم أول ما يتصل بالنت.");
+      return;
+    }
 
     try {
-      const requests = [
-        fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({ action: "admin_delete", rowIndex: rowIndex })
-        }),
-        fetch(CALENDAR_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({ action: "delete", name: name, date: toIsoDate(rawDate) })
-        })
-      ];
-      await Promise.all(requests);
-      closeModal("formModal");
-      setTimeout(fetchBookings, 1500);
+      await sendPayloadSet(sheetPayload, calendarPayload);
+      setTimeout(() => fetchBookings(true), 1200);
     } catch (e) {
-      alert("حدث خطأ أثناء الحذف");
+      enqueueOfflineAction({ sheetPayload, calendarPayload });
     } finally {
-      btn.innerText = "🗑️ حذف الحجز نهائياً";
-      btn.disabled = false;
+      updateSyncStatusUI();
     }
   }
 
@@ -1512,6 +1696,14 @@
   }
 
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  window.addEventListener("online", () => flushOfflineQueue(false));
+  window.addEventListener("offline", updateSyncStatusUI);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && navigator.onLine && getOfflineQueue().length > 0) {
+      flushOfflineQueue(true);
+    }
+  });
 </script>
 </body>
 </html>
