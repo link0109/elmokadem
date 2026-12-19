@@ -385,6 +385,8 @@
     /* حقول الإدخال */
     select, input {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       padding: 12px 15px;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -395,7 +397,57 @@
       transition: 0.2s;
     }
 
+    input[type="date"] {
+      padding: 11px 8px;
+      font-size: 0.8rem;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
     select:focus, input:focus { border-color: var(--gold); }
+
+    .exp-meta-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 8px;
+    }
+
+    .exp-meta-grid > div {
+      min-width: 0;
+    }
+
+    .amount-calc-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .amount-calc-wrap input {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .calc-plus-btn {
+      width: 42px;
+      height: 44px;
+      border-radius: 13px;
+      border: 1px solid var(--border-glow);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .calc-plus-btn:active {
+      background: var(--gold);
+      color: #000;
+    }
 
     /* الإحصائيات Bento */
     .stats-grid {
@@ -778,6 +830,7 @@
             <option value="طباعة">🖨️ طباعة</option>
             <option value="أكل">🍔 أكل</option>
             <option value="بنزين">⛽ بنزين</option>
+            <option value="تغيير زيت">🛢️ تغيير زيت</option>
             <option value="مواصلات">🚕 مواصلات</option>
             <option value="كافيه">☕ كافيه</option>
             <option value="صيانة معدات التصوير">📷 صيانة معدات التصوير</option>
@@ -788,10 +841,13 @@
             <option value="أخرى">📦 أخرى</option>
           </select>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" class="form-group">
+        <div class="exp-meta-grid form-group">
           <div>
-            <label>المبلغ (ج.م)</label>
-            <input type="number" id="expAmount" placeholder="0" inputmode="numeric" />
+            <label>المبلغ (مثال: 50+20)</label>
+            <div class="amount-calc-wrap">
+              <input type="text" id="expAmount" placeholder="0" inputmode="decimal" onblur="evalAmountInput('expAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('expAmount');}" />
+              <button type="button" class="calc-plus-btn" onclick="appendPlusToAmount('expAmount')" title="إضافة +">+</button>
+            </div>
           </div>
           <div>
             <label>التاريخ</label>
@@ -831,10 +887,13 @@
             <option value="أخرى">✨ أخرى</option>
           </select>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" class="form-group">
+        <div class="exp-meta-grid form-group">
           <div>
-            <label>المبلغ (ج.م)</label>
-            <input type="number" id="incAmount" placeholder="0" inputmode="numeric" />
+            <label>المبلغ (مثال: 500+200)</label>
+            <div class="amount-calc-wrap">
+              <input type="text" id="incAmount" placeholder="0" inputmode="decimal" onblur="evalAmountInput('incAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('incAmount');}" />
+              <button type="button" class="calc-plus-btn" onclick="appendPlusToAmount('incAmount')" title="إضافة +">+</button>
+            </div>
           </div>
           <div>
             <label>التاريخ</label>
@@ -1061,6 +1120,7 @@
     "طباعة": "🖨️",
     "أكل": "🍔",
     "بنزين": "⛽",
+    "تغيير زيت": "🛢️",
     "مواصلات": "🚕",
     "كافيه": "☕",
     "صيانة معدات التصوير": "📷",
@@ -1118,6 +1178,43 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // ===== حاسبة المبالغ بعلامة + =====
+  function parseCalcSum(rawVal) {
+    const normalized = String(rawVal || "")
+      .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+      .replace(/[٫،]/g, ".")
+      .replace(/\s+/g, "");
+    if (!normalized) return 0;
+    const parts = normalized.split("+").filter(Boolean);
+    let sum = 0;
+    for (const p of parts) {
+      const n = parseFloat(p.replace(/[^0-9.-]/g, ""));
+      if (!isNaN(n)) sum += n;
+    }
+    return Math.round(sum * 100) / 100;
+  }
+
+  function appendPlusToAmount(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    const val = el.value.trim();
+    if (!val) {
+      el.focus();
+      return;
+    }
+    if (!val.endsWith("+")) {
+      el.value = val + "+";
+    }
+    el.focus();
+  }
+
+  function evalAmountInput(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el || !el.value.trim()) return;
+    const total = parseCalcSum(el.value);
+    if (total > 0) el.value = String(total);
+  }
+
   // ===== إدارة المصروفات والدخل الإضافي (مستقلة تماماً) =====
   function getExpenses() {
     try { return JSON.parse(localStorage.getItem(EXPENSES_KEY) || "[]"); } catch (e) { return []; }
@@ -1153,7 +1250,7 @@
 
   function addExpense() {
     const category = document.getElementById("expCategory").value;
-    const amount = Number(document.getElementById("expAmount").value) || 0;
+    const amount = parseCalcSum(document.getElementById("expAmount").value);
     const date = document.getElementById("expDate").value;
     const note = document.getElementById("expNote").value.trim();
 
@@ -1211,7 +1308,7 @@
 
   function addExtraIncome() {
     const category = document.getElementById("incCategory").value;
-    const amount = Number(document.getElementById("incAmount").value) || 0;
+    const amount = parseCalcSum(document.getElementById("incAmount").value);
     const date = document.getElementById("incDate").value;
     const note = document.getElementById("incNote").value.trim();
 
