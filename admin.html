@@ -185,7 +185,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* شريط التنقل السفلي العائم */
+    /* شريط التنقل السفلي العائم (6 تبويبات) */
     .bottom-dock-wrap {
       position: fixed;
       bottom: 14px;
@@ -194,22 +194,22 @@
       z-index: 80;
       display: flex;
       justify-content: center;
-      padding: 0 14px;
+      padding: 0 10px;
       pointer-events: none;
     }
 
     .bottom-dock {
       pointer-events: auto;
       width: 100%;
-      max-width: 480px;
+      max-width: 560px;
       background: rgba(16, 16, 18, 0.88);
       backdrop-filter: blur(22px);
       border: 1px solid var(--border-glow);
       border-radius: 24px;
       padding: 6px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.12);
     }
 
@@ -217,21 +217,21 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 8px 4px;
-      border-radius: 18px;
+      padding: 8px 2px;
+      border-radius: 16px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 0.72rem;
+      font-size: 0.62rem;
       font-weight: 700;
       position: relative;
       transition: all 0.25s ease;
     }
 
-    .dock-btn .ico { font-size: 1.15rem; line-height: 1.2; }
+    .dock-btn .ico { font-size: 1.08rem; line-height: 1.2; }
 
     .dock-btn.active {
       background: var(--gold-grad);
@@ -242,13 +242,13 @@
 
     .dock-badge {
       position: absolute;
-      top: 4px;
-      left: 16%;
+      top: 3px;
+      left: 12%;
       background: var(--danger);
       color: #fff;
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       font-weight: 800;
-      padding: 0 5px;
+      padding: 0 4px;
       border-radius: 999px;
       border: 1.5px solid #101012;
     }
@@ -272,6 +272,16 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
 
+    .hero-banner.income-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(20, 20, 22, 0.95) 65%, rgba(212, 175, 55, 0.14) 100%);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .hero-banner.expense-banner {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.2) 0%, rgba(20, 20, 22, 0.95) 65%, rgba(212, 175, 55, 0.12) 100%);
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
     .hero-label { font-size: 0.78rem; color: var(--gold-light); opacity: 0.9; }
     .hero-num { font-size: 1.75rem; font-weight: 800; color: #fff; line-height: 1.2; margin-top: 2px; }
     .hero-pill {
@@ -283,6 +293,12 @@
       font-size: 0.8rem;
       font-weight: 800;
       text-align: center;
+    }
+
+    .hero-pill.green {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
     }
 
     /* التقويم */
@@ -466,6 +482,7 @@
       border-radius: 11px;
       font-size: 0.78rem;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .prog-bg {
@@ -528,6 +545,58 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    /* كروت المصروفات والدخل الإضافي */
+    .entry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+
+    .entry-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cat-ico-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .entry-info { min-width: 0; }
+    .entry-title { font-size: 0.92rem; font-weight: 800; color: #fff; }
+    .entry-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .entry-del-btn {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.85rem;
     }
 
     /* أزرار الدفع السريع */
@@ -691,7 +760,101 @@
       <div id="debtsResults"></div>
     </div>
 
-    <!-- 3. الإحصائيات -->
+    <!-- 3. قسم المصروفات (منفصل تماماً عن الحجوزات) -->
+    <div id="expensesTab" class="section">
+      <div class="hero-banner expense-banner">
+        <div>
+          <div class="hero-label">🧾 إجمالي المصروفات</div>
+          <div class="hero-num" id="totalExpensesSum">0 ج.م</div>
+        </div>
+        <div class="hero-pill" id="expensesCountPill">0 عملية</div>
+      </div>
+
+      <div class="bento-card" style="margin-top:0;">
+        <div style="font-weight:800; color:var(--gold-light); margin-bottom:10px; font-size:0.95rem;">➕ إضافة مصروف جديد</div>
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="expCategory">
+            <option value="طباعة">🖨️ طباعة</option>
+            <option value="أكل">🍔 أكل</option>
+            <option value="بنزين">⛽ بنزين</option>
+            <option value="مواصلات">🚕 مواصلات</option>
+            <option value="كافيه">☕ كافيه</option>
+            <option value="صيانة معدات التصوير">📷 صيانة معدات التصوير</option>
+            <option value="صيانة الموتوسيكل">🏍️ صيانة الموتوسيكل</option>
+            <option value="قطع غيار الموتوسيكل">🔧 قطع غيار الموتوسيكل</option>
+            <option value="مصور مساعد">🤝 مصور مساعد</option>
+            <option value="Media Coverage">🎬 Media Coverage</option>
+            <option value="أخرى">📦 أخرى</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" class="form-group">
+          <div>
+            <label>المبلغ (ج.م)</label>
+            <input type="number" id="expAmount" placeholder="0" inputmode="numeric" />
+          </div>
+          <div>
+            <label>التاريخ</label>
+            <input type="date" id="expDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ملاحظة (اختياري)</label>
+          <input type="text" id="expNote" placeholder="تفاصيل المصروف..." />
+        </div>
+        <button class="btn btn-danger" style="width:100%; padding:12px; font-size:0.95rem;" onclick="addExpense()">💾 حفظ المصروف</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <select id="expMonthFilter" onchange="renderExpenses()"></select>
+      </div>
+      <div id="expensesList"></div>
+    </div>
+
+    <!-- 4. قسم الدخل الإضافي (منفصل تماماً عن الحجوزات) -->
+    <div id="incomeTab" class="section">
+      <div class="hero-banner income-banner">
+        <div>
+          <div class="hero-label">➕ إجمالي الدخل الإضافي</div>
+          <div class="hero-num" id="totalIncomeSum">0 ج.م</div>
+        </div>
+        <div class="hero-pill green" id="incomeCountPill">0 عملية</div>
+      </div>
+
+      <div class="bento-card" style="margin-top:0;">
+        <div style="font-weight:800; color:var(--gold-light); margin-bottom:10px; font-size:0.95rem;">➕ إضافة دخل إضافي جديد</div>
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="incCategory">
+            <option value="تصوير إضافي">📸 تصوير إضافي</option>
+            <option value="كوميشن">💸 كوميشن</option>
+            <option value="أخرى">✨ أخرى</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" class="form-group">
+          <div>
+            <label>المبلغ (ج.م)</label>
+            <input type="number" id="incAmount" placeholder="0" inputmode="numeric" />
+          </div>
+          <div>
+            <label>التاريخ</label>
+            <input type="date" id="incDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ملاحظة (اختياري)</label>
+          <input type="text" id="incNote" placeholder="تفاصيل الدخل..." />
+        </div>
+        <button class="btn btn-green" style="width:100%; padding:12px; font-size:0.95rem;" onclick="addExtraIncome()">💾 حفظ الدخل الإضافي</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <select id="incMonthFilter" onchange="renderExtraIncome()"></select>
+      </div>
+      <div id="incomeList"></div>
+    </div>
+
+    <!-- 5. الإحصائيات (الحجوزات فقط كما هي) -->
     <div id="statsTab" class="section">
       <div style="display:flex; gap:8px;">
         <select id="statsMonthSelect" onchange="renderStats()"></select>
@@ -724,7 +887,7 @@
       </div>
     </div>
 
-    <!-- 4. البحث والعملاء -->
+    <!-- 6. البحث والعملاء -->
     <div id="searchTab" class="section">
       <div style="display:flex; gap:8px;">
         <input type="text" id="searchInput" placeholder="🔍 ابحث بالاسم، الموبايل، أو التاريخ..." oninput="renderSearch()" />
@@ -745,6 +908,14 @@
         <span class="dock-badge" id="debtCountBadge">0</span>
         <span class="ico">💰</span>
         <span>عليهم فلوس</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('expensesTab', this)">
+        <span class="ico">🧾</span>
+        <span>المصروفات</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('incomeTab', this)">
+        <span class="ico">➕</span>
+        <span>دخل إضافي</span>
       </button>
       <button class="dock-btn" onclick="switchTab('statsTab', this)">
         <span class="ico">📊</span>
@@ -881,8 +1052,32 @@
 
   const OFFLINE_QUEUE_KEY = "elmokadem_offline_queue_v2";
   const OFFLINE_CACHE_KEY = "elmokadem_bookings_cache_v2";
-  let isSyncingQueue = false;
 
+  // مفاتيح مستقلة تماماً عن الحجوزات
+  const EXPENSES_KEY = "elmokadem_expenses_v1";
+  const EXTRA_INCOME_KEY = "elmokadem_extra_income_v1";
+
+  const EXPENSE_ICONS = {
+    "طباعة": "🖨️",
+    "أكل": "🍔",
+    "بنزين": "⛽",
+    "مواصلات": "🚕",
+    "كافيه": "☕",
+    "صيانة معدات التصوير": "📷",
+    "صيانة الموتوسيكل": "🏍️",
+    "قطع غيار الموتوسيكل": "🔧",
+    "مصور مساعد": "🤝",
+    "Media Coverage": "🎬",
+    "أخرى": "📦"
+  };
+
+  const INCOME_ICONS = {
+    "تصوير إضافي": "📸",
+    "كوميشن": "💸",
+    "أخرى": "✨"
+  };
+
+  let isSyncingQueue = false;
   let allBookings = [];
   let currentDate = new Date();
   let selectedFullDate = "";
@@ -911,6 +1106,7 @@
   function initApp() {
     document.getElementById("calDayNames").innerHTML = dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join("");
     populateMonthFilter();
+    initFinanceSections();
     fetchBookings(false);
   }
 
@@ -922,6 +1118,156 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // ===== إدارة المصروفات والدخل الإضافي (مستقلة تماماً) =====
+  function getExpenses() {
+    try { return JSON.parse(localStorage.getItem(EXPENSES_KEY) || "[]"); } catch (e) { return []; }
+  }
+  function saveExpenses(list) {
+    try { localStorage.setItem(EXPENSES_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function getExtraIncome() {
+    try { return JSON.parse(localStorage.getItem(EXTRA_INCOME_KEY) || "[]"); } catch (e) { return []; }
+  }
+  function saveExtraIncome(list) {
+    try { localStorage.setItem(EXTRA_INCOME_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function initFinanceSections() {
+    const todayIso = new Date().toISOString().split("T")[0];
+    document.getElementById("expDate").value = todayIso;
+    document.getElementById("incDate").value = todayIso;
+
+    const curMonth = new Date().getMonth() + 1;
+    let opts = `<option value="all">كل الشهور</option>`;
+    arabicMonths.forEach((m, idx) => {
+      const mNum = idx + 1;
+      opts += `<option value="${mNum}" ${mNum === curMonth ? "selected" : ""}>شهر ${m}</option>`;
+    });
+    document.getElementById("expMonthFilter").innerHTML = opts;
+    document.getElementById("incMonthFilter").innerHTML = opts;
+
+    renderExpenses();
+    renderExtraIncome();
+  }
+
+  function addExpense() {
+    const category = document.getElementById("expCategory").value;
+    const amount = Number(document.getElementById("expAmount").value) || 0;
+    const date = document.getElementById("expDate").value;
+    const note = document.getElementById("expNote").value.trim();
+
+    if (amount <= 0) return alert("اكتب مبلغ المصروف أولاً");
+
+    const list = getExpenses();
+    list.unshift({ id: Date.now(), category, amount, date, note });
+    saveExpenses(list);
+
+    document.getElementById("expAmount").value = "";
+    document.getElementById("expNote").value = "";
+    renderExpenses();
+  }
+
+  function deleteExpense(id) {
+    if (!confirm("متأكد إنك عاوز تحذف المصروف ده؟")) return;
+    saveExpenses(getExpenses().filter(item => item.id !== id));
+    renderExpenses();
+  }
+
+  function renderExpenses() {
+    const selectedM = document.getElementById("expMonthFilter").value;
+    const list = getExpenses().filter(item => {
+      if (selectedM === "all") return true;
+      const p = parseBookingDate(item.date);
+      return p && p.m === parseInt(selectedM, 10);
+    });
+
+    const total = list.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    document.getElementById("totalExpensesSum").innerText = total.toLocaleString() + " ج.م";
+    document.getElementById("expensesCountPill").innerText = list.length + " عملية";
+
+    const listEl = document.getElementById("expensesList");
+    if (list.length === 0) {
+      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا توجد مصروفات مسجلة في هذه الفترة</p>`;
+      return;
+    }
+
+    listEl.innerHTML = list.map(item => `
+      <div class="bento-card entry-row">
+        <div class="entry-left">
+          <div class="cat-ico-box">${EXPENSE_ICONS[item.category] || "📦"}</div>
+          <div class="entry-info">
+            <div class="entry-title">${item.category}</div>
+            <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${item.note ? " • " + item.note : ""}</div>
+          </div>
+        </div>
+        <div class="entry-right">
+          <span class="pill-due">${Number(item.amount).toLocaleString()} ج.م</span>
+          <button class="entry-del-btn" onclick="deleteExpense(${item.id})" title="حذف">✖</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function addExtraIncome() {
+    const category = document.getElementById("incCategory").value;
+    const amount = Number(document.getElementById("incAmount").value) || 0;
+    const date = document.getElementById("incDate").value;
+    const note = document.getElementById("incNote").value.trim();
+
+    if (amount <= 0) return alert("اكتب مبلغ الدخل أولاً");
+
+    const list = getExtraIncome();
+    list.unshift({ id: Date.now(), category, amount, date, note });
+    saveExtraIncome(list);
+
+    document.getElementById("incAmount").value = "";
+    document.getElementById("incNote").value = "";
+    renderExtraIncome();
+  }
+
+  function deleteExtraIncome(id) {
+    if (!confirm("متأكد إنك عاوز تحذف العملية دي؟")) return;
+    saveExtraIncome(getExtraIncome().filter(item => item.id !== id));
+    renderExtraIncome();
+  }
+
+  function renderExtraIncome() {
+    const selectedM = document.getElementById("incMonthFilter").value;
+    const list = getExtraIncome().filter(item => {
+      if (selectedM === "all") return true;
+      const p = parseBookingDate(item.date);
+      return p && p.m === parseInt(selectedM, 10);
+    });
+
+    const total = list.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    document.getElementById("totalIncomeSum").innerText = total.toLocaleString() + " ج.م";
+    document.getElementById("incomeCountPill").innerText = list.length + " عملية";
+
+    const listEl = document.getElementById("incomeList");
+    if (list.length === 0) {
+      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا يوجد دخل إضافي مسجل في هذه الفترة</p>`;
+      return;
+    }
+
+    listEl.innerHTML = list.map(item => `
+      <div class="bento-card entry-row">
+        <div class="entry-left">
+          <div class="cat-ico-box">${INCOME_ICONS[item.category] || "✨"}</div>
+          <div class="entry-info">
+            <div class="entry-title">${item.category}</div>
+            <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${item.note ? " • " + item.note : ""}</div>
+          </div>
+        </div>
+        <div class="entry-right">
+          <span class="pill-paid">${Number(item.amount).toLocaleString()} ج.م</span>
+          <button class="entry-del-btn" onclick="deleteExtraIncome(${item.id})" title="حذف">✖</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // ===== باقي كود الحجوزات كما هو بدون أي تغيير =====
   function cleanNumber(val) {
     if (typeof val === "number") return Math.round(val);
     if (!val) return 0;
@@ -934,32 +1280,22 @@
   }
 
   function saveCache(list) {
-    try {
-      localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(list));
-    } catch (e) {}
+    try { localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(list)); } catch (e) {}
   }
 
   function loadCache() {
     try {
       const raw = localStorage.getItem(OFFLINE_CACHE_KEY);
       return raw ? JSON.parse(raw) : [];
-    } catch (e) {
-      return [];
-    }
+    } catch (e) { return []; }
   }
 
   function getOfflineQueue() {
-    try {
-      return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]");
-    } catch (e) {
-      return [];
-    }
+    try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]"); } catch (e) { return []; }
   }
 
   function saveOfflineQueue(q) {
-    try {
-      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q));
-    } catch (e) {}
+    try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
     updateSyncStatusUI();
   }
 
@@ -1003,41 +1339,21 @@
   async function sendPayloadSet(sheetPayload, calendarPayload) {
     const reqs = [];
     if (sheetPayload) {
-      reqs.push(
-        fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify(sheetPayload)
-        })
-      );
+      reqs.push(fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(sheetPayload) }));
     }
     if (calendarPayload && CALENDAR_SCRIPT_URL && CALENDAR_SCRIPT_URL.startsWith("http")) {
-      reqs.push(
-        fetch(CALENDAR_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify(calendarPayload)
-        })
-      );
+      reqs.push(fetch(CALENDAR_SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(calendarPayload) }));
     }
     await Promise.all(reqs);
   }
 
   async function flushOfflineQueue(silent = true) {
-    if (!navigator.onLine || isSyncingQueue) {
-      updateSyncStatusUI();
-      return;
-    }
-
+    if (!navigator.onLine || isSyncingQueue) { updateSyncStatusUI(); return; }
     const q = getOfflineQueue();
-    if (q.length === 0) {
-      updateSyncStatusUI();
-      return;
-    }
+    if (q.length === 0) { updateSyncStatusUI(); return; }
 
     isSyncingQueue = true;
     updateSyncStatusUI();
-
     const remaining = [];
     let syncedCount = 0;
 
@@ -1045,9 +1361,7 @@
       try {
         await sendPayloadSet(item.sheetPayload, item.calendarPayload);
         syncedCount++;
-      } catch (e) {
-        remaining.push(item);
-      }
+      } catch (e) { remaining.push(item); }
     }
 
     isSyncingQueue = false;
@@ -1073,9 +1387,7 @@
 
     if (!navigator.onLine) {
       loader.style.display = "none";
-      if (!silent && allBookings.length === 0) {
-        alert("لا يوجد اتصال بالإنترنت ولا توجد بيانات محفوظة على الجهاز بعد.");
-      }
+      if (!silent && allBookings.length === 0) alert("لا يوجد اتصال بالإنترنت ولا توجد بيانات محفوظة على الجهاز بعد.");
       return;
     }
 
@@ -1096,23 +1408,15 @@
         .map(b => {
           const rawTotal = b.total ?? b.price ?? b.amount ?? b.agreed ?? 0;
           const rawPaid  = b.paid  ?? b.deposit ?? b.advance ?? 0;
-          return {
-            ...b,
-            total: cleanNumber(rawTotal),
-            paid: cleanNumber(rawPaid)
-          };
+          return { ...b, total: cleanNumber(rawTotal), paid: cleanNumber(rawPaid) };
         });
 
       saveCache(allBookings);
       rerenderAllViews();
 
-      if (getOfflineQueue().length > 0) {
-        await flushOfflineQueue(true);
-      }
+      if (getOfflineQueue().length > 0) await flushOfflineQueue(true);
     } catch (err) {
-      if (!silent && allBookings.length === 0) {
-        alert("تعذر الاتصال بالشيت، تأكد من الاتصال بالإنترنت.");
-      }
+      if (!silent && allBookings.length === 0) alert("تعذر الاتصال بالشيت، تأكد من الاتصال بالإنترنت.");
     } finally {
       loader.style.display = "none";
       updateSyncStatusUI();
@@ -1286,15 +1590,12 @@
             </div>
             <span class="pill-due">باقي ${rem.toLocaleString()} ج.م</span>
           </div>
-
           <div class="prog-bg"><div class="prog-bar" style="width:${pct}%"></div></div>
-
           <div class="money-grid">
             <div><span>المتفق عليه</span><b>${b.total.toLocaleString()}</b></div>
             <div><span>المدفوع</span><b style="color:var(--success);">${b.paid.toLocaleString()}</b></div>
             <div><span>المتبقي</span><b style="color:#fda4af;">${rem.toLocaleString()}</b></div>
           </div>
-
           <div class="actions-row">
             <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button>
             ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-ghost">📞 اتصال</a>` : ""}
@@ -1367,29 +1668,19 @@
     const extraTotal = Number(document.getElementById("addExtraTotal").value) || 0;
     const newPaidAdd = Number(document.getElementById("addNewPaid").value) || 0;
 
-    if (extraTotal === 0 && newPaidAdd === 0) {
-      return alert("اكتب المبلغ المدفوع أو المبلغ المضاف أولاً");
-    }
+    if (extraTotal === 0 && newPaidAdd === 0) return alert("اكتب المبلغ المدفوع أو المبلغ المضاف أولاً");
 
     const updatedTotal = b.total + extraTotal;
     const updatedPaid = b.paid + newPaidAdd;
 
     const sheetPayload = {
-      action: "admin_update",
-      rowIndex: b.rowIndex,
-      name: b.name,
-      phone: b.phone || "",
-      date: formatDisplayDate(b.date),
-      event: b.event || "",
-      location: b.location || "",
-      total: updatedTotal,
-      paid: updatedPaid
+      action: "admin_update", rowIndex: b.rowIndex, name: b.name, phone: b.phone || "",
+      date: formatDisplayDate(b.date), event: b.event || "", location: b.location || "",
+      total: updatedTotal, paid: updatedPaid
     };
 
     allBookings = allBookings.map(item =>
-      Number(item.rowIndex) === rowIndex
-        ? { ...item, total: updatedTotal, paid: updatedPaid }
-        : item
+      Number(item.rowIndex) === rowIndex ? { ...item, total: updatedTotal, paid: updatedPaid } : item
     );
     saveCache(allBookings);
     rerenderAllViews();
@@ -1407,9 +1698,7 @@
     } catch (e) {
       enqueueOfflineAction({ sheetPayload, calendarPayload: null });
       alert("النت فصل، تم حفظ الدفعة في قائمة المزامنة التلقائية.");
-    } finally {
-      updateSyncStatusUI();
-    }
+    } finally { updateSyncStatusUI(); }
   }
 
   function editBookingByRow(rowIndex) {
@@ -1479,43 +1768,25 @@
 
     const sheetPayload = {
       action: rowIndex ? "admin_update" : "admin_add",
-      rowIndex: rowIndex,
-      name: name,
-      phone: phoneVal,
-      date: rawDate,
-      event: eventType,
-      location: locationVal,
-      total: totalVal,
-      paid: paidVal
+      rowIndex, name, phone: phoneVal, date: rawDate,
+      event: eventType, location: locationVal, total: totalVal, paid: paidVal
     };
 
     const calendarPayload = {
-      name: name,
-      phone: phoneVal,
-      type: eventType || "حجز جديد",
-      hall: locationVal,
-      date: toIsoDate(rawDate),
-      total: totalVal,
-      paid: paidVal,
-      skipTelegram: Boolean(rowIndex)
+      name, phone: phoneVal, type: eventType || "حجز جديد",
+      hall: locationVal, date: toIsoDate(rawDate),
+      total: totalVal, paid: paidVal, skipTelegram: Boolean(rowIndex)
     };
 
     const maxRow = allBookings.reduce((m, item) => Math.max(m, Number(item.rowIndex) || 2), 2);
     const localRecord = {
       rowIndex: rowIndex ? Number(rowIndex) : (maxRow + 1),
-      name: name,
-      phone: phoneVal,
-      date: formatDisplayDate(rawDate),
-      event: eventType,
-      location: locationVal,
-      total: totalVal,
-      paid: paidVal
+      name, phone: phoneVal, date: formatDisplayDate(rawDate),
+      event: eventType, location: locationVal, total: totalVal, paid: paidVal
     };
 
     if (rowIndex) {
-      allBookings = allBookings.map(item =>
-        Number(item.rowIndex) === Number(rowIndex) ? { ...item, ...localRecord } : item
-      );
+      allBookings = allBookings.map(item => Number(item.rowIndex) === Number(rowIndex) ? { ...item, ...localRecord } : item);
     } else {
       allBookings.push(localRecord);
     }
@@ -1554,8 +1825,8 @@
 
     if (!confirm(`هل أنت متأكد من حذف حجز "${name}" نهائياً من الشيت وتقويم الموبايل؟`)) return;
 
-    const sheetPayload = { action: "admin_delete", rowIndex: rowIndex };
-    const calendarPayload = { action: "delete", name: name, date: toIsoDate(rawDate) };
+    const sheetPayload = { action: "admin_delete", rowIndex };
+    const calendarPayload = { action: "delete", name, date: toIsoDate(rawDate) };
 
     allBookings = allBookings.filter(item => Number(item.rowIndex) !== Number(rowIndex));
     saveCache(allBookings);
@@ -1571,14 +1842,11 @@
     try {
       await sendPayloadSet(sheetPayload, calendarPayload);
       setTimeout(() => fetchBookings(true), 1200);
-    } catch (e) {
-      enqueueOfflineAction({ sheetPayload, calendarPayload });
-    } finally {
-      updateSyncStatusUI();
-    }
+    } catch (e) { enqueueOfflineAction({ sheetPayload, calendarPayload }); }
+    finally { updateSyncStatusUI(); }
   }
 
-  // 3. الإحصائيات
+  // الإحصائيات (الحجوزات فقط)
   function populateMonthFilter() {
     const sel = document.getElementById("statsMonthSelect");
     const curMonth = new Date().getMonth() + 1;
@@ -1594,16 +1862,12 @@
     const yearSel = document.getElementById("statsYearSelect");
     const currentSelected = parseInt(yearSel.value, 10) || new Date().getFullYear();
     const yearsSet = new Set([2026, 2027, new Date().getFullYear()]);
-    
     allBookings.forEach(b => {
       const p = parseBookingDate(b.date);
       if (p && p.y) yearsSet.add(p.y);
     });
-
-    const sortedYears = Array.from(yearsSet).sort((a, b) => a - b);
-    yearSel.innerHTML = sortedYears
-      .map(y => `<option value="${y}" ${y === currentSelected ? "selected" : ""}>${y}</option>`)
-      .join("");
+    yearSel.innerHTML = Array.from(yearsSet).sort((a, b) => a - b)
+      .map(y => `<option value="${y}" ${y === currentSelected ? "selected" : ""}>${y}</option>`).join("");
   }
 
   function renderStats() {
@@ -1630,7 +1894,7 @@
     document.getElementById("statRem").innerText = remSum.toLocaleString() + " ج.م";
   }
 
-  // 4. البحث وملف العميل
+  // البحث وملف العميل
   function clearSearch() {
     document.getElementById("searchInput").value = "";
     renderSearch();
