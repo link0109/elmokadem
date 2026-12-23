@@ -31,7 +31,7 @@
 
     html, body {
       background: #050505;
-      background-image: 
+      background-image:
         radial-gradient(ellipse at 50% -10%, rgba(212, 175, 55, 0.16) 0%, transparent 55%),
         radial-gradient(ellipse at 90% 90%, rgba(212, 175, 55, 0.06) 0%, transparent 45%);
       color: var(--text);
@@ -578,7 +578,7 @@
       <div class="brand-logo">ELMOKADEM</div>
       <div class="brand-sub">ELMOKADEM PHOTOGRAPHER</div>
       <label style="color: var(--gold-light); font-size: 0.88rem;">أدخل رمز الدخول (عربي أو إنجليزي)</label>
-      <input type="text" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="text" autocomplete="off" />
+      <input type="text" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" />
       <button class="btn btn-gold" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 16px;" onclick="checkPin()">فتح لوحة الإدارة</button>
       <p id="pinError" style="color: var(--danger); font-size: 0.84rem; margin-top: 12px; display: none;">الرقم السري غير صحيح</p>
     </div>
@@ -656,9 +656,9 @@
         </div>
         <div class="exp-meta-grid form-group">
           <div>
-            <label>المبلغ (مثال: ٥٠+٢٠ أو 50+20)</label>
+            <label>المبلغ (عربي أو إنجليزي)</label>
             <div class="amount-calc-wrap">
-              <input type="text" id="expAmount" placeholder="0" inputmode="text" onblur="evalAmountInput('expAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('expAmount');}" />
+              <input type="text" id="expAmount" placeholder="0" inputmode="decimal" pattern="[0-9٠-٩+.,]*" onblur="evalAmountInput('expAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('expAmount');}" />
               <button type="button" class="calc-plus-btn" onclick="appendPlusToAmount('expAmount')" title="إضافة +">+</button>
             </div>
           </div>
@@ -676,9 +676,9 @@
 
       <div style="display:flex; gap:8px; margin-top:14px; align-items:center; flex-wrap:wrap;">
         <select id="expMonthFilter" onchange="renderExpenses()" style="flex:1; min-width:140px;"></select>
-        <button type="button" class="btn btn-ghost" id="toggleExpListBtn" onclick="toggleLedgerList('expenses')">👁️ إظهار تفاصيل المصروفات</button>
+        <button type="button" class="btn btn-ghost" id="toggleExpListBtn" onclick="toggleLedgerList('expenses')">🙈 إخفاء تفاصيل المصروفات</button>
       </div>
-      <div id="expensesList" style="display:none;"></div>
+      <div id="expensesList" style="display:block;"></div>
     </div>
 
     <!-- 4. قسم الدخل الإضافي -->
@@ -704,9 +704,9 @@
         </div>
         <div class="exp-meta-grid form-group">
           <div>
-            <label>المبلغ (مثال: ٥٠٠+٢٠٠ أو 500+200)</label>
+            <label>المبلغ (عربي أو إنجليزي)</label>
             <div class="amount-calc-wrap">
-              <input type="text" id="incAmount" placeholder="0" inputmode="text" onblur="evalAmountInput('incAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('incAmount');}" />
+              <input type="text" id="incAmount" placeholder="0" inputmode="decimal" pattern="[0-9٠-٩+.,]*" onblur="evalAmountInput('incAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('incAmount');}" />
               <button type="button" class="calc-plus-btn" onclick="appendPlusToAmount('incAmount')" title="إضافة +">+</button>
             </div>
           </div>
@@ -724,9 +724,9 @@
 
       <div style="display:flex; gap:8px; margin-top:14px; align-items:center; flex-wrap:wrap;">
         <select id="incMonthFilter" onchange="renderExtraIncome()" style="flex:1; min-width:140px;"></select>
-        <button type="button" class="btn btn-ghost" id="toggleIncListBtn" onclick="toggleLedgerList('income')">👁️ إظهار تفاصيل الدخل</button>
+        <button type="button" class="btn btn-ghost" id="toggleIncListBtn" onclick="toggleLedgerList('income')">🙈 إخفاء تفاصيل الدخل</button>
       </div>
-      <div id="incomeList" style="display:none;"></div>
+      <div id="incomeList" style="display:block;"></div>
     </div>
 
     <!-- 5. الإحصائيات -->
@@ -818,13 +818,13 @@
       </div>
       <input type="hidden" id="editRowIndex" />
       <div class="form-group"><label>اسم العميل</label><input type="text" id="fName" placeholder="مثال: محمد أحمد" /></div>
-      <div class="form-group"><label>رقم الموبايل</label><input type="text" id="fPhone" inputmode="text" placeholder="010xxxxxxxx أو ٠١٠..." /></div>
-      <div class="form-group"><label>التاريخ (يوم/شهر/سنة)</label><input type="text" id="fDate" inputmode="text" placeholder="10/12/2026 أو ١٠/١٢/٢٠٢٦" /></div>
+      <div class="form-group"><label>رقم الموبايل</label><input type="text" id="fPhone" inputmode="numeric" pattern="[0-9٠-٩]*" placeholder="010xxxxxxxx أو ٠١٠..." /></div>
+      <div class="form-group"><label>التاريخ (يوم/شهر/سنة)</label><input type="text" id="fDate" inputmode="numeric" placeholder="10/12/2026 أو ١٠/١٢/٢٠٢٦" /></div>
       <div class="form-group"><label>نوع المناسبة</label><input type="text" id="fEvent" placeholder="فرح / خطوبة / سيشن" /></div>
       <div class="form-group"><label>المكان / القاعة</label><input type="text" id="fLocation" placeholder="اسم القاعة أو المكان" /></div>
       <div class="money-row form-group">
-        <div><label>المتفق عليه</label><input type="text" id="fTotal" inputmode="text" value="0" oninput="calcRemaining()" /></div>
-        <div><label>المدفوع</label><input type="text" id="fPaid" inputmode="text" value="0" oninput="calcRemaining()" /></div>
+        <div><label>المتفق عليه</label><input type="text" id="fTotal" inputmode="decimal" pattern="[0-9٠-٩.,]*" value="0" oninput="calcRemaining()" /></div>
+        <div><label>المدفوع</label><input type="text" id="fPaid" inputmode="decimal" pattern="[0-9٠-٩.,]*" value="0" oninput="calcRemaining()" /></div>
         <div><label>المتبقي</label><div id="fRemDisplay" class="rem-box">0</div></div>
       </div>
       <button class="btn btn-gold" id="saveBtn" style="width: 100%; padding: 13px; font-size: 1rem;" onclick="saveBooking()">💾 حفظ في الشيت والتقويم</button>
@@ -849,7 +849,7 @@
       </div>
       <div class="form-group">
         <label>💵 دفع قد إيه دلوقتي؟ (يتخصم من المتبقي أوتوماتيك)</label>
-        <input type="text" id="addNewPaid" inputmode="text" placeholder="اكتب المبلغ المدفوع (عربي أو إنجليزي)..." oninput="previewPaymentUpdate()" />
+        <input type="text" id="addNewPaid" inputmode="decimal" pattern="[0-9٠-٩.,]*" placeholder="اكتب المبلغ المدفوع (عربي أو إنجليزي)..." oninput="previewPaymentUpdate()" />
         <div class="quick-chips">
           <button type="button" class="chip-btn" onclick="addQuickAmount(200)">+200</button>
           <button type="button" class="chip-btn" onclick="addQuickAmount(500)">+500</button>
@@ -859,7 +859,7 @@
       </div>
       <div class="form-group">
         <label>➕ إضافة مبلغ على المتفق عليه (اختياري)</label>
-        <input type="text" id="addExtraTotal" inputmode="text" placeholder="0" oninput="previewPaymentUpdate()" />
+        <input type="text" id="addExtraTotal" inputmode="decimal" pattern="[0-9٠-٩.,]*" placeholder="0" oninput="previewPaymentUpdate()" />
       </div>
       <div style="background:#151518; border:1px dashed var(--gold); border-radius:14px; padding:12px; margin-bottom:14px; text-align:center;">
         <div style="font-size:0.75rem; color:var(--muted); margin-bottom:4px;">الصافي الجديد بعد الحفظ:</div>
@@ -919,15 +919,14 @@
   let isSyncingQueue = false;
   let allBookings = [];
   let ledgerRecords = [];
-  let showExpensesList = false;
-  let showIncomeList = false;
+  let showExpensesList = true;
+  let showIncomeList = true;
   let currentDate = new Date();
   let selectedFullDate = "";
 
   const arabicMonths = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   const dayNames = ["سبت", "أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة"];
 
-  // توحيد الأرقام العربية الهندية (٠-٩) والفارسية (۰-۹) والفواصل العشرية إلى إنجليزية
   function normalizeDigits(str) {
     return String(str || "")
       .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
@@ -970,7 +969,7 @@
 
   function syncAllData(silent = false) {
     fetchBookings(silent);
-    fetchLedgerFromSheet(true);
+    fetchLedgerFromSheet(silent);
   }
 
   function switchTab(tabId, btn) {
@@ -1025,6 +1024,25 @@
 
   function recordSignature(rec) {
     return `${rec.type || "expense"}|${formatDisplayDate(rec.date)}|${Number(rec.amount || 0)}|${String(rec.reason || "").trim()}`;
+  }
+
+  function normalizeSheetRecord(raw, fallbackType = "expense") {
+    if (!raw || typeof raw !== "object") return null;
+    const typeRaw = String(raw.type || raw.kind || raw.categoryType || fallbackType).toLowerCase();
+    const type = (typeRaw.includes("inc") || typeRaw.includes("دخل")) ? "income" : "expense";
+    const amount = toNum(raw.amount ?? raw.value ?? raw.price ?? raw.cost ?? 0);
+    const reason = String(raw.reason ?? raw.note ?? raw.category ?? raw.desc ?? raw.description ?? "أخرى").trim();
+    const rawDate = raw.date ?? raw.createdAt ?? raw.timestamp ?? "";
+    const date = formatDisplayDate(rawDate);
+    if (amount === 0 && !raw.reason && !raw.category) return null;
+    return {
+      id: raw.id || `sheet_${type}_${raw.row || raw.rowIndex || Math.random().toString(36).slice(2, 8)}`,
+      row: raw.row ?? raw.rowIndex ?? null,
+      type,
+      amount,
+      reason,
+      date
+    };
   }
 
   function mergeLedgerRecords(baseList, incomingList) {
@@ -1125,7 +1143,14 @@
     try {
       const res = await fetch(LEDGER_SCRIPT_URL, { cache: "no-store" });
       const data = await res.json();
-      const sheetRecords = Array.isArray(data?.records) ? data.records : (Array.isArray(data) ? data : []);
+      let rawList = [];
+      if (Array.isArray(data)) rawList = data;
+      else if (Array.isArray(data?.records)) rawList = data.records;
+      else if (Array.isArray(data?.data)) rawList = data.data;
+      else if (Array.isArray(data?.expenses)) rawList = data.expenses.map(x => ({ ...x, type: "expense" }));
+      else if (Array.isArray(data?.rows)) rawList = data.rows;
+
+      const sheetRecords = rawList.map(r => normalizeSheetRecord(r)).filter(Boolean);
       if (sheetRecords.length > 0) {
         const localOnly = ledgerRecords.filter(r => String(r.id || "").startsWith("tmp_") || String(r.id || "").startsWith("leg_"));
         ledgerRecords = mergeLedgerRecords(sheetRecords, localOnly);
@@ -1135,7 +1160,7 @@
         populateYearFilter();
       }
     } catch (err) {
-      if (!silent) alert("تعذر تحديث شيت المصاريف، البيانات المحلية ما زالت محفوظة.");
+      if (!silent) alert("تعذر تحديث شيت المصاريف، البيانات المحفوظة على جهازك ما زالت ظاهرة.");
     }
   }
 
