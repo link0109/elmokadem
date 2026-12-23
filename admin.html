@@ -577,8 +577,8 @@
     <div class="login-card">
       <div class="brand-logo">ELMOKADEM</div>
       <div class="brand-sub">ELMOKADEM PHOTOGRAPHER</div>
-      <label style="color: var(--gold-light); font-size: 0.88rem;">أدخل رمز الدخول</label>
-      <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
+      <label style="color: var(--gold-light); font-size: 0.88rem;">أدخل رمز الدخول (عربي أو إنجليزي)</label>
+      <input type="text" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="text" autocomplete="off" />
       <button class="btn btn-gold" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 16px;" onclick="checkPin()">فتح لوحة الإدارة</button>
       <p id="pinError" style="color: var(--danger); font-size: 0.84rem; margin-top: 12px; display: none;">الرقم السري غير صحيح</p>
     </div>
@@ -656,9 +656,9 @@
         </div>
         <div class="exp-meta-grid form-group">
           <div>
-            <label>المبلغ (مثال: 50+20)</label>
+            <label>المبلغ (مثال: ٥٠+٢٠ أو 50+20)</label>
             <div class="amount-calc-wrap">
-              <input type="text" id="expAmount" placeholder="0" inputmode="decimal" onblur="evalAmountInput('expAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('expAmount');}" />
+              <input type="text" id="expAmount" placeholder="0" inputmode="text" onblur="evalAmountInput('expAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('expAmount');}" />
               <button type="button" class="calc-plus-btn" onclick="appendPlusToAmount('expAmount')" title="إضافة +">+</button>
             </div>
           </div>
@@ -704,9 +704,9 @@
         </div>
         <div class="exp-meta-grid form-group">
           <div>
-            <label>المبلغ (مثال: 500+200)</label>
+            <label>المبلغ (مثال: ٥٠٠+٢٠٠ أو 500+200)</label>
             <div class="amount-calc-wrap">
-              <input type="text" id="incAmount" placeholder="0" inputmode="decimal" onblur="evalAmountInput('incAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('incAmount');}" />
+              <input type="text" id="incAmount" placeholder="0" inputmode="text" onblur="evalAmountInput('incAmount')" onkeydown="if(event.key==='Enter'){event.preventDefault();evalAmountInput('incAmount');}" />
               <button type="button" class="calc-plus-btn" onclick="appendPlusToAmount('incAmount')" title="إضافة +">+</button>
             </div>
           </div>
@@ -818,13 +818,13 @@
       </div>
       <input type="hidden" id="editRowIndex" />
       <div class="form-group"><label>اسم العميل</label><input type="text" id="fName" placeholder="مثال: محمد أحمد" /></div>
-      <div class="form-group"><label>رقم الموبايل</label><input type="tel" id="fPhone" placeholder="010xxxxxxxx" /></div>
-      <div class="form-group"><label>التاريخ (يوم/شهر/سنة)</label><input type="text" id="fDate" placeholder="10/12/2026" /></div>
+      <div class="form-group"><label>رقم الموبايل</label><input type="text" id="fPhone" inputmode="text" placeholder="010xxxxxxxx أو ٠١٠..." /></div>
+      <div class="form-group"><label>التاريخ (يوم/شهر/سنة)</label><input type="text" id="fDate" inputmode="text" placeholder="10/12/2026 أو ١٠/١٢/٢٠٢٦" /></div>
       <div class="form-group"><label>نوع المناسبة</label><input type="text" id="fEvent" placeholder="فرح / خطوبة / سيشن" /></div>
       <div class="form-group"><label>المكان / القاعة</label><input type="text" id="fLocation" placeholder="اسم القاعة أو المكان" /></div>
       <div class="money-row form-group">
-        <div><label>المتفق عليه</label><input type="number" id="fTotal" value="0" oninput="calcRemaining()" /></div>
-        <div><label>المدفوع</label><input type="number" id="fPaid" value="0" oninput="calcRemaining()" /></div>
+        <div><label>المتفق عليه</label><input type="text" id="fTotal" inputmode="text" value="0" oninput="calcRemaining()" /></div>
+        <div><label>المدفوع</label><input type="text" id="fPaid" inputmode="text" value="0" oninput="calcRemaining()" /></div>
         <div><label>المتبقي</label><div id="fRemDisplay" class="rem-box">0</div></div>
       </div>
       <button class="btn btn-gold" id="saveBtn" style="width: 100%; padding: 13px; font-size: 1rem;" onclick="saveBooking()">💾 حفظ في الشيت والتقويم</button>
@@ -849,7 +849,7 @@
       </div>
       <div class="form-group">
         <label>💵 دفع قد إيه دلوقتي؟ (يتخصم من المتبقي أوتوماتيك)</label>
-        <input type="number" id="addNewPaid" placeholder="اكتب المبلغ المدفوع..." oninput="previewPaymentUpdate()" />
+        <input type="text" id="addNewPaid" inputmode="text" placeholder="اكتب المبلغ المدفوع (عربي أو إنجليزي)..." oninput="previewPaymentUpdate()" />
         <div class="quick-chips">
           <button type="button" class="chip-btn" onclick="addQuickAmount(200)">+200</button>
           <button type="button" class="chip-btn" onclick="addQuickAmount(500)">+500</button>
@@ -859,7 +859,7 @@
       </div>
       <div class="form-group">
         <label>➕ إضافة مبلغ على المتفق عليه (اختياري)</label>
-        <input type="number" id="addExtraTotal" placeholder="0" oninput="previewPaymentUpdate()" />
+        <input type="text" id="addExtraTotal" inputmode="text" placeholder="0" oninput="previewPaymentUpdate()" />
       </div>
       <div style="background:#151518; border:1px dashed var(--gold); border-radius:14px; padding:12px; margin-bottom:14px; text-align:center;">
         <div style="font-size:0.75rem; color:var(--muted); margin-bottom:4px;">الصافي الجديد بعد الحفظ:</div>
@@ -927,8 +927,24 @@
   const arabicMonths = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   const dayNames = ["سبت", "أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة"];
 
+  // توحيد الأرقام العربية الهندية (٠-٩) والفارسية (۰-۹) والفواصل العشرية إلى إنجليزية
+  function normalizeDigits(str) {
+    return String(str || "")
+      .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+      .replace(/[٫،]/g, ".");
+  }
+
+  function toNum(val) {
+    if (typeof val === "number") return isNaN(val) ? 0 : val;
+    const cleaned = normalizeDigits(val).replace(/[^0-9.-]/g, "");
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? 0 : n;
+  }
+
   function checkPin() {
-    if (document.getElementById("pinInput").value === ADMIN_PIN) {
+    const enteredPin = normalizeDigits(document.getElementById("pinInput").value).trim();
+    if (enteredPin === ADMIN_PIN) {
       sessionStorage.setItem("elmokadem_auth", "1");
       document.getElementById("loginScreen").style.display = "none";
       initApp();
@@ -980,10 +996,7 @@
   }
 
   function parseCalcSum(rawVal) {
-    const normalized = String(rawVal || "")
-      .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
-      .replace(/[٫،]/g, ".")
-      .replace(/\s+/g, "");
+    const normalized = normalizeDigits(rawVal).replace(/\s+/g, "");
     if (!normalized) return 0;
     const parts = normalized.split("+").filter(Boolean);
     let sum = 0;
@@ -1010,25 +1023,71 @@
     if (total > 0) el.value = String(total);
   }
 
+  function recordSignature(rec) {
+    return `${rec.type || "expense"}|${formatDisplayDate(rec.date)}|${Number(rec.amount || 0)}|${String(rec.reason || "").trim()}`;
+  }
+
+  function mergeLedgerRecords(baseList, incomingList) {
+    const map = new Map();
+    const put = (rec) => {
+      if (!rec) return;
+      const normalized = {
+        id: rec.id || `rec_${rec.type || "expense"}_${rec.row || Math.random().toString(36).slice(2, 8)}`,
+        row: rec.row ?? null,
+        type: rec.type === "income" ? "income" : "expense",
+        amount: toNum(rec.amount || 0),
+        reason: String(rec.reason || "").trim(),
+        date: formatDisplayDate(rec.date)
+      };
+      const key = normalized.row ? `${normalized.type}_row_${normalized.row}` : `sig_${recordSignature(normalized)}`;
+      map.set(key, normalized);
+    };
+    (baseList || []).forEach(put);
+    (incomingList || []).forEach(put);
+    return Array.from(map.values());
+  }
+
   function loadLedgerCache() {
+    let combined = [...SEED_EXPENSES_FALLBACK];
     try {
-      const raw = localStorage.getItem(LEDGER_CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
+      const rawCache = JSON.parse(localStorage.getItem(LEDGER_CACHE_KEY) || "[]");
+      if (Array.isArray(rawCache) && rawCache.length > 0) combined = mergeLedgerRecords(combined, rawCache);
+    } catch (e) {}
+    try {
       const legacyExp = JSON.parse(localStorage.getItem(LEGACY_EXPENSES_KEY) || "[]");
+      if (Array.isArray(legacyExp) && legacyExp.length > 0) {
+        combined = mergeLedgerRecords(combined, legacyExp.map((x, i) => ({
+          id: x.id || ("leg_e_" + i), row: null, type: "expense", amount: x.amount,
+          reason: x.note ? `${x.category} - ${x.note}` : (x.category || "أخرى"), date: formatDisplayDate(x.date)
+        })));
+      }
+    } catch (e) {}
+    try {
       const legacyInc = JSON.parse(localStorage.getItem(LEGACY_INCOME_KEY) || "[]");
-      const merged = [
-        ...legacyExp.map((x, i) => ({ id: x.id || ("leg_e_" + i), row: null, type: "expense", amount: x.amount, reason: x.note ? `${x.category} - ${x.note}` : x.category, date: formatDisplayDate(x.date) })),
-        ...legacyInc.map((x, i) => ({ id: x.id || ("leg_i_" + i), row: null, type: "income", amount: x.amount, reason: x.note ? `${x.category} - ${x.note}` : x.category, date: formatDisplayDate(x.date) }))
-      ];
-      return merged.length > 0 ? merged : SEED_EXPENSES_FALLBACK;
-    } catch (e) { return SEED_EXPENSES_FALLBACK; }
+      if (Array.isArray(legacyInc) && legacyInc.length > 0) {
+        combined = mergeLedgerRecords(combined, legacyInc.map((x, i) => ({
+          id: x.id || ("leg_i_" + i), row: null, type: "income", amount: x.amount,
+          reason: x.note ? `${x.category} - ${x.note}` : (x.category || "أخرى"), date: formatDisplayDate(x.date)
+        })));
+      }
+    } catch (e) {}
+    return combined;
   }
 
   function saveLedgerCache(records) {
-    try { localStorage.setItem(LEDGER_CACHE_KEY, JSON.stringify(records)); } catch (e) {}
+    try {
+      localStorage.setItem(LEDGER_CACHE_KEY, JSON.stringify(records));
+      const exps = records.filter(r => r.type === "expense").map(r => {
+        const { category, note } = splitCategoryAndNote(r.reason);
+        return { id: r.id, category, amount: r.amount, date: toIsoDate(r.date), note };
+      });
+      const incs = records.filter(r => r.type === "income").map(r => {
+        const { category, note } = splitCategoryAndNote(r.reason);
+        return { id: r.id, category, amount: r.amount, date: toIsoDate(r.date), note };
+      });
+      localStorage.setItem(LEGACY_EXPENSES_KEY, JSON.stringify(exps));
+      localStorage.setItem(LEGACY_INCOME_KEY, JSON.stringify(incs));
+    } catch (e) {}
   }
 
   function splitCategoryAndNote(reasonStr) {
@@ -1056,6 +1115,7 @@
     document.getElementById("incMonthFilter").innerHTML = opts;
 
     ledgerRecords = loadLedgerCache();
+    saveLedgerCache(ledgerRecords);
     renderExpenses();
     renderExtraIncome();
   }
@@ -1065,20 +1125,17 @@
     try {
       const res = await fetch(LEDGER_SCRIPT_URL, { cache: "no-store" });
       const data = await res.json();
-      if (data && data.ok && Array.isArray(data.records)) {
-        if (data.records.length === 0 && ledgerRecords.length > 0) {
-          renderExpenses();
-          renderExtraIncome();
-          return;
-        }
-        ledgerRecords = data.records;
+      const sheetRecords = Array.isArray(data?.records) ? data.records : (Array.isArray(data) ? data : []);
+      if (sheetRecords.length > 0) {
+        const localOnly = ledgerRecords.filter(r => String(r.id || "").startsWith("tmp_") || String(r.id || "").startsWith("leg_"));
+        ledgerRecords = mergeLedgerRecords(sheetRecords, localOnly);
         saveLedgerCache(ledgerRecords);
         renderExpenses();
         renderExtraIncome();
         populateYearFilter();
       }
     } catch (err) {
-      if (!silent) alert("تعذر تحديث شيت المصاريف، تأكد من الاتصال بالإنترنت.");
+      if (!silent) alert("تعذر تحديث شيت المصاريف، البيانات المحلية ما زالت محفوظة.");
     }
   }
 
@@ -1114,9 +1171,9 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "expense", amount: Number(amount), reason, date: sheetDate })
       });
-      setTimeout(() => fetchLedgerFromSheet(true), 1200);
+      setTimeout(() => fetchLedgerFromSheet(true), 1500);
     } catch (e) {
-      alert("تعذر الإرسال للشيت الآن، البيانات محفوظة مؤقتًا على جهازك.");
+      alert("تعذر الإرسال للشيت الآن، المصروف محفوظ في الموقع على جهازك.");
     } finally {
       btn.disabled = false;
       btn.innerText = "💾 حفظ المصروف";
@@ -1124,8 +1181,8 @@
   }
 
   async function deleteExpense(rowNum, id) {
-    if (!confirm("متأكد إنك عاوز تحذف المصروف ده من الشيت؟")) return;
-    ledgerRecords = ledgerRecords.filter(item => item.id !== id);
+    if (!confirm("متأكد إنك عاوز تحذف المصروف ده؟")) return;
+    ledgerRecords = ledgerRecords.filter(item => item.id !== id && (!rowNum || Number(item.row) !== Number(rowNum)));
     saveLedgerCache(ledgerRecords);
     renderExpenses();
 
@@ -1137,7 +1194,6 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "delete", type: "expense", row: Number(rowNum) })
         });
-        setTimeout(() => fetchLedgerFromSheet(true), 1000);
       } catch (e) {}
     }
   }
@@ -1154,7 +1210,7 @@
       .slice()
       .reverse();
 
-    const total = list.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const total = list.reduce((sum, item) => sum + toNum(item.amount || 0), 0);
     document.getElementById("totalExpensesSum").innerText = total.toLocaleString() + " ج.م";
     document.getElementById("expensesCountPill").innerText = list.length + " عملية";
 
@@ -1180,7 +1236,7 @@
             </div>
           </div>
           <div class="entry-right">
-            <span class="pill-due">${Number(item.amount).toLocaleString()} ج.م</span>
+            <span class="pill-due">${toNum(item.amount).toLocaleString()} ج.م</span>
             <button class="entry-del-btn" onclick="deleteExpense(${rowArg}, '${safeId}')" title="حذف">✖</button>
           </div>
         </div>
@@ -1220,9 +1276,9 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "income", amount: Number(amount), reason, date: sheetDate })
       });
-      setTimeout(() => fetchLedgerFromSheet(true), 1200);
+      setTimeout(() => fetchLedgerFromSheet(true), 1500);
     } catch (e) {
-      alert("تعذر الإرسال للشيت الآن، البيانات محفوظة مؤقتًا على جهازك.");
+      alert("تعذر الإرسال للشيت الآن، الدخل محفوظ في الموقع على جهازك.");
     } finally {
       btn.disabled = false;
       btn.innerText = "💾 حفظ الدخل الإضافي";
@@ -1230,8 +1286,8 @@
   }
 
   async function deleteExtraIncome(rowNum, id) {
-    if (!confirm("متأكد إنك عاوز تحذف العملية دي من الشيت؟")) return;
-    ledgerRecords = ledgerRecords.filter(item => item.id !== id);
+    if (!confirm("متأكد إنك عاوز تحذف العملية دي؟")) return;
+    ledgerRecords = ledgerRecords.filter(item => item.id !== id && (!rowNum || Number(item.row) !== Number(rowNum)));
     saveLedgerCache(ledgerRecords);
     renderExtraIncome();
 
@@ -1243,7 +1299,6 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "delete", type: "income", row: Number(rowNum) })
         });
-        setTimeout(() => fetchLedgerFromSheet(true), 1000);
       } catch (e) {}
     }
   }
@@ -1260,7 +1315,7 @@
       .slice()
       .reverse();
 
-    const total = list.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const total = list.reduce((sum, item) => sum + toNum(item.amount || 0), 0);
     document.getElementById("totalIncomeSum").innerText = total.toLocaleString() + " ج.م";
     document.getElementById("incomeCountPill").innerText = list.length + " عملية";
 
@@ -1286,7 +1341,7 @@
             </div>
           </div>
           <div class="entry-right">
-            <span class="pill-paid">${Number(item.amount).toLocaleString()} ج.م</span>
+            <span class="pill-paid">${toNum(item.amount).toLocaleString()} ج.م</span>
             <button class="entry-del-btn" onclick="deleteExtraIncome(${rowArg}, '${safeId}')" title="حذف">✖</button>
           </div>
         </div>
@@ -1297,7 +1352,7 @@
   function cleanNumber(val) {
     if (typeof val === "number") return Math.round(val);
     if (!val) return 0;
-    const str = String(val).trim();
+    const str = normalizeDigits(val).trim();
     const isNeg = str.startsWith("-");
     const digitsOnly = str.replace(/[^0-9]/g, "");
     if (!digitsOnly) return 0;
@@ -1373,7 +1428,7 @@
 
   function parseBookingDate(dateStr) {
     if (!dateStr) return null;
-    const clean = String(dateStr).trim();
+    const clean = normalizeDigits(dateStr).trim().split("T")[0];
     if (clean.includes("/")) {
       const parts = clean.split("/");
       const d = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
@@ -1442,18 +1497,18 @@
   }
 
   function renderDebts() {
-    const q = (document.getElementById("debtSearchInput")?.value || "").trim().toLowerCase();
+    const q = normalizeDigits(document.getElementById("debtSearchInput")?.value || "").trim().toLowerCase();
     const debtors = allBookings.filter(b => (b.total - b.paid) > 0);
     const totalDebtSum = debtors.reduce((acc, b) => acc + (b.total - b.paid), 0);
     document.getElementById("debtCountBadge").innerText = debtors.length;
     document.getElementById("totalAllDebts").innerText = totalDebtSum.toLocaleString() + " ج.م";
     document.getElementById("debtClientsCount").innerText = debtors.length + " عميل";
-    const filtered = debtors.filter(b => b.name.toLowerCase().includes(q) || (b.phone && String(b.phone).includes(q)) || formatDisplayDate(b.date).includes(q) || String(b.date || "").includes(q));
+    const filtered = debtors.filter(b => b.name.toLowerCase().includes(q) || (b.phone && normalizeDigits(b.phone).includes(q)) || formatDisplayDate(b.date).includes(q) || normalizeDigits(b.date || "").includes(q));
     const resEl = document.getElementById("debtsResults");
     if (filtered.length === 0) { resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:28px;">لا يوجد عملاء عليهم مبالغ متبقية مطابقة 🎉</p>`; return; }
     resEl.innerHTML = filtered.map(b => {
       const rem = b.total - b.paid, pct = b.total > 0 ? Math.min(100, Math.max(0, Math.round((b.paid / b.total) * 100))) : 0;
-      const cleanPhone = String(b.phone || "").replace(/\D/g, ""), waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
+      const cleanPhone = normalizeDigits(b.phone || "").replace(/\D/g, ""), waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
       return `<div class="bento-card"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">📅 ${formatDisplayDate(b.date)} &nbsp;•&nbsp; 📸 ${b.event || "حجز"}</div></div><span class="pill-due">باقي ${rem.toLocaleString()} ج.م</span></div><div class="prog-bg"><div class="prog-bar" style="width:${pct}%"></div></div><div class="money-grid"><div><span>المتفق عليه</span><b>${b.total.toLocaleString()}</b></div><div><span>المدفوع</span><b style="color:var(--success);">${b.paid.toLocaleString()}</b></div><div><span>المتبقي</span><b style="color:#fda4af;">${rem.toLocaleString()}</b></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button>${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-ghost">📞 اتصال</a>` : ""}${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa">💬 واتساب</a>` : ""}<button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button></div></div>`;
     }).join("");
   }
@@ -1471,11 +1526,11 @@
     previewPaymentUpdate(); document.getElementById("paymentModal").classList.add("open");
   }
 
-  function addQuickAmount(amt) { const input = document.getElementById("addNewPaid"); input.value = (Number(input.value) || 0) + amt; previewPaymentUpdate(); }
+  function addQuickAmount(amt) { const input = document.getElementById("addNewPaid"); input.value = toNum(input.value) + amt; previewPaymentUpdate(); }
   function payFullRemaining() {
     const b = allBookings.find(item => Number(item.rowIndex) === Number(document.getElementById("payRowIndex").value));
     if (!b) return;
-    const extraTotal = Number(document.getElementById("addExtraTotal").value) || 0;
+    const extraTotal = toNum(document.getElementById("addExtraTotal").value);
     document.getElementById("addNewPaid").value = Math.max(0, (b.total + extraTotal) - b.paid);
     previewPaymentUpdate();
   }
@@ -1483,8 +1538,8 @@
   function previewPaymentUpdate() {
     const b = allBookings.find(item => Number(item.rowIndex) === Number(document.getElementById("payRowIndex").value));
     if (!b) return;
-    const updatedTotal = b.total + (Number(document.getElementById("addExtraTotal").value) || 0);
-    const updatedPaid = b.paid + (Number(document.getElementById("addNewPaid").value) || 0);
+    const updatedTotal = b.total + toNum(document.getElementById("addExtraTotal").value);
+    const updatedPaid = b.paid + toNum(document.getElementById("addNewPaid").value);
     const updatedRem = updatedTotal - updatedPaid;
     document.getElementById("prevNewTotal").innerText = updatedTotal + " ج.م";
     document.getElementById("prevNewPaid").innerText = updatedPaid + " ج.م";
@@ -1496,7 +1551,7 @@
     const rowIndex = Number(document.getElementById("payRowIndex").value);
     const b = allBookings.find(item => Number(item.rowIndex) === rowIndex);
     if (!b) return;
-    const extraTotal = Number(document.getElementById("addExtraTotal").value) || 0, newPaidAdd = Number(document.getElementById("addNewPaid").value) || 0;
+    const extraTotal = toNum(document.getElementById("addExtraTotal").value), newPaidAdd = toNum(document.getElementById("addNewPaid").value);
     if (extraTotal === 0 && newPaidAdd === 0) return alert("اكتب المبلغ المدفوع أو المبلغ المضاف أولاً");
     const updatedTotal = b.total + extraTotal, updatedPaid = b.paid + newPaidAdd;
     const sheetPayload = { action: "admin_update", rowIndex: b.rowIndex, name: b.name, phone: b.phone || "", date: formatDisplayDate(b.date), event: b.event || "", location: b.location || "", total: updatedTotal, paid: updatedPaid };
@@ -1516,7 +1571,7 @@
     document.getElementById("formModalTitle").innerText = "إضافة حجز جديد";
     document.getElementById("editRowIndex").value = ""; document.getElementById("deleteBtn").style.display = "none";
     document.getElementById("fName").value = ""; document.getElementById("fPhone").value = ""; document.getElementById("fDate").value = selectedFullDate;
-    document.getElementById("fEvent").value = ""; document.getElementById("fLocation").value = ""; document.getElementById("fTotal").value = 0; document.getElementById("fPaid").value = 0;
+    document.getElementById("fEvent").value = ""; document.getElementById("fLocation").value = ""; document.getElementById("fTotal").value = "0"; document.getElementById("fPaid").value = "0";
     calcRemaining(); document.getElementById("formModal").classList.add("open");
   }
 
@@ -1530,14 +1585,14 @@
   }
 
   function calcRemaining() {
-    const rem = (Number(document.getElementById("fTotal").value) || 0) - (Number(document.getElementById("fPaid").value) || 0);
+    const rem = toNum(document.getElementById("fTotal").value) - toNum(document.getElementById("fPaid").value);
     const box = document.getElementById("fRemDisplay"); box.innerText = rem + " ج.م"; box.className = rem <= 0 ? "rem-box settled" : "rem-box";
   }
 
   async function saveBooking() {
     const btn = document.getElementById("saveBtn"), name = document.getElementById("fName").value.trim();
     if (!name) return alert("اكتب اسم العميل أولاً");
-    const rowIndex = document.getElementById("editRowIndex").value, rawDate = document.getElementById("fDate").value.trim(), eventType = document.getElementById("fEvent").value.trim(), locationVal = document.getElementById("fLocation").value.trim(), phoneVal = document.getElementById("fPhone").value.trim(), totalVal = Number(document.getElementById("fTotal").value) || 0, paidVal = Number(document.getElementById("fPaid").value) || 0;
+    const rowIndex = document.getElementById("editRowIndex").value, rawDate = normalizeDigits(document.getElementById("fDate").value).trim(), eventType = document.getElementById("fEvent").value.trim(), locationVal = document.getElementById("fLocation").value.trim(), phoneVal = normalizeDigits(document.getElementById("fPhone").value).trim(), totalVal = toNum(document.getElementById("fTotal").value), paidVal = toNum(document.getElementById("fPaid").value);
     const sheetPayload = { action: rowIndex ? "admin_update" : "admin_add", rowIndex, name, phone: phoneVal, date: rawDate, event: eventType, location: locationVal, total: totalVal, paid: paidVal };
     const calendarPayload = { name, phone: phoneVal, type: eventType || "حجز جديد", hall: locationVal, date: toIsoDate(rawDate), total: totalVal, paid: paidVal, skipTelegram: Boolean(rowIndex) };
     const maxRow = allBookings.reduce((m, item) => Math.max(m, Number(item.rowIndex) || 2), 2);
@@ -1553,7 +1608,7 @@
   }
 
   async function deleteBooking() {
-    const rowIndex = document.getElementById("editRowIndex").value, name = document.getElementById("fName").value.trim(), rawDate = document.getElementById("fDate").value.trim();
+    const rowIndex = document.getElementById("editRowIndex").value, name = document.getElementById("fName").value.trim(), rawDate = normalizeDigits(document.getElementById("fDate").value).trim();
     if (!rowIndex || !confirm(`هل أنت متأكد من حذف حجز "${name}" نهائياً؟`)) return;
     const sheetPayload = { action: "admin_delete", rowIndex }, calendarPayload = { action: "delete", name, date: toIsoDate(rawDate) };
     allBookings = allBookings.filter(item => Number(item.rowIndex) !== Number(rowIndex));
@@ -1574,7 +1629,7 @@
 
   function populateYearFilter() {
     const yearSel = document.getElementById("statsYearSelect");
-    const currentSelected = parseInt(yearSel.value, 10) || new Date().getFullYear();
+    const currentSelected = parseInt(normalizeDigits(yearSel.value), 10) || new Date().getFullYear();
     const yearsSet = new Set();
     for (let y = 2026; y <= 2035; y++) yearsSet.add(y);
     allBookings.forEach(b => { const p = parseBookingDate(b.date); if (p && p.y >= 2026) yearsSet.add(p.y); });
@@ -1583,7 +1638,7 @@
   }
 
   function renderStats() {
-    const selectedM = document.getElementById("statsMonthSelect").value, selectedY = parseInt(document.getElementById("statsYearSelect").value, 10);
+    const selectedM = document.getElementById("statsMonthSelect").value, selectedY = parseInt(normalizeDigits(document.getElementById("statsYearSelect").value), 10);
     const filtered = allBookings.filter(b => { const p = parseBookingDate(b.date); return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10)); });
     let totalSum = 0, paidSum = 0, remSum = 0;
     filtered.forEach(b => { totalSum += b.total; paidSum += b.paid; remSum += (b.total - b.paid); });
@@ -1595,14 +1650,14 @@
 
   function clearSearch() { document.getElementById("searchInput").value = ""; renderSearch(); }
   function renderSearch() {
-    const q = document.getElementById("searchInput").value.trim().toLowerCase(), resEl = document.getElementById("searchResults");
-    const list = allBookings.filter(b => b.name.toLowerCase().includes(q) || (b.phone && String(b.phone).includes(q)) || formatDisplayDate(b.date).includes(q) || String(b.date || "").includes(q));
+    const q = normalizeDigits(document.getElementById("searchInput").value).trim().toLowerCase(), resEl = document.getElementById("searchResults");
+    const list = allBookings.filter(b => b.name.toLowerCase().includes(q) || (b.phone && normalizeDigits(b.phone).includes(q)) || formatDisplayDate(b.date).includes(q) || normalizeDigits(b.date || "").includes(q));
     if (list.length === 0) { resEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:24px;">لا توجد نتائج مطابقة</p>`; return; }
     resEl.innerHTML = list.map(b => { const rem = b.total - b.paid; return `<div class="bento-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px;"><div style="min-width:0; flex:1;"><div class="client-name" style="font-size:0.96rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.name}</div><div class="client-meta">📅 ${formatDisplayDate(b.date)} &nbsp;•&nbsp; ${rem > 0 ? `<span style="color:#fda4af;font-weight:700;">باقي ${rem}</span>` : `<span style="color:var(--success);">خالص</span>`}</div></div><button class="btn btn-gold" onclick="openProfileByRow(${b.rowIndex})">ملف العميل</button></div>`; }).join("");
   }
 
   function openClientProfile(b) {
-    const rem = b.total - b.paid, cleanPhone = String(b.phone || "").replace(/\D/g, ""), waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
+    const rem = b.total - b.paid, cleanPhone = normalizeDigits(b.phone || "").replace(/\D/g, ""), waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
     document.getElementById("profileContent").innerHTML = `<div style="line-height: 2.1; font-size: 0.9rem;"><p><strong>👤 الاسم:</strong> ${b.name}</p><p><strong>📞 الموبايل:</strong> ${b.phone || "غير مسجل"}</p><p><strong>📅 التاريخ:</strong> ${formatDisplayDate(b.date)}</p><p><strong>📸 المناسبة:</strong> ${b.event || "غير محدد"}</p><p><strong>📍 المكان:</strong> ${b.location || "غير محدد"}</p><div class="money-grid" style="margin-top:12px;"><div><span>المتفق عليه</span><b style="color:var(--gold-light);">${b.total} ج.م</b></div><div><span>المدفوع</span><b style="color:var(--success);">${b.paid} ج.م</b></div><div><span>المتبقي</span><b style="color:var(--danger);">${rem} ج.م</b></div></div><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"><button class="btn btn-green" style="width:100%; padding:12px;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة / إضافة مبلغ</button>${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-ghost" style="flex:1; text-align:center; text-decoration:none;">📞 اتصال</a>` : ""}${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa" style="flex:1;">💬 واتساب</a>` : ""}<button class="btn btn-gold" style="width:100%; padding:12px;" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل البيانات أو حذف الحجز</button></div></div>`;
     document.getElementById("profileModal").classList.add("open");
   }
