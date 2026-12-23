@@ -780,7 +780,7 @@
         <span class="header-sub">إدارة الحجوزات والدفعات</span>
       </div>
     </div>
-    <button class="sync-btn" onclick="fetchBookings(false)">🔄 تحديث</button>
+    <button class="sync-btn" onclick="syncAllData(false)">🔄 تحديث</button>
   </header>
 
   <div class="container">
@@ -812,7 +812,7 @@
       <div id="debtsResults"></div>
     </div>
 
-    <!-- 3. قسم المصروفات (منفصل تماماً عن الحجوزات) -->
+    <!-- 3. قسم المصروفات (مربوط بشيت المصاريف) -->
     <div id="expensesTab" class="section">
       <div class="hero-banner expense-banner">
         <div>
@@ -826,7 +826,8 @@
         <div style="font-weight:800; color:var(--gold-light); margin-bottom:10px; font-size:0.95rem;">➕ إضافة مصروف جديد</div>
         <div class="form-group">
           <label>الفئة</label>
-          <select id="expCategory">
+          <select id="expCategory" required>
+            <option value="" selected disabled>-- اختر الفئة --</option>
             <option value="طباعة">🖨️ طباعة</option>
             <option value="أكل">🍔 أكل</option>
             <option value="بنزين">⛽ بنزين</option>
@@ -858,7 +859,7 @@
           <label>ملاحظة (اختياري)</label>
           <input type="text" id="expNote" placeholder="تفاصيل المصروف..." />
         </div>
-        <button class="btn btn-danger" style="width:100%; padding:12px; font-size:0.95rem;" onclick="addExpense()">💾 حفظ المصروف</button>
+        <button class="btn btn-danger" id="saveExpBtn" style="width:100%; padding:12px; font-size:0.95rem;" onclick="addExpense()">💾 حفظ المصروف</button>
       </div>
 
       <div style="display:flex; gap:8px; margin-top:14px;">
@@ -867,7 +868,7 @@
       <div id="expensesList"></div>
     </div>
 
-    <!-- 4. قسم الدخل الإضافي (منفصل تماماً عن الحجوزات) -->
+    <!-- 4. قسم الدخل الإضافي (مربوط بشيت المصاريف) -->
     <div id="incomeTab" class="section">
       <div class="hero-banner income-banner">
         <div>
@@ -881,7 +882,8 @@
         <div style="font-weight:800; color:var(--gold-light); margin-bottom:10px; font-size:0.95rem;">➕ إضافة دخل إضافي جديد</div>
         <div class="form-group">
           <label>الفئة</label>
-          <select id="incCategory">
+          <select id="incCategory" required>
+            <option value="" selected disabled>-- اختر الفئة --</option>
             <option value="تصوير إضافي">📸 تصوير إضافي</option>
             <option value="كوميشن">💸 كوميشن</option>
             <option value="أخرى">✨ أخرى</option>
@@ -904,7 +906,7 @@
           <label>ملاحظة (اختياري)</label>
           <input type="text" id="incNote" placeholder="تفاصيل الدخل..." />
         </div>
-        <button class="btn btn-green" style="width:100%; padding:12px; font-size:0.95rem;" onclick="addExtraIncome()">💾 حفظ الدخل الإضافي</button>
+        <button class="btn btn-green" id="saveIncBtn" style="width:100%; padding:12px; font-size:0.95rem;" onclick="addExtraIncome()">💾 حفظ الدخل الإضافي</button>
       </div>
 
       <div style="display:flex; gap:8px; margin-top:14px;">
@@ -1107,14 +1109,15 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec";
   const CALENDAR_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec";
+  // رابط شيت المصاريف والدخل الإضافي المستقل (الورقة1: A-C للدخل، D-F للمصروفات)
+  const LEDGER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec";
   const ADMIN_PIN = "2857";
 
   const OFFLINE_QUEUE_KEY = "elmokadem_offline_queue_v2";
   const OFFLINE_CACHE_KEY = "elmokadem_bookings_cache_v2";
 
-  // مفاتيح مستقلة تماماً عن الحجوزات
-  const EXPENSES_KEY = "elmokadem_expenses_v1";
-  const EXTRA_INCOME_KEY = "elmokadem_extra_income_v1";
+  // كاش محلي مستقل للمصروفات والدخل الإضافي
+  const LEDGER_CACHE_KEY = "elmokadem_sheet_ledger_cache_v1";
 
   const EXPENSE_ICONS = {
     "طباعة": "🖨️",
@@ -1139,6 +1142,7 @@
 
   let isSyncingQueue = false;
   let allBookings = [];
+  let ledgerRecords = [];
   let currentDate = new Date();
   let selectedFullDate = "";
 
@@ -1167,7 +1171,12 @@
     document.getElementById("calDayNames").innerHTML = dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join("");
     populateMonthFilter();
     initFinanceSections();
-    fetchBookings(false);
+    syncAllData(false);
+  }
+
+  function syncAllData(silent = false) {
+    fetchBookings(silent);
+    fetchLedgerFromSheet(true);
   }
 
   function switchTab(tabId, btn) {
@@ -1215,19 +1224,29 @@
     if (total > 0) el.value = String(total);
   }
 
-  // ===== إدارة المصروفات والدخل الإضافي (مستقلة تماماً) =====
-  function getExpenses() {
-    try { return JSON.parse(localStorage.getItem(EXPENSES_KEY) || "[]"); } catch (e) { return []; }
-  }
-  function saveExpenses(list) {
-    try { localStorage.setItem(EXPENSES_KEY, JSON.stringify(list)); } catch (e) {}
+  // ===== إدارة المصروفات والدخل الإضافي (مربوطة بشيت المصاريف) =====
+  function loadLedgerCache() {
+    try {
+      const raw = localStorage.getItem(LEDGER_CACHE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
   }
 
-  function getExtraIncome() {
-    try { return JSON.parse(localStorage.getItem(EXTRA_INCOME_KEY) || "[]"); } catch (e) { return []; }
+  function saveLedgerCache(records) {
+    try { localStorage.setItem(LEDGER_CACHE_KEY, JSON.stringify(records)); } catch (e) {}
   }
-  function saveExtraIncome(list) {
-    try { localStorage.setItem(EXTRA_INCOME_KEY, JSON.stringify(list)); } catch (e) {}
+
+  function splitCategoryAndNote(reasonStr, fallbackType) {
+    const text = String(reasonStr || "").trim();
+    if (!text) return { category: fallbackType === "income" ? "أخرى" : "أخرى", note: "" };
+    if (text.includes(" - ")) {
+      const idx = text.indexOf(" - ");
+      return {
+        category: text.slice(0, idx).trim(),
+        note: text.slice(idx + 3).trim()
+      };
+    }
+    return { category: text, note: "" };
   }
 
   function initFinanceSections() {
@@ -1244,40 +1263,105 @@
     document.getElementById("expMonthFilter").innerHTML = opts;
     document.getElementById("incMonthFilter").innerHTML = opts;
 
+    ledgerRecords = loadLedgerCache();
     renderExpenses();
     renderExtraIncome();
   }
 
-  function addExpense() {
-    const category = document.getElementById("expCategory").value;
-    const amount = parseCalcSum(document.getElementById("expAmount").value);
-    const date = document.getElementById("expDate").value;
-    const note = document.getElementById("expNote").value.trim();
-
-    if (amount <= 0) return alert("اكتب مبلغ المصروف أولاً");
-
-    const list = getExpenses();
-    list.unshift({ id: Date.now(), category, amount, date, note });
-    saveExpenses(list);
-
-    document.getElementById("expAmount").value = "";
-    document.getElementById("expNote").value = "";
-    renderExpenses();
+  async function fetchLedgerFromSheet(silent = true) {
+    if (!navigator.onLine) return;
+    try {
+      const res = await fetch(LEDGER_SCRIPT_URL, { cache: "no-store" });
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.records)) {
+        ledgerRecords = data.records;
+        saveLedgerCache(ledgerRecords);
+        renderExpenses();
+        renderExtraIncome();
+      }
+    } catch (err) {
+      if (!silent) alert("تعذر تحديث شيت المصاريف، تأكد من الاتصال بالإنترنت.");
+    }
   }
 
-  function deleteExpense(id) {
-    if (!confirm("متأكد إنك عاوز تحذف المصروف ده؟")) return;
-    saveExpenses(getExpenses().filter(item => item.id !== id));
+  async function addExpense() {
+    const category = document.getElementById("expCategory").value;
+    const amount = parseCalcSum(document.getElementById("expAmount").value);
+    const rawDate = document.getElementById("expDate").value;
+    const note = document.getElementById("expNote").value.trim();
+
+    if (!category) return alert("اختر الفئة أولاً قبل الحفظ");
+    if (amount <= 0) return alert("اكتب مبلغ المصروف أولاً");
+
+    const sheetDate = formatDisplayDate(rawDate || new Date().toISOString().split("T")[0]);
+    const reason = note ? `${category} - ${note}` : category;
+
+    const btn = document.getElementById("saveExpBtn");
+    btn.disabled = true;
+    btn.innerText = "جاري الحفظ...";
+
+    // إضافة فورية محلياً حتى تكتمل المزامنة
+    const tempId = "tmp_exp_" + Date.now();
+    ledgerRecords.push({ id: tempId, row: null, type: "expense", amount, reason, date: sheetDate });
+    saveLedgerCache(ledgerRecords);
     renderExpenses();
+
+    // إعادة تعيين الحقول
+    document.getElementById("expCategory").value = "";
+    document.getElementById("expAmount").value = "";
+    document.getElementById("expNote").value = "";
+
+    try {
+      await fetch(LEDGER_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "expense",
+          amount: Number(amount),
+          reason: reason,
+          date: sheetDate
+        })
+      });
+      setTimeout(() => fetchLedgerFromSheet(true), 1000);
+    } catch (e) {
+      alert("تعذر الإرسال للشيت الآن، تأكد من الاتصال بالإنترنت.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "💾 حفظ المصروف";
+    }
+  }
+
+  async function deleteExpense(rowNum, id) {
+    if (!confirm("متأكد إنك عاوز تحذف المصروف ده من الشيت؟")) return;
+    ledgerRecords = ledgerRecords.filter(item => item.id !== id);
+    saveLedgerCache(ledgerRecords);
+    renderExpenses();
+
+    if (rowNum) {
+      try {
+        await fetch(LEDGER_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", type: "expense", row: Number(rowNum) })
+        });
+        setTimeout(() => fetchLedgerFromSheet(true), 900);
+      } catch (e) {}
+    }
   }
 
   function renderExpenses() {
     const selectedM = document.getElementById("expMonthFilter").value;
-    const list = getExpenses().filter(item => {
-      if (selectedM === "all") return true;
-      const p = parseBookingDate(item.date);
-      return p && p.m === parseInt(selectedM, 10);
-    });
+    const list = ledgerRecords
+      .filter(item => item.type === "expense")
+      .filter(item => {
+        if (selectedM === "all") return true;
+        const p = parseBookingDate(item.date);
+        return p && p.m === parseInt(selectedM, 10);
+      })
+      .slice()
+      .reverse();
 
     const total = list.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     document.getElementById("totalExpensesSum").innerText = total.toLocaleString() + " ج.م";
@@ -1289,53 +1373,104 @@
       return;
     }
 
-    listEl.innerHTML = list.map(item => `
-      <div class="bento-card entry-row">
-        <div class="entry-left">
-          <div class="cat-ico-box">${EXPENSE_ICONS[item.category] || "📦"}</div>
-          <div class="entry-info">
-            <div class="entry-title">${item.category}</div>
-            <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${item.note ? " • " + item.note : ""}</div>
+    listEl.innerHTML = list.map(item => {
+      const { category, note } = splitCategoryAndNote(item.reason, "expense");
+      const safeId = String(item.id).replace(/'/g, "");
+      const rowArg = item.row ? Number(item.row) : "null";
+      return `
+        <div class="bento-card entry-row">
+          <div class="entry-left">
+            <div class="cat-ico-box">${EXPENSE_ICONS[category] || "📦"}</div>
+            <div class="entry-info">
+              <div class="entry-title">${category}</div>
+              <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}</div>
+            </div>
+          </div>
+          <div class="entry-right">
+            <span class="pill-due">${Number(item.amount).toLocaleString()} ج.م</span>
+            <button class="entry-del-btn" onclick="deleteExpense(${rowArg}, '${safeId}')" title="حذف">✖</button>
           </div>
         </div>
-        <div class="entry-right">
-          <span class="pill-due">${Number(item.amount).toLocaleString()} ج.م</span>
-          <button class="entry-del-btn" onclick="deleteExpense(${item.id})" title="حذف">✖</button>
-        </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
-  function addExtraIncome() {
+  async function addExtraIncome() {
     const category = document.getElementById("incCategory").value;
     const amount = parseCalcSum(document.getElementById("incAmount").value);
-    const date = document.getElementById("incDate").value;
+    const rawDate = document.getElementById("incDate").value;
     const note = document.getElementById("incNote").value.trim();
 
+    if (!category) return alert("اختر الفئة أولاً قبل الحفظ");
     if (amount <= 0) return alert("اكتب مبلغ الدخل أولاً");
 
-    const list = getExtraIncome();
-    list.unshift({ id: Date.now(), category, amount, date, note });
-    saveExtraIncome(list);
+    const sheetDate = formatDisplayDate(rawDate || new Date().toISOString().split("T")[0]);
+    const reason = note ? `${category} - ${note}` : category;
 
+    const btn = document.getElementById("saveIncBtn");
+    btn.disabled = true;
+    btn.innerText = "جاري الحفظ...";
+
+    const tempId = "tmp_inc_" + Date.now();
+    ledgerRecords.push({ id: tempId, row: null, type: "income", amount, reason, date: sheetDate });
+    saveLedgerCache(ledgerRecords);
+    renderExtraIncome();
+
+    document.getElementById("incCategory").value = "";
     document.getElementById("incAmount").value = "";
     document.getElementById("incNote").value = "";
-    renderExtraIncome();
+
+    try {
+      await fetch(LEDGER_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "income",
+          amount: Number(amount),
+          reason: reason,
+          date: sheetDate
+        })
+      });
+      setTimeout(() => fetchLedgerFromSheet(true), 1000);
+    } catch (e) {
+      alert("تعذر الإرسال للشيت الآن، تأكد من الاتصال بالإنترنت.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "💾 حفظ الدخل الإضافي";
+    }
   }
 
-  function deleteExtraIncome(id) {
-    if (!confirm("متأكد إنك عاوز تحذف العملية دي؟")) return;
-    saveExtraIncome(getExtraIncome().filter(item => item.id !== id));
+  async function deleteExtraIncome(rowNum, id) {
+    if (!confirm("متأكد إنك عاوز تحذف العملية دي من الشيت؟")) return;
+    ledgerRecords = ledgerRecords.filter(item => item.id !== id);
+    saveLedgerCache(ledgerRecords);
     renderExtraIncome();
+
+    if (rowNum) {
+      try {
+        await fetch(LEDGER_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", type: "income", row: Number(rowNum) })
+        });
+        setTimeout(() => fetchLedgerFromSheet(true), 900);
+      } catch (e) {}
+    }
   }
 
   function renderExtraIncome() {
     const selectedM = document.getElementById("incMonthFilter").value;
-    const list = getExtraIncome().filter(item => {
-      if (selectedM === "all") return true;
-      const p = parseBookingDate(item.date);
-      return p && p.m === parseInt(selectedM, 10);
-    });
+    const list = ledgerRecords
+      .filter(item => item.type === "income")
+      .filter(item => {
+        if (selectedM === "all") return true;
+        const p = parseBookingDate(item.date);
+        return p && p.m === parseInt(selectedM, 10);
+      })
+      .slice()
+      .reverse();
 
     const total = list.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     document.getElementById("totalIncomeSum").innerText = total.toLocaleString() + " ج.م";
@@ -1347,21 +1482,26 @@
       return;
     }
 
-    listEl.innerHTML = list.map(item => `
-      <div class="bento-card entry-row">
-        <div class="entry-left">
-          <div class="cat-ico-box">${INCOME_ICONS[item.category] || "✨"}</div>
-          <div class="entry-info">
-            <div class="entry-title">${item.category}</div>
-            <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${item.note ? " • " + item.note : ""}</div>
+    listEl.innerHTML = list.map(item => {
+      const { category, note } = splitCategoryAndNote(item.reason, "income");
+      const safeId = String(item.id).replace(/'/g, "");
+      const rowArg = item.row ? Number(item.row) : "null";
+      return `
+        <div class="bento-card entry-row">
+          <div class="entry-left">
+            <div class="cat-ico-box">${INCOME_ICONS[category] || "✨"}</div>
+            <div class="entry-info">
+              <div class="entry-title">${category}</div>
+              <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}</div>
+            </div>
+          </div>
+          <div class="entry-right">
+            <span class="pill-paid">${Number(item.amount).toLocaleString()} ج.م</span>
+            <button class="entry-del-btn" onclick="deleteExtraIncome(${rowArg}, '${safeId}')" title="حذف">✖</button>
           </div>
         </div>
-        <div class="entry-right">
-          <span class="pill-paid">${Number(item.amount).toLocaleString()} ج.م</span>
-          <button class="entry-del-btn" onclick="deleteExtraIncome(${item.id})" title="حذف">✖</button>
-        </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   // ===== باقي كود الحجوزات كما هو بدون أي تغيير =====
@@ -2058,7 +2198,10 @@
 
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  window.addEventListener("online", () => flushOfflineQueue(false));
+  window.addEventListener("online", () => {
+    flushOfflineQueue(false);
+    fetchLedgerFromSheet(true);
+  });
   window.addEventListener("offline", updateSyncStatusUI);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && navigator.onLine && getOfflineQueue().length > 0) {
