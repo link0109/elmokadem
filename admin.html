@@ -383,6 +383,12 @@
     }
     .stat-card:hover { border-color: var(--border-glow); box-shadow: 0 10px 26px rgba(212, 175, 55, 0.12); }
     .stat-card:active { transform: scale(0.97); }
+    .stat-card.net-total-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(16, 185, 129, 0.12) 55%, rgba(18, 18, 20, 0.94) 100%);
+      border-color: var(--border-glow);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(212, 175, 55, 0.14);
+    }
     .stat-top-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
     .stat-icon {
       width: 34px;
@@ -397,8 +403,10 @@
     .stat-hint { font-size: 0.68rem; color: var(--gold-light); opacity: 0.85; font-weight: 700; }
     .stat-title { color: var(--muted); font-size: 0.78rem; }
     .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--gold-light); margin-top: 2px; }
+    .stat-val.net-val { font-size: 1.65rem; }
     .stat-val.green { color: var(--success); }
     .stat-val.red { color: var(--danger); }
+    .stat-formula { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
 
     .bento-card {
       background: var(--card);
@@ -810,6 +818,15 @@
           </div>
           <div class="stat-title">إحصائيات الدخل الإضافي</div>
           <div class="stat-val green" id="statExtraIncome">0 ج.م</div>
+        </div>
+        <div class="stat-card net-total-card" onclick="openNetTotalModal()" title="تفاصيل صافي الإجمالي">
+          <div class="stat-top-row">
+            <div class="stat-icon" style="background:rgba(212,175,55,0.22);">⚖️</div>
+            <span class="stat-hint">تفاصيل المعادلة ←</span>
+          </div>
+          <div class="stat-title">الإجمالي (المدفوع + الدخل الإضافي − المصاريف)</div>
+          <div class="stat-val net-val green" id="statNetTotal">0 ج.م</div>
+          <div class="stat-formula" id="statNetFormula">المدفوع: 0 + دخل إضافي: 0 − مصاريف: 0</div>
         </div>
       </div>
     </div>
@@ -1836,6 +1853,45 @@
     const incSum = getFilteredStatsLedger("income").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
     document.getElementById("statExpenses").innerText = expSum.toLocaleString() + " ج.م";
     document.getElementById("statExtraIncome").innerText = incSum.toLocaleString() + " ج.م";
+
+    const netTotal = (paidSum + incSum) - expSum;
+    const netEl = document.getElementById("statNetTotal");
+    netEl.innerText = netTotal.toLocaleString() + " ج.م";
+    netEl.className = "stat-val net-val " + (netTotal >= 0 ? "green" : "red");
+    document.getElementById("statNetFormula").innerText =
+      `المدفوع: ${paidSum.toLocaleString()} + دخل إضافي: ${incSum.toLocaleString()} − مصاريف: ${expSum.toLocaleString()}`;
+  }
+
+  function openNetTotalModal() {
+    const { list, periodLabel } = getFilteredStatsBookings();
+    const paidSum = list.reduce((s, b) => s + b.paid, 0);
+    const expSum = getFilteredStatsLedger("expense").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
+    const incSum = getFilteredStatsLedger("income").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
+    const netTotal = (paidSum + incSum) - expSum;
+
+    document.getElementById("statsDrilldownTitle").innerText = `صافي الإجمالي • ${periodLabel}`;
+    document.getElementById("statsDrilldownSummary").innerHTML = `
+      <div class="hero-banner ${netTotal >= 0 ? "income-banner" : "expense-banner"}" style="margin-bottom:12px;">
+        <div>
+          <div class="hero-label">الصافي النهائي</div>
+          <div class="hero-num">${netTotal.toLocaleString()} ج.م</div>
+        </div>
+        <div class="hero-pill ${netTotal >= 0 ? "green" : ""}">${periodLabel}</div>
+      </div>
+    `;
+    document.getElementById("statsDrilldownList").innerHTML = `
+      <div class="bento-card" style="margin-top:0; background:#17171a;">
+        <div class="money-grid" style="margin-bottom:0;">
+          <div><span>إجمالي المدفوع</span><b style="color:var(--success);">${paidSum.toLocaleString()}</b></div>
+          <div><span>الدخل الإضافي</span><b style="color:var(--gold-light);">${incSum.toLocaleString()}</b></div>
+          <div><span>المصاريف</span><b style="color:var(--danger);">${expSum.toLocaleString()}</b></div>
+        </div>
+        <div style="margin-top:12px; font-size:0.84rem; color:var(--muted); text-align:center;">
+          (${paidSum.toLocaleString()} + ${incSum.toLocaleString()}) − ${expSum.toLocaleString()} = <b style="color:${netTotal >= 0 ? "var(--success)" : "var(--danger)"};">${netTotal.toLocaleString()} ج.م</b>
+        </div>
+      </div>
+    `;
+    document.getElementById("statsDrilldownModal").classList.add("open");
   }
 
   function openLedgerStatsDrilldown(type) {
