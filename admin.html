@@ -83,10 +83,14 @@
       margin-bottom: 24px;
     }
 
+    .pin-wrap {
+      position: relative;
+      margin: 14px 0 18px;
+    }
+
     .pin-input {
       width: 100%;
-      padding: 14px;
-      margin: 14px 0 18px;
+      padding: 14px 14px 14px 46px;
       border-radius: 16px;
       border: 1px solid var(--border-glow);
       background: #09090a;
@@ -95,6 +99,24 @@
       text-align: center;
       letter-spacing: 12px;
       outline: none;
+    }
+
+    .pin-eye-btn {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     header {
@@ -608,7 +630,10 @@
       <div class="brand-logo">ELMOKADEM</div>
       <div class="brand-sub">ELMOKADEM PHOTOGRAPHER</div>
       <label style="color: var(--gold-light); font-size: 0.88rem;">أدخل رمز الدخول (عربي أو إنجليزي)</label>
-      <input type="text" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" />
+      <div class="pin-wrap">
+        <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="current-password" />
+        <button type="button" class="pin-eye-btn" id="pinEyeBtn" onclick="togglePinVisibility()" aria-label="إظهار أو إخفاء الرمز">👁️</button>
+      </div>
       <button class="btn btn-gold" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 16px;" onclick="checkPin()">فتح لوحة الإدارة</button>
       <p id="pinError" style="color: var(--danger); font-size: 0.84rem; margin-top: 12px; display: none;">الرقم السري غير صحيح</p>
     </div>
@@ -759,9 +784,9 @@
 
       <div style="display:flex; gap:8px; margin-top:14px; align-items:center; flex-wrap:wrap;">
         <select id="incMonthFilter" onchange="renderExtraIncome()" style="flex:1; min-width:140px;"></select>
-        <button type="button" class="btn btn-ghost" id="toggleIncListBtn" onclick="toggleLedgerList('income')">🙈 إخفاء تفاصيل الدخل</button>
+        <button type="button" class="btn btn-ghost" id="toggleIncListBtn" onclick="toggleLedgerList('income')">👁️ إظهار تفاصيل الدخل</button>
       </div>
-      <div id="incomeList" style="display:block;"></div>
+      <div id="incomeList" style="display:none;"></div>
     </div>
 
     <!-- 5. الإحصائيات -->
@@ -974,21 +999,7 @@
 
   const OFFLINE_QUEUE_KEY = "elmokadem_offline_queue_v2";
   const OFFLINE_CACHE_KEY = "elmokadem_bookings_cache_v2";
-  const LEDGER_CACHE_KEY = "elmokadem_sheet_ledger_cache_v1";
-  const LEGACY_EXPENSES_KEY = "elmokadem_expenses_v1";
-  const LEGACY_INCOME_KEY = "elmokadem_extra_income_v1";
-
-  const SEED_EXPENSES_FALLBACK = [
-    { id: "seed_1", row: 2, type: "expense", amount: 35, reason: "أكل - الشغل", date: "22/12/2026" },
-    { id: "seed_2", row: 3, type: "expense", amount: 10, reason: "كافيه - عصير قصب", date: "21/12/2026" },
-    { id: "seed_3", row: 4, type: "expense", amount: 35, reason: "أكل - ف الشغل", date: "21/12/2026" },
-    { id: "seed_4", row: 5, type: "expense", amount: 1000, reason: "طباعة", date: "19/12/2026" },
-    { id: "seed_5", row: 6, type: "expense", amount: 61, reason: "مواصلات", date: "19/12/2026" },
-    { id: "seed_6", row: 7, type: "expense", amount: 45, reason: "أكل", date: "19/12/2026" },
-    { id: "seed_7", row: 8, type: "expense", amount: 800, reason: "أخرى - بوكيه", date: "19/12/2026" },
-    { id: "seed_8", row: 9, type: "expense", amount: 100, reason: "أكل - كريب", date: "19/12/2026" },
-    { id: "seed_9", row: 10, type: "expense", amount: 1060, reason: "طباعة - طباعه وحساب قديم", date: "19/12/2026" }
-  ];
+  const LEDGER_CACHE_KEY = "elmokadem_sheet_ledger_cache_v3";
 
   const EXPENSE_ICONS = {
     "طباعة": "🖨️", "أكل": "🍔", "بنزين": "⛽", "تغيير زيت": "🛢️",
@@ -1012,7 +1023,7 @@
   let allBookings = [];
   let ledgerRecords = [];
   let showExpensesList = true;
-  let showIncomeList = true;
+  let showIncomeList = false;
   let currentDate = new Date();
   let selectedFullDate = "";
 
@@ -1031,6 +1042,14 @@
     const cleaned = normalizeDigits(val).replace(/[^0-9.-]/g, "");
     const n = parseFloat(cleaned);
     return isNaN(n) ? 0 : n;
+  }
+
+  function togglePinVisibility() {
+    const inp = document.getElementById("pinInput");
+    const btn = document.getElementById("pinEyeBtn");
+    const isHidden = inp.type === "password";
+    inp.type = isHidden ? "text" : "password";
+    btn.innerText = isHidden ? "🙈" : "👁️";
   }
 
   function checkPin() {
@@ -1170,10 +1189,6 @@
     if (total > 0) el.value = String(total);
   }
 
-  function recordSignature(rec) {
-    return `${rec.type || "expense"}|${formatDisplayDate(rec.date)}|${Number(rec.amount || 0)}|${String(rec.reason || "").trim()}`;
-  }
-
   function normalizeSheetRecord(raw, fallbackType = "expense") {
     if (!raw || typeof raw !== "object") return null;
     const typeRaw = String(raw.type || raw.kind || raw.categoryType || fallbackType).toLowerCase();
@@ -1184,75 +1199,28 @@
     const date = formatDisplayDate(rawDate);
     if (amount === 0 && !raw.reason && !raw.category) return null;
     return {
-      id: raw.id || `sheet_${type}_${raw.row || raw.rowIndex || Math.random().toString(36).slice(2, 8)}`,
+      id: String(raw.id || `sheet_${type}_${raw.row || raw.rowIndex || Math.random().toString(36).slice(2, 8)}`),
       row: raw.row ?? raw.rowIndex ?? null,
       type,
       amount,
       reason,
-      date
+      date,
+      pendingSync: false
     };
-  }
-
-  function mergeLedgerRecords(baseList, incomingList) {
-    const map = new Map();
-    const put = (rec) => {
-      if (!rec) return;
-      const normalized = {
-        id: rec.id || `rec_${rec.type || "expense"}_${rec.row || Math.random().toString(36).slice(2, 8)}`,
-        row: rec.row ?? null,
-        type: rec.type === "income" ? "income" : "expense",
-        amount: toNum(rec.amount || 0),
-        reason: String(rec.reason || "").trim(),
-        date: formatDisplayDate(rec.date)
-      };
-      const key = normalized.row ? `${normalized.type}_row_${normalized.row}` : `sig_${recordSignature(normalized)}`;
-      map.set(key, normalized);
-    };
-    (baseList || []).forEach(put);
-    (incomingList || []).forEach(put);
-    return Array.from(map.values());
   }
 
   function loadLedgerCache() {
-    let combined = [...SEED_EXPENSES_FALLBACK];
     try {
       const rawCache = JSON.parse(localStorage.getItem(LEDGER_CACHE_KEY) || "[]");
-      if (Array.isArray(rawCache) && rawCache.length > 0) combined = mergeLedgerRecords(combined, rawCache);
-    } catch (e) {}
-    try {
-      const legacyExp = JSON.parse(localStorage.getItem(LEGACY_EXPENSES_KEY) || "[]");
-      if (Array.isArray(legacyExp) && legacyExp.length > 0) {
-        combined = mergeLedgerRecords(combined, legacyExp.map((x, i) => ({
-          id: x.id || ("leg_e_" + i), row: null, type: "expense", amount: x.amount,
-          reason: x.note ? `${x.category} - ${x.note}` : (x.category || "أخرى"), date: formatDisplayDate(x.date)
-        })));
-      }
-    } catch (e) {}
-    try {
-      const legacyInc = JSON.parse(localStorage.getItem(LEGACY_INCOME_KEY) || "[]");
-      if (Array.isArray(legacyInc) && legacyInc.length > 0) {
-        combined = mergeLedgerRecords(combined, legacyInc.map((x, i) => ({
-          id: x.id || ("leg_i_" + i), row: null, type: "income", amount: x.amount,
-          reason: x.note ? `${x.category} - ${x.note}` : (x.category || "أخرى"), date: formatDisplayDate(x.date)
-        })));
-      }
-    } catch (e) {}
-    return combined;
+      return Array.isArray(rawCache) ? rawCache : [];
+    } catch (e) {
+      return [];
+    }
   }
 
   function saveLedgerCache(records) {
     try {
       localStorage.setItem(LEDGER_CACHE_KEY, JSON.stringify(records));
-      const exps = records.filter(r => r.type === "expense").map(r => {
-        const { category, note } = splitCategoryAndNote(r.reason);
-        return { id: r.id, category, amount: r.amount, date: toIsoDate(r.date), note };
-      });
-      const incs = records.filter(r => r.type === "income").map(r => {
-        const { category, note } = splitCategoryAndNote(r.reason);
-        return { id: r.id, category, amount: r.amount, date: toIsoDate(r.date), note };
-      });
-      localStorage.setItem(LEGACY_EXPENSES_KEY, JSON.stringify(exps));
-      localStorage.setItem(LEGACY_INCOME_KEY, JSON.stringify(incs));
     } catch (e) {}
   }
 
@@ -1281,7 +1249,6 @@
     document.getElementById("incMonthFilter").innerHTML = opts;
 
     ledgerRecords = loadLedgerCache();
-    saveLedgerCache(ledgerRecords);
     renderExpenses();
     renderExtraIncome();
   }
@@ -1299,17 +1266,27 @@
       else if (Array.isArray(data?.rows)) rawList = data.rows;
 
       const sheetRecords = rawList.map(r => normalizeSheetRecord(r)).filter(Boolean);
-      if (sheetRecords.length > 0) {
-        const localOnly = ledgerRecords.filter(r => String(r.id || "").startsWith("tmp_") || String(r.id || "").startsWith("leg_"));
-        ledgerRecords = mergeLedgerRecords(sheetRecords, localOnly);
-        saveLedgerCache(ledgerRecords);
-        renderExpenses();
-        renderExtraIncome();
-        populateYearFilter();
-        renderStats();
+      const pending = ledgerRecords.filter(r => r.pendingSync);
+
+      for (const p of pending) {
+        try {
+          await fetch(LEDGER_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: p.id, type: p.type, amount: Number(p.amount), reason: p.reason, date: p.date })
+          });
+        } catch (e) {}
       }
+
+      ledgerRecords = sheetRecords;
+      saveLedgerCache(ledgerRecords);
+      renderExpenses();
+      renderExtraIncome();
+      populateYearFilter();
+      renderStats();
     } catch (err) {
-      if (!silent) alert("تعذر تحديث شيت المصاريف، البيانات المحفوظة على جهازك ما زالت ظاهرة.");
+      if (!silent) alert("تعذر تحديث المصاريف والدخل من الشيت، تأكد من صلاحيات النشر (Anyone).");
     }
   }
 
@@ -1329,8 +1306,8 @@
     btn.disabled = true;
     btn.innerText = "جاري الحفظ...";
 
-    const tempId = "tmp_exp_" + Date.now();
-    ledgerRecords.push({ id: tempId, row: null, type: "expense", amount, reason, date: sheetDate });
+    const recId = "exp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    ledgerRecords.push({ id: recId, row: null, type: "expense", amount, reason, date: sheetDate, pendingSync: true });
     saveLedgerCache(ledgerRecords);
     renderExpenses();
     renderStats();
@@ -1345,11 +1322,11 @@
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "expense", amount: Number(amount), reason, date: sheetDate })
+        body: JSON.stringify({ id: recId, type: "expense", amount: Number(amount), reason, date: sheetDate })
       });
-      setTimeout(() => fetchLedgerFromSheet(true), 1500);
+      setTimeout(() => fetchLedgerFromSheet(true), 1400);
     } catch (e) {
-      alert("تعذر الإرسال للشيت الآن، المصروف محفوظ في الموقع على جهازك.");
+      alert("تعذر الإرسال للشيت الآن، سيتم المحاولة تلقائياً عند التحديث.");
     } finally {
       btn.disabled = false;
       btn.innerText = "💾 حفظ المصروف";
@@ -1371,6 +1348,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "delete", type: "expense", row: Number(rowNum) })
         });
+        setTimeout(() => fetchLedgerFromSheet(true), 1200);
       } catch (e) {}
     }
   }
@@ -1409,7 +1387,7 @@
             <div class="cat-ico-box">${EXPENSE_ICONS[category] || "📦"}</div>
             <div class="entry-info">
               <div class="entry-title">${category}</div>
-              <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}</div>
+              <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}${item.pendingSync ? " • ⏳ بانتظار المزامنة" : ""}</div>
             </div>
           </div>
           <div class="entry-right">
@@ -1437,8 +1415,8 @@
     btn.disabled = true;
     btn.innerText = "جاري الحفظ...";
 
-    const tempId = "tmp_inc_" + Date.now();
-    ledgerRecords.push({ id: tempId, row: null, type: "income", amount, reason, date: sheetDate });
+    const recId = "inc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    ledgerRecords.push({ id: recId, row: null, type: "income", amount, reason, date: sheetDate, pendingSync: true });
     saveLedgerCache(ledgerRecords);
     renderExtraIncome();
     renderStats();
@@ -1453,11 +1431,11 @@
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "income", amount: Number(amount), reason, date: sheetDate })
+        body: JSON.stringify({ id: recId, type: "income", amount: Number(amount), reason, date: sheetDate })
       });
-      setTimeout(() => fetchLedgerFromSheet(true), 1500);
+      setTimeout(() => fetchLedgerFromSheet(true), 1400);
     } catch (e) {
-      alert("تعذر الإرسال للشيت الآن، الدخل محفوظ في الموقع على جهازك.");
+      alert("تعذر الإرسال للشيت الآن، سيتم المحاولة تلقائياً عند التحديث.");
     } finally {
       btn.disabled = false;
       btn.innerText = "💾 حفظ الدخل الإضافي";
@@ -1479,6 +1457,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "delete", type: "income", row: Number(rowNum) })
         });
+        setTimeout(() => fetchLedgerFromSheet(true), 1200);
       } catch (e) {}
     }
   }
@@ -1517,7 +1496,7 @@
             <div class="cat-ico-box">${INCOME_ICONS[category] || "✨"}</div>
             <div class="entry-info">
               <div class="entry-title">${category}</div>
-              <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}</div>
+              <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}${item.pendingSync ? " • ⏳ بانتظار المزامنة" : ""}</div>
             </div>
           </div>
           <div class="entry-right">
@@ -1800,18 +1779,19 @@
   }
 
   function populateMonthFilter() {
-    const sel = document.getElementById("statsMonthSelect"), curMonth = new Date().getMonth() + 1;
-    let opts = `<option value="all">كل الشهور</option>`;
-    arabicMonths.forEach((m, idx) => { const mNum = idx + 1; opts += `<option value="${mNum}" ${mNum === curMonth ? "selected" : ""}>شهر ${m}</option>`; });
+    const sel = document.getElementById("statsMonthSelect");
+    let opts = `<option value="all" selected>كل الشهور</option>`;
+    arabicMonths.forEach((m, idx) => { const mNum = idx + 1; opts += `<option value="${mNum}">شهر ${m}</option>`; });
     sel.innerHTML = opts;
     populateYearFilter();
   }
 
   function populateYearFilter() {
     const yearSel = document.getElementById("statsYearSelect");
-    const currentSelected = parseInt(normalizeDigits(yearSel.value), 10) || new Date().getFullYear();
+    const defaultYear = new Date().getFullYear();
+    const currentSelected = parseInt(normalizeDigits(yearSel.value), 10) || defaultYear;
     const yearsSet = new Set();
-    for (let y = 2026; y <= 2035; y++) yearsSet.add(y);
+    for (let y = defaultYear; y <= defaultYear + 5; y++) yearsSet.add(y);
     allBookings.forEach(b => { const p = parseBookingDate(b.date); if (p && p.y >= 2026) yearsSet.add(p.y); });
     ledgerRecords.forEach(r => { const p = parseBookingDate(r.date); if (p && p.y >= 2026) yearsSet.add(p.y); });
     yearSel.innerHTML = Array.from(yearsSet).sort((a, b) => a - b).map(y => `<option value="${y}" ${y === currentSelected ? "selected" : ""}>${y}</option>`).join("");
