@@ -410,6 +410,13 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
 
+    .cat-stat-card {
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .cat-stat-card:hover { border-color: var(--border-glow); }
+    .cat-stat-card:active { transform: scale(0.98); }
+
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .client-name { font-size: 1.05rem; font-weight: 800; color: #fff; }
     .client-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
@@ -438,6 +445,8 @@
 
     .prog-bg { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; margin: 12px 0 8px; }
     .prog-bar { height: 100%; background: var(--gold-grad); border-radius: 999px; }
+    .prog-bar.red { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+    .prog-bar.green { background: linear-gradient(90deg, #10b981, #34d399); }
 
     .money-grid {
       display: grid;
@@ -783,6 +792,22 @@
           <div class="stat-title">المتبقي عند العملاء</div>
           <div class="stat-val red" id="statRem">0 ج.م</div>
         </div>
+        <div class="stat-card" onclick="openLedgerStatsDrilldown('expense')" title="عرض إحصائية المصاريف حسب الفئة">
+          <div class="stat-top-row">
+            <div class="stat-icon" style="background:rgba(244,63,94,0.14);">🧾</div>
+            <span class="stat-hint" style="color:#fda4af;">حسب الفئة ←</span>
+          </div>
+          <div class="stat-title">إحصائيات المصاريف</div>
+          <div class="stat-val red" id="statExpenses">0 ج.م</div>
+        </div>
+        <div class="stat-card" onclick="openLedgerStatsDrilldown('income')" title="عرض إحصائية الدخل حسب الفئة">
+          <div class="stat-top-row">
+            <div class="stat-icon" style="background:rgba(16,185,129,0.14);">💸</div>
+            <span class="stat-hint" style="color:#6ee7b7;">حسب الفئة ←</span>
+          </div>
+          <div class="stat-title">إحصائيات الدخل الإضافي</div>
+          <div class="stat-val green" id="statExtraIncome">0 ج.م</div>
+        </div>
       </div>
     </div>
 
@@ -1006,6 +1031,7 @@
     initFinanceSections();
     onExpenseCategoryChange();
     onIncomeCategoryChange();
+    renderStats();
     syncAllData(false);
   }
 
@@ -1019,6 +1045,7 @@
     document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(tabId).classList.add("active");
     btn.classList.add("active");
+    if (tabId === "statsTab") renderStats();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1252,6 +1279,7 @@
         renderExpenses();
         renderExtraIncome();
         populateYearFilter();
+        renderStats();
       }
     } catch (err) {
       if (!silent) alert("تعذر تحديث شيت المصاريف، البيانات المحفوظة على جهازك ما زالت ظاهرة.");
@@ -1278,6 +1306,7 @@
     ledgerRecords.push({ id: tempId, row: null, type: "expense", amount, reason, date: sheetDate });
     saveLedgerCache(ledgerRecords);
     renderExpenses();
+    renderStats();
 
     document.getElementById("expCategory").value = "";
     document.getElementById("expAmount").value = "";
@@ -1305,6 +1334,7 @@
     ledgerRecords = ledgerRecords.filter(item => item.id !== id && (!rowNum || Number(item.row) !== Number(rowNum)));
     saveLedgerCache(ledgerRecords);
     renderExpenses();
+    renderStats();
 
     if (rowNum) {
       try {
@@ -1384,6 +1414,7 @@
     ledgerRecords.push({ id: tempId, row: null, type: "income", amount, reason, date: sheetDate });
     saveLedgerCache(ledgerRecords);
     renderExtraIncome();
+    renderStats();
 
     document.getElementById("incCategory").value = "";
     document.getElementById("incAmount").value = "";
@@ -1411,6 +1442,7 @@
     ledgerRecords = ledgerRecords.filter(item => item.id !== id && (!rowNum || Number(item.row) !== Number(rowNum)));
     saveLedgerCache(ledgerRecords);
     renderExtraIncome();
+    renderStats();
 
     if (rowNum) {
       try {
@@ -1766,7 +1798,19 @@
       const p = parseBookingDate(b.date);
       return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10));
     });
-    return { list, periodLabel };
+    return { list, periodLabel, selectedM, selectedY };
+  }
+
+  function getFilteredStatsLedger(type) {
+    const selectedM = document.getElementById("statsMonthSelect").value;
+    const selectedY = parseInt(normalizeDigits(document.getElementById("statsYearSelect").value), 10);
+    const periodLabel = selectedM === "all" ? `كل الشهور ${selectedY}` : `شهر ${arabicMonths[parseInt(selectedM, 10) - 1]} ${selectedY}`;
+    const list = ledgerRecords.filter(item => {
+      if (item.type !== type) return false;
+      const p = parseBookingDate(item.date);
+      return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10));
+    });
+    return { list, periodLabel, selectedM, selectedY };
   }
 
   function renderStats() {
@@ -1777,6 +1821,138 @@
     document.getElementById("statTotal").innerText = totalSum.toLocaleString() + " ج.م";
     document.getElementById("statPaid").innerText = paidSum.toLocaleString() + " ج.م";
     document.getElementById("statRem").innerText = remSum.toLocaleString() + " ج.م";
+
+    const expSum = getFilteredStatsLedger("expense").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
+    const incSum = getFilteredStatsLedger("income").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
+    document.getElementById("statExpenses").innerText = expSum.toLocaleString() + " ج.م";
+    document.getElementById("statExtraIncome").innerText = incSum.toLocaleString() + " ج.م";
+  }
+
+  function openLedgerStatsDrilldown(type) {
+    const isExp = type === "expense";
+    const { list, periodLabel } = getFilteredStatsLedger(type);
+    const total = list.reduce((s, r) => s + toNum(r.amount || 0), 0);
+    const iconMap = isExp ? EXPENSE_ICONS : INCOME_ICONS;
+
+    const groups = {};
+    list.forEach(item => {
+      const { category } = splitCategoryAndNote(item.reason);
+      if (!groups[category]) groups[category] = { category, total: 0, count: 0 };
+      groups[category].total += toNum(item.amount || 0);
+      groups[category].count += 1;
+    });
+
+    const sortedCats = Object.values(groups).sort((a, b) => b.total - a.total);
+
+    document.getElementById("statsDrilldownTitle").innerText = `${isExp ? "إحصائيات المصاريف" : "إحصائيات الدخل"} • ${periodLabel}`;
+    document.getElementById("statsDrilldownSummary").innerHTML = `
+      <div class="hero-banner ${isExp ? "expense-banner" : "income-banner"}" style="margin-bottom:12px;">
+        <div>
+          <div class="hero-label">${isExp ? "إجمالي المصاريف" : "إجمالي الدخل الإضافي"}</div>
+          <div class="hero-num">${total.toLocaleString()} ج.م</div>
+        </div>
+        <div class="hero-pill ${isExp ? "" : "green"}">${list.length} عملية</div>
+      </div>
+    `;
+
+    const listEl = document.getElementById("statsDrilldownList");
+    if (sortedCats.length === 0) {
+      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا توجد ${isExp ? "مصروفات" : "عمليات دخل"} مسجلة في هذه الفترة.</p>`;
+    } else {
+      listEl.innerHTML = sortedCats.map(g => {
+        const pct = total > 0 ? Math.round((g.total / total) * 100) : 0;
+        const safeCat = g.category.replace(/'/g, "\\'");
+        return `
+          <div class="bento-card cat-stat-card" style="margin-top:0; margin-bottom:10px; background:#17171a; padding:14px;" onclick="openCategoryMonthlyDrilldown('${type}', '${safeCat}')">
+            <div class="entry-row" style="padding:0;">
+              <div class="entry-left">
+                <div class="cat-ico-box">${iconMap[g.category] || (isExp ? "📦" : "✨")}</div>
+                <div class="entry-info">
+                  <div class="entry-title">${g.category}</div>
+                  <div class="entry-sub">${g.count} عملية • ${pct}% من الإجمالي</div>
+                </div>
+              </div>
+              <div class="entry-right">
+                <span class="${isExp ? "pill-due" : "pill-paid"}">${g.total.toLocaleString()} ج.م</span>
+                <span style="color:var(--gold-light); font-size:0.9rem;">←</span>
+              </div>
+            </div>
+            <div class="prog-bg" style="margin:10px 0 0;">
+              <div class="prog-bar ${isExp ? "red" : "green"}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    document.getElementById("statsDrilldownModal").classList.add("open");
+  }
+
+  function openCategoryMonthlyDrilldown(type, category) {
+    const isExp = type === "expense";
+    const selectedY = parseInt(normalizeDigits(document.getElementById("statsYearSelect").value), 10);
+    const iconMap = isExp ? EXPENSE_ICONS : INCOME_ICONS;
+
+    const matching = ledgerRecords.filter(item => {
+      if (item.type !== type) return false;
+      const p = parseBookingDate(item.date);
+      if (!p || p.y !== selectedY) return false;
+      const { category: itemCat } = splitCategoryAndNote(item.reason);
+      return itemCat === category;
+    });
+
+    const total = matching.reduce((s, r) => s + toNum(r.amount || 0), 0);
+    const byMonth = {};
+    matching.forEach(item => {
+      const p = parseBookingDate(item.date);
+      if (!p) return;
+      if (!byMonth[p.m]) byMonth[p.m] = { month: p.m, total: 0, count: 0 };
+      byMonth[p.m].total += toNum(item.amount || 0);
+      byMonth[p.m].count += 1;
+    });
+
+    const sortedMonths = Object.values(byMonth).sort((a, b) => b.month - a.month);
+
+    document.getElementById("statsDrilldownTitle").innerText = `${iconMap[category] || ""} ${category} • سنة ${selectedY}`;
+    document.getElementById("statsDrilldownSummary").innerHTML = `
+      <button type="button" class="btn btn-ghost" style="width:100%; margin-bottom:10px;" onclick="openLedgerStatsDrilldown('${type}')">→ رجوع لقائمة الفئات</button>
+      <div class="hero-banner ${isExp ? "expense-banner" : "income-banner"}" style="margin-bottom:12px;">
+        <div>
+          <div class="hero-label">إجمالي "${category}" في ${selectedY}</div>
+          <div class="hero-num">${total.toLocaleString()} ج.م</div>
+        </div>
+        <div class="hero-pill ${isExp ? "" : "green"}">${matching.length} عملية</div>
+      </div>
+    `;
+
+    const listEl = document.getElementById("statsDrilldownList");
+    if (sortedMonths.length === 0) {
+      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا توجد عمليات لهذه الفئة في سنة ${selectedY}.</p>`;
+    } else {
+      listEl.innerHTML = sortedMonths.map(mObj => {
+        const mName = arabicMonths[mObj.month - 1] || `شهر ${mObj.month}`;
+        const pct = total > 0 ? Math.round((mObj.total / total) * 100) : 0;
+        return `
+          <div class="bento-card" style="margin-top:0; margin-bottom:10px; background:#17171a; padding:14px;">
+            <div class="entry-row" style="padding:0;">
+              <div class="entry-left">
+                <div class="cat-ico-box" style="font-size:0.9rem; font-weight:800; color:var(--gold-light);">${mObj.month}</div>
+                <div class="entry-info">
+                  <div class="entry-title">شهر ${mName} (${mObj.month})</div>
+                  <div class="entry-sub">${mObj.count} عملية • ${pct}% من السنة</div>
+                </div>
+              </div>
+              <div class="entry-right">
+                <span class="${isExp ? "pill-due" : "pill-paid"}">${mObj.total.toLocaleString()} ج.م</span>
+              </div>
+            </div>
+            <div class="prog-bg" style="margin:10px 0 0;">
+              <div class="prog-bar ${isExp ? "red" : "green"}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    document.getElementById("statsDrilldownModal").classList.add("open");
   }
 
   function openStatsDrilldown(mode) {
