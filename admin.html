@@ -377,7 +377,13 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
     }
+    .stat-card:hover { border-color: var(--border-glow); box-shadow: 0 10px 26px rgba(212, 175, 55, 0.12); }
+    .stat-card:active { transform: scale(0.97); }
+    .stat-top-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
     .stat-icon {
       width: 34px;
       height: 34px;
@@ -387,8 +393,8 @@
       align-items: center;
       justify-content: center;
       font-size: 1.05rem;
-      margin-bottom: 10px;
     }
+    .stat-hint { font-size: 0.68rem; color: var(--gold-light); opacity: 0.85; font-weight: 700; }
     .stat-title { color: var(--muted); font-size: 0.78rem; }
     .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--gold-light); margin-top: 2px; }
     .stat-val.green { color: var(--success); }
@@ -499,13 +505,20 @@
       background: rgba(212, 175, 55, 0.12);
       border: 1px solid var(--border-glow);
       color: var(--gold-light);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 10px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      transition: 0.18s;
     }
-    .chip-btn:active { background: var(--gold); color: #000; }
+    .chip-btn:active, .chip-btn.selected { background: var(--gold); color: #000; }
+    .chip-btn.green-chip {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+    .chip-btn.green-chip:active, .chip-btn.green-chip.selected { background: var(--success); color: #000; }
 
     .modal-overlay {
       position: fixed;
@@ -638,7 +651,7 @@
         <div style="font-weight:800; color:var(--gold-light); margin-bottom:10px; font-size:0.95rem;">➕ إضافة مصروف جديد</div>
         <div class="form-group">
           <label>الفئة</label>
-          <select id="expCategory" required>
+          <select id="expCategory" required onchange="onExpenseCategoryChange()">
             <option value="" selected disabled>-- اختر الفئة --</option>
             <option value="طباعة">🖨️ طباعة</option>
             <option value="أكل">🍔 أكل</option>
@@ -670,6 +683,7 @@
         <div class="form-group">
           <label>ملاحظة (اختياري)</label>
           <input type="text" id="expNote" placeholder="تفاصيل المصروف..." />
+          <div id="expQuickChips" class="quick-chips" style="display:none;"></div>
         </div>
         <button class="btn btn-danger" id="saveExpBtn" style="width:100%; padding:12px; font-size:0.95rem;" onclick="addExpense()">💾 حفظ المصروف</button>
       </div>
@@ -695,12 +709,13 @@
         <div style="font-weight:800; color:var(--gold-light); margin-bottom:10px; font-size:0.95rem;">➕ إضافة دخل إضافي جديد</div>
         <div class="form-group">
           <label>الفئة</label>
-          <select id="incCategory" required>
+          <select id="incCategory" required onchange="onIncomeCategoryChange()">
             <option value="" selected disabled>-- اختر الفئة --</option>
             <option value="تصوير إضافي">📸 تصوير إضافي</option>
             <option value="كوميشن">💸 كوميشن</option>
             <option value="أخرى">✨ أخرى</option>
           </select>
+          <div id="incQuickChips" class="quick-chips" style="display:none;"></div>
         </div>
         <div class="exp-meta-grid form-group">
           <div>
@@ -736,23 +751,35 @@
         <select id="statsYearSelect" onchange="renderStats()" style="max-width:125px;"></select>
       </div>
       <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon">📸</div>
+        <div class="stat-card" onclick="openStatsDrilldown('bookings')" title="عرض حجوزات الفترة">
+          <div class="stat-top-row">
+            <div class="stat-icon">📸</div>
+            <span class="stat-hint">عرض القائمة ←</span>
+          </div>
           <div class="stat-title">عدد الحجوزات</div>
           <div class="stat-val" id="statCount">0</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon">💎</div>
+        <div class="stat-card" onclick="openStatsDrilldown('all')" title="عرض حجوزات الفترة">
+          <div class="stat-top-row">
+            <div class="stat-icon">💎</div>
+            <span class="stat-hint">تفاصيل ←</span>
+          </div>
           <div class="stat-title">إجمالي المتفق عليه</div>
           <div class="stat-val" id="statTotal">0 ج.م</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon">✅</div>
+        <div class="stat-card" onclick="openStatsDrilldown('paid')" title="عرض المدفوع في الفترة">
+          <div class="stat-top-row">
+            <div class="stat-icon">✅</div>
+            <span class="stat-hint">تفاصيل ←</span>
+          </div>
           <div class="stat-title">إجمالي المدفوع</div>
           <div class="stat-val green" id="statPaid">0 ج.م</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon">⏳</div>
+        <div class="stat-card" onclick="openStatsDrilldown('debtors')" title="عرض العملاء اللي عليهم فلوس في الفترة">
+          <div class="stat-top-row">
+            <div class="stat-icon">⏳</div>
+            <span class="stat-hint" style="color:#fda4af;">عليهم فلوس ←</span>
+          </div>
           <div class="stat-title">المتبقي عند العملاء</div>
           <div class="stat-val red" id="statRem">0 ج.م</div>
         </div>
@@ -797,6 +824,17 @@
         <span>العملاء</span>
       </button>
     </nav>
+  </div>
+
+  <div class="modal-overlay" id="statsDrilldownModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="statsDrilldownTitle" style="color: var(--gold-light); font-size: 1.02rem;">تفاصيل الإحصائيات</h3>
+        <button class="close-btn" onclick="closeModal('statsDrilldownModal')">&times;</button>
+      </div>
+      <div id="statsDrilldownSummary" style="margin-bottom:10px;"></div>
+      <div id="statsDrilldownList"></div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="dayModal">
@@ -915,6 +953,8 @@
   };
 
   const INCOME_ICONS = { "تصوير إضافي": "📸", "كوميشن": "💸", "أخرى": "✨" };
+  const FOOD_NOTE_PRESETS = ["الشغل", "فطار", "غداء", "كريب"];
+  const COMMISSION_AMOUNT_PRESETS = [400, 500, 1000];
 
   let isSyncingQueue = false;
   let allBookings = [];
@@ -964,6 +1004,8 @@
     document.getElementById("calDayNames").innerHTML = dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join("");
     populateMonthFilter();
     initFinanceSections();
+    onExpenseCategoryChange();
+    onIncomeCategoryChange();
     syncAllData(false);
   }
 
@@ -978,6 +1020,58 @@
     document.getElementById(tabId).classList.add("active");
     btn.classList.add("active");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function onExpenseCategoryChange() {
+    const cat = document.getElementById("expCategory").value;
+    const wrap = document.getElementById("expQuickChips");
+    if (cat === "أكل") {
+      wrap.style.display = "flex";
+      wrap.innerHTML = FOOD_NOTE_PRESETS.map(label =>
+        `<button type="button" class="chip-btn ${label === "الشغل" ? "selected" : ""}" onclick="applyFoodPreset('${label}', this)">${label === "الشغل" ? "🏢 الشغل" : label}</button>`
+      ).join("");
+    } else {
+      wrap.style.display = "none";
+      wrap.innerHTML = "";
+    }
+  }
+
+  function applyFoodPreset(label, btnEl) {
+    const noteEl = document.getElementById("expNote");
+    const cur = noteEl.value.trim();
+    if (!cur) noteEl.value = label;
+    else if (!cur.includes(label)) noteEl.value = `${cur} - ${label}`;
+    document.querySelectorAll("#expQuickChips .chip-btn").forEach(b => b.classList.remove("selected"));
+    if (btnEl) btnEl.classList.add("selected");
+  }
+
+  function onIncomeCategoryChange() {
+    const cat = document.getElementById("incCategory").value;
+    const wrap = document.getElementById("incQuickChips");
+    if (cat === "كوميشن") {
+      wrap.style.display = "flex";
+      wrap.innerHTML = COMMISSION_AMOUNT_PRESETS.map(amt =>
+        `<button type="button" class="chip-btn green-chip" onclick="applyCommissionPreset(${amt}, this)">${amt} ج.م</button>`
+      ).join("");
+    } else {
+      wrap.style.display = "none";
+      wrap.innerHTML = "";
+    }
+  }
+
+  function applyCommissionPreset(amount, btnEl) {
+    const amtEl = document.getElementById("incAmount");
+    const cur = amtEl.value.trim();
+    if (!cur || cur === "0") {
+      amtEl.value = String(amount);
+    } else if (cur.endsWith("+")) {
+      amtEl.value = cur + String(amount);
+      evalAmountInput("incAmount");
+    } else {
+      amtEl.value = String(amount);
+    }
+    document.querySelectorAll("#incQuickChips .chip-btn").forEach(b => b.classList.remove("selected"));
+    if (btnEl) btnEl.classList.add("selected");
   }
 
   function toggleLedgerList(type) {
@@ -1188,6 +1282,7 @@
     document.getElementById("expCategory").value = "";
     document.getElementById("expAmount").value = "";
     document.getElementById("expNote").value = "";
+    onExpenseCategoryChange();
 
     try {
       await fetch(LEDGER_SCRIPT_URL, {
@@ -1293,6 +1388,7 @@
     document.getElementById("incCategory").value = "";
     document.getElementById("incAmount").value = "";
     document.getElementById("incNote").value = "";
+    onIncomeCategoryChange();
 
     try {
       await fetch(LEDGER_SCRIPT_URL, {
@@ -1541,7 +1637,7 @@
   function openPaymentModalByRow(rowIndex) {
     const b = allBookings.find(item => Number(item.rowIndex) === Number(rowIndex));
     if (!b) return;
-    closeModal("dayModal"); closeModal("profileModal");
+    closeModal("dayModal"); closeModal("profileModal"); closeModal("statsDrilldownModal");
     document.getElementById("payRowIndex").value = b.rowIndex;
     document.getElementById("payClientName").innerText = `${b.name} • ${formatDisplayDate(b.date)}`;
     document.getElementById("payCurTotal").innerText = b.total + " ج.م";
@@ -1601,7 +1697,7 @@
   }
 
   function editBooking(b) {
-    closeModal("dayModal"); closeModal("profileModal");
+    closeModal("dayModal"); closeModal("profileModal"); closeModal("statsDrilldownModal");
     document.getElementById("formModalTitle").innerText = `تعديل: ${b.name}`;
     document.getElementById("editRowIndex").value = b.rowIndex; document.getElementById("deleteBtn").style.display = "block";
     document.getElementById("fName").value = b.name; document.getElementById("fPhone").value = b.phone || ""; document.getElementById("fDate").value = formatDisplayDate(b.date);
@@ -1662,15 +1758,85 @@
     yearSel.innerHTML = Array.from(yearsSet).sort((a, b) => a - b).map(y => `<option value="${y}" ${y === currentSelected ? "selected" : ""}>${y}</option>`).join("");
   }
 
+  function getFilteredStatsBookings() {
+    const selectedM = document.getElementById("statsMonthSelect").value;
+    const selectedY = parseInt(normalizeDigits(document.getElementById("statsYearSelect").value), 10);
+    const periodLabel = selectedM === "all" ? `كل الشهور ${selectedY}` : `شهر ${arabicMonths[parseInt(selectedM, 10) - 1]} ${selectedY}`;
+    const list = allBookings.filter(b => {
+      const p = parseBookingDate(b.date);
+      return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10));
+    });
+    return { list, periodLabel };
+  }
+
   function renderStats() {
-    const selectedM = document.getElementById("statsMonthSelect").value, selectedY = parseInt(normalizeDigits(document.getElementById("statsYearSelect").value), 10);
-    const filtered = allBookings.filter(b => { const p = parseBookingDate(b.date); return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10)); });
+    const { list } = getFilteredStatsBookings();
     let totalSum = 0, paidSum = 0, remSum = 0;
-    filtered.forEach(b => { totalSum += b.total; paidSum += b.paid; remSum += (b.total - b.paid); });
-    document.getElementById("statCount").innerText = filtered.length;
+    list.forEach(b => { totalSum += b.total; paidSum += b.paid; remSum += (b.total - b.paid); });
+    document.getElementById("statCount").innerText = list.length;
     document.getElementById("statTotal").innerText = totalSum.toLocaleString() + " ج.م";
     document.getElementById("statPaid").innerText = paidSum.toLocaleString() + " ج.م";
     document.getElementById("statRem").innerText = remSum.toLocaleString() + " ج.م";
+  }
+
+  function openStatsDrilldown(mode) {
+    const { list, periodLabel } = getFilteredStatsBookings();
+    let items = list;
+    let title = `حجوزات ${periodLabel}`;
+    let summaryHtml = "";
+
+    if (mode === "debtors") {
+      items = list.filter(b => (b.total - b.paid) > 0);
+      const sumRem = items.reduce((s, b) => s + (b.total - b.paid), 0);
+      title = `عليهم فلوس • ${periodLabel}`;
+      summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المتبقي في الفترة</div><div class="hero-num">${sumRem.toLocaleString()} ج.م</div></div><div class="hero-pill">${items.length} عميل</div></div>`;
+    } else if (mode === "paid") {
+      const sumPaid = list.reduce((s, b) => s + b.paid, 0);
+      title = `المدفوع في ${periodLabel}`;
+      summaryHtml = `<div class="hero-banner income-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المدفوع في الفترة</div><div class="hero-num">${sumPaid.toLocaleString()} ج.م</div></div><div class="hero-pill green">${list.length} حجز</div></div>`;
+    } else if (mode === "all") {
+      const sumTotal = list.reduce((s, b) => s + b.total, 0);
+      title = `المتفق عليه في ${periodLabel}`;
+      summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المتفق عليه</div><div class="hero-num">${sumTotal.toLocaleString()} ج.م</div></div><div class="hero-pill">${list.length} حجز</div></div>`;
+    } else {
+      summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">عدد حجوزات الفترة</div><div class="hero-num">${list.length} حجز</div></div><div class="hero-pill">${periodLabel}</div></div>`;
+    }
+
+    document.getElementById("statsDrilldownTitle").innerText = title;
+    document.getElementById("statsDrilldownSummary").innerHTML = summaryHtml;
+
+    const listEl = document.getElementById("statsDrilldownList");
+    if (items.length === 0) {
+      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا توجد سجلات مطابقة لهذه الفترة.</p>`;
+    } else {
+      listEl.innerHTML = items.map(b => {
+        const rem = b.total - b.paid;
+        const cleanPhone = normalizeDigits(b.phone || "").replace(/\D/g, "");
+        const waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
+        return `
+          <div class="bento-card" style="margin-top:0; margin-bottom:10px; background:#17171a;">
+            <div class="card-top">
+              <div>
+                <div class="client-name">${b.name}</div>
+                <div class="client-meta">📅 ${formatDisplayDate(b.date)} &nbsp;•&nbsp; 📸 ${b.event || "حجز"}</div>
+              </div>
+              ${rem > 0 ? `<span class="pill-due">باقي ${rem.toLocaleString()}</span>` : `<span class="pill-paid">خالص</span>`}
+            </div>
+            <div class="money-grid" style="margin-top:10px;">
+              <div><span>المتفق</span><b>${b.total.toLocaleString()}</b></div>
+              <div><span>المدفوع</span><b style="color:var(--success);">${b.paid.toLocaleString()}</b></div>
+              <div><span>المتبقي</span><b style="color:var(--danger);">${rem.toLocaleString()}</b></div>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button>
+              ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa">💬 واتساب</a>` : ""}
+              <button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    document.getElementById("statsDrilldownModal").classList.add("open");
   }
 
   function clearSearch() { document.getElementById("searchInput").value = ""; renderSearch(); }
