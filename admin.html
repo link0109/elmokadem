@@ -732,9 +732,9 @@
 
       <div style="display:flex; gap:8px; margin-top:14px; align-items:center; flex-wrap:wrap;">
         <select id="expMonthFilter" onchange="renderExpenses()" style="flex:1; min-width:140px;"></select>
-        <button type="button" class="btn btn-ghost" id="toggleExpListBtn" onclick="toggleLedgerList('expenses')">🙈 إخفاء تفاصيل المصروفات</button>
+        <button type="button" class="btn btn-ghost" id="toggleExpListBtn" onclick="toggleLedgerList('expenses')">👁️ إظهار تفاصيل المصروفات</button>
       </div>
-      <div id="expensesList" style="display:block;"></div>
+      <div id="expensesList" style="display:none;"></div>
     </div>
 
     <!-- 4. قسم الدخل الإضافي -->
@@ -1022,7 +1022,7 @@
   let isSyncingQueue = false;
   let allBookings = [];
   let ledgerRecords = [];
-  let showExpensesList = true;
+  let showExpensesList = false;
   let showIncomeList = false;
   let currentDate = new Date();
   let selectedFullDate = "";
