@@ -9,14 +9,14 @@
     :root {
       --bg: #050505;
       --surface: #0f0f10;
-      --card: rgba(22, 22, 24, 0.78);
-      --border: rgba(212, 175, 55, 0.22);
-      --border-glow: rgba(212, 175, 55, 0.55);
+      --card: rgba(20, 20, 23, 0.82);
+      --border: rgba(212, 175, 55, 0.24);
+      --border-glow: rgba(212, 175, 55, 0.62);
       --gold: #d4af37;
       --gold-light: #fae39c;
-      --gold-grad: linear-gradient(135deg, #f3d576 0%, #d4af37 50%, #9e7714 100%);
+      --gold-grad: linear-gradient(135deg, #f6dc84 0%, #d4af37 52%, #9a7110 100%);
       --text: #ffffff;
-      --muted: #8b929e;
+      --muted: #9ca3af;
       --success: #10b981;
       --danger: #f43f5e;
     }
@@ -32,19 +32,22 @@
     html, body {
       background: #050505;
       background-image:
-        radial-gradient(ellipse at 50% -10%, rgba(212, 175, 55, 0.16) 0%, transparent 55%),
-        radial-gradient(ellipse at 90% 90%, rgba(212, 175, 55, 0.06) 0%, transparent 45%);
+        radial-gradient(ellipse at 50% -12%, rgba(212, 175, 55, 0.2) 0%, transparent 56%),
+        radial-gradient(ellipse at 92% 92%, rgba(212, 175, 55, 0.08) 0%, transparent 45%);
       color: var(--text);
       min-height: 100vh;
       max-width: 100vw;
       overflow-x: hidden;
-      padding-bottom: 105px;
+      padding-bottom: 108px;
     }
 
+    /* شاشة الدخول */
     #loginScreen {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 25%, #1c1608 0%, #050505 70%);
+      background:
+        linear-gradient(180deg, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.96) 100%),
+        url("./background.jpeg") center/cover no-repeat;
       z-index: 9999;
       display: flex;
       flex-direction: column;
@@ -54,15 +57,35 @@
     }
 
     .login-card {
-      background: rgba(18, 18, 20, 0.85);
-      backdrop-filter: blur(20px);
+      background: rgba(14, 14, 17, 0.88);
+      backdrop-filter: blur(22px);
       border: 1px solid var(--border-glow);
-      border-radius: 28px;
-      padding: 32px 24px;
+      border-radius: 30px;
+      padding: 30px 24px;
       width: 100%;
-      max-width: 360px;
+      max-width: 375px;
       text-align: center;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(212, 175, 55, 0.08);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92), 0 0 42px rgba(212, 175, 55, 0.14);
+    }
+
+    .login-avatar-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      padding: 3px;
+      background: var(--gold-grad);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.35);
+      position: relative;
+    }
+
+    .login-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #141417;
+      display: block;
     }
 
     .brand-logo {
@@ -70,43 +93,40 @@
       background: var(--gold-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      font-size: 1.85rem;
+      font-size: 1.8rem;
       font-weight: 800;
       letter-spacing: 3px;
     }
 
     .brand-sub {
       font-size: 0.72rem;
-      letter-spacing: 3px;
+      letter-spacing: 2.5px;
       color: var(--muted);
       text-transform: uppercase;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
-    .pin-wrap {
-      position: relative;
-      margin: 14px 0 18px;
-    }
+    .pin-wrap { position: relative; margin: 12px 0 16px; }
 
     .pin-input {
       width: 100%;
-      padding: 14px 14px 14px 46px;
+      padding: 13px 14px 13px 48px;
       border-radius: 16px;
       border: 1px solid var(--border-glow);
-      background: #09090a;
+      background: rgba(7, 7, 9, 0.95);
       color: var(--gold-light);
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       text-align: center;
-      letter-spacing: 12px;
+      letter-spacing: 11px;
       outline: none;
     }
 
     .pin-eye-btn {
       position: absolute;
-      left: 12px;
+      left: 11px;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(212, 175, 55, 0.12);
+      background: rgba(212, 175, 55, 0.14);
       border: 1px solid var(--border);
       color: var(--gold-light);
       width: 34px;
@@ -119,58 +139,75 @@
       justify-content: center;
     }
 
+    /* الهيدر */
     header {
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(8, 8, 9, 0.75);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
       position: sticky;
       top: 0;
       z-index: 50;
+      gap: 10px;
     }
 
-    .brand-pill { display: flex; align-items: center; gap: 10px; }
+    .brand-pill { display: flex; align-items: center; gap: 11px; min-width: 0; }
 
-    .brand-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: var(--gold-grad);
-      color: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Cinzel', serif;
-      font-weight: 800;
-      font-size: 1.1rem;
-      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+    .brand-avatar-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28);
+      flex-shrink: 0;
+      background: #161619;
     }
 
     header h1 {
       font-family: 'Cinzel', serif;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 800;
       letter-spacing: 1.2px;
       color: var(--gold-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-sub { font-size: 0.68rem; color: var(--muted); display: block; margin-top: -1px; }
 
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .client-link-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 13px;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .sync-btn {
-      background: rgba(212, 175, 55, 0.12);
+      background: rgba(212, 175, 55, 0.14);
       color: var(--gold-light);
       border: 1px solid var(--border-glow);
-      padding: 8px 14px;
-      border-radius: 14px;
+      padding: 8px 13px;
+      border-radius: 13px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: 0.2s;
     }
 
@@ -201,7 +238,7 @@
       pointer-events: auto;
       width: 100%;
       max-width: 560px;
-      background: rgba(16, 16, 18, 0.88);
+      background: rgba(15, 15, 18, 0.9);
       backdrop-filter: blur(22px);
       border: 1px solid var(--border-glow);
       border-radius: 24px;
@@ -209,7 +246,7 @@
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 3px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.12);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.88), 0 0 25px rgba(212, 175, 55, 0.14);
     }
 
     .dock-btn {
@@ -282,12 +319,7 @@
       font-weight: 800;
       text-align: center;
     }
-
-    .hero-pill.green {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-    }
+    .hero-pill.green { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
 
     .cal-box {
       background: var(--card);
@@ -328,14 +360,12 @@
       overflow: hidden;
       transition: 0.2s;
     }
-
     .cal-cell.empty { background: transparent; border: none; cursor: default; }
     .cal-cell.today { border: 1.5px solid var(--gold-light); background: rgba(212, 175, 55, 0.08); }
     .cal-cell.has-booking {
       background: linear-gradient(180deg, rgba(212, 175, 55, 0.24) 0%, rgba(212, 175, 55, 0.08) 100%);
       border-color: var(--border-glow);
     }
-
     .day-num { font-size: 0.85rem; font-weight: 700; }
     .booking-badge {
       font-size: 0.56rem;
@@ -348,6 +378,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .quick-book-bar {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
     }
 
     select, input {
@@ -363,7 +399,6 @@
       outline: none;
       transition: 0.2s;
     }
-
     input[type="date"] { padding: 11px 8px; font-size: 0.8rem; -webkit-appearance: none; appearance: none; }
     select:focus, input:focus { border-color: var(--gold); }
 
@@ -371,37 +406,18 @@
     .exp-meta-grid > div { min-width: 0; }
     .amount-calc-wrap { display: flex; gap: 6px; align-items: center; min-width: 0; }
     .amount-calc-wrap input { min-width: 0; flex: 1; }
-
     .calc-plus-btn {
-      width: 42px;
-      height: 44px;
-      border-radius: 13px;
-      border: 1px solid var(--border-glow);
-      background: rgba(212, 175, 55, 0.14);
-      color: var(--gold-light);
-      font-size: 1.25rem;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      width: 42px; height: 44px; border-radius: 13px; border: 1px solid var(--border-glow);
+      background: rgba(212, 175, 55, 0.14); color: var(--gold-light); font-size: 1.25rem; font-weight: 800;
+      cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
     }
     .calc-plus-btn:active { background: var(--gold); color: #000; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
     .stat-card {
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-      position: relative;
+      background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .stat-card:hover { border-color: var(--border-glow); box-shadow: 0 10px 26px rgba(212, 175, 55, 0.12); }
     .stat-card:active { transform: scale(0.97); }
@@ -409,19 +425,9 @@
       grid-column: 1 / -1;
       background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(16, 185, 129, 0.12) 55%, rgba(18, 18, 20, 0.94) 100%);
       border-color: var(--border-glow);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(212, 175, 55, 0.14);
     }
     .stat-top-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-    .stat-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(212, 175, 55, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-    }
+    .stat-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(212, 175, 55, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
     .stat-hint { font-size: 0.68rem; color: var(--gold-light); opacity: 0.85; font-weight: 700; }
     .stat-title { color: var(--muted); font-size: 0.78rem; }
     .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--gold-light); margin-top: 2px; }
@@ -431,19 +437,10 @@
     .stat-formula { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
 
     .bento-card {
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      margin-top: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; margin-top: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
-
-    .cat-stat-card {
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease;
-    }
+    .cat-stat-card { cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease; }
     .cat-stat-card:hover { border-color: var(--border-glow); }
     .cat-stat-card:active { transform: scale(0.98); }
 
@@ -451,58 +448,20 @@
     .client-name { font-size: 1.05rem; font-weight: 800; color: #fff; }
     .client-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
 
-    .pill-due {
-      background: rgba(244, 63, 94, 0.15);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.45);
-      padding: 4px 10px;
-      border-radius: 11px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .pill-paid {
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      padding: 4px 10px;
-      border-radius: 11px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
+    .pill-due { background: rgba(244, 63, 94, 0.15); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); padding: 4px 10px; border-radius: 11px; font-size: 0.8rem; font-weight: 800; white-space: nowrap; }
+    .pill-paid { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); padding: 4px 10px; border-radius: 11px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
 
     .prog-bg { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; margin: 12px 0 8px; }
     .prog-bar { height: 100%; background: var(--gold-grad); border-radius: 999px; }
     .prog-bar.red { background: linear-gradient(90deg, #f43f5e, #fb7185); }
     .prog-bar.green { background: linear-gradient(90deg, #10b981, #34d399); }
 
-    .money-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 8px;
-      border-radius: 12px;
-      text-align: center;
-      font-size: 0.78rem;
-      margin-bottom: 12px;
-    }
+    .money-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(0, 0, 0, 0.35); padding: 8px; border-radius: 12px; text-align: center; font-size: 0.78rem; margin-bottom: 12px; }
     .money-grid span { color: var(--muted); display: block; font-size: 0.68rem; }
     .money-grid b { font-size: 0.88rem; }
 
     .actions-row { display: flex; gap: 7px; flex-wrap: wrap; }
-    .btn {
-      padding: 10px 12px;
-      border-radius: 13px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.82rem;
-      white-space: nowrap;
-      transition: 0.18s;
-    }
+    .btn { padding: 10px 12px; border-radius: 13px; border: none; font-weight: 700; cursor: pointer; font-size: 0.82rem; white-space: nowrap; transition: 0.18s; }
     .btn:active { transform: scale(0.96); }
     .btn-gold { background: var(--gold-grad); color: #000; font-weight: 800; }
     .btn-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; font-weight: 800; }
@@ -512,124 +471,49 @@
 
     .entry-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; }
     .entry-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .cat-ico-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-      flex-shrink: 0;
-    }
+    .cat-ico-box { width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
     .entry-info { min-width: 0; }
     .entry-title { font-size: 0.92rem; font-weight: 800; color: #fff; }
     .entry-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .entry-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .entry-del-btn {
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      color: #fda4af;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
+    .entry-del-btn { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.35); color: #fda4af; width: 30px; height: 30px; border-radius: 9px; cursor: pointer; font-size: 0.85rem; }
 
     .quick-chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .chip-btn {
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid var(--border-glow);
-      color: var(--gold-light);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.18s;
-    }
+    .chip-btn { background: rgba(212, 175, 55, 0.12); border: 1px solid var(--border-glow); color: var(--gold-light); padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.18s; }
     .chip-btn:active, .chip-btn.selected { background: var(--gold); color: #000; }
-    .chip-btn.green-chip {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #6ee7b7;
-    }
+    .chip-btn.green-chip { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
     .chip-btn.green-chip:active, .chip-btn.green-chip.selected { background: var(--success); color: #000; }
 
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(8px);
-      z-index: 120;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(8px); z-index: 120; display: none; align-items: flex-end; justify-content: center; padding: 12px; }
     @media (min-width: 600px) { .modal-overlay { align-items: center; } }
     .modal-overlay.open { display: flex; }
 
-    .modal {
-      background: #111113;
-      border: 1px solid var(--border-glow);
-      border-radius: 26px;
-      width: 100%;
-      max-width: 440px;
-      max-height: 86vh;
-      overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.9);
-      animation: sheetUp 0.25s ease;
-    }
+    .modal { background: #111113; border: 1px solid var(--border-glow); border-radius: 26px; width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto; padding: 20px; box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.9); animation: sheetUp 0.25s ease; }
     @keyframes sheetUp { from { transform: translateY(25px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .close-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: none;
-      color: var(--muted);
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      font-size: 1.3rem;
-      cursor: pointer;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .close-btn { background: rgba(255, 255, 255, 0.06); border: none; color: var(--muted); width: 32px; height: 32px; border-radius: 10px; font-size: 1.3rem; cursor: pointer; }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.8rem; color: var(--gold-light); margin-bottom: 5px; }
     .money-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .rem-box {
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.4);
-      padding: 11px 4px;
-      border-radius: 13px;
-      text-align: center;
-      font-weight: 800;
-      color: var(--danger);
-      font-size: 0.88rem;
-    }
+    .rem-box { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.4); padding: 11px 4px; border-radius: 13px; text-align: center; font-weight: 800; color: var(--danger); font-size: 0.88rem; }
     .rem-box.settled { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: var(--success); }
     .loader { text-align: center; padding: 30px; color: var(--gold-light); font-weight: 700; font-size: 0.9rem; }
   </style>
 </head>
 <body>
 
+  <!-- شاشة الدخول -->
   <div id="loginScreen">
     <div class="login-card">
+      <div class="login-avatar-wrap">
+        <img src="./profile.jpg" alt="ELMOKADEM" class="login-avatar" onerror="this.style.display='none'; document.getElementById('loginAvatarFallback').style.display='flex';" />
+        <div id="loginAvatarFallback" style="display:none; width:100%; height:100%; border-radius:50%; background:#141417; color:var(--gold-light); font-family:'Cinzel',serif; font-weight:800; font-size:2rem; align-items:center; justify-content:center;">E</div>
+      </div>
       <div class="brand-logo">ELMOKADEM</div>
-      <div class="brand-sub">ELMOKADEM PHOTOGRAPHER</div>
-      <label style="color: var(--gold-light); font-size: 0.88rem;">أدخل رمز الدخول (عربي أو إنجليزي)</label>
+      <div class="brand-sub">WEDDING & EVENT PHOTOGRAPHER</div>
+      <label style="color: var(--gold-light); font-size: 0.86rem;">أدخل رمز الدخول (عربي أو إنجليزي)</label>
       <div class="pin-wrap">
         <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="current-password" />
         <button type="button" class="pin-eye-btn" id="pinEyeBtn" onclick="togglePinVisibility()" aria-label="إظهار أو إخفاء الرمز">👁️</button>
@@ -639,15 +523,20 @@
     </div>
   </div>
 
+  <!-- الهيدر -->
   <header>
     <div class="brand-pill">
-      <div class="brand-avatar">E</div>
-      <div>
-        <h1>ELMOKADEM PHOTOGRAPHER</h1>
+      <img src="./profile.jpg" alt="ELMOKADEM" class="brand-avatar-img" onerror="this.style.display='none'; document.getElementById('hdrAvatarFallback').style.display='flex';" />
+      <div id="hdrAvatarFallback" style="display:none; width:44px; height:44px; border-radius:14px; background:var(--gold-grad); color:#000; font-family:'Cinzel',serif; font-weight:800; font-size:1.15rem; align-items:center; justify-content:center; flex-shrink:0;">E</div>
+      <div style="min-width:0;">
+        <h1>ELMOKADEM</h1>
         <span class="header-sub">إدارة الحجوزات والدفعات</span>
       </div>
     </div>
-    <button class="sync-btn" onclick="syncAllData(false)">🔄 تحديث</button>
+    <div class="header-actions">
+      <a href="./index.html" class="client-link-btn" title="صفحة العملاء">🌐 العملاء</a>
+      <button class="sync-btn" onclick="syncAllData(false)">🔄 تحديث</button>
+    </div>
   </header>
 
   <div class="container">
@@ -663,6 +552,11 @@
         </div>
         <div class="cal-grid" id="calDayNames"></div>
         <div class="cal-grid" id="calDays"></div>
+      </div>
+
+      <div class="quick-book-bar">
+        <button class="btn btn-gold" style="flex:1; padding:14px; font-size:0.96rem; border-radius:16px;" onclick="openQuickBooking()">⚡ حجز سريع</button>
+        <button class="btn btn-ghost" style="padding:14px 16px; border-radius:16px;" onclick="goToToday()">اليوم</button>
       </div>
     </div>
 
@@ -695,6 +589,9 @@
           <label>الفئة</label>
           <select id="expCategory" required onchange="onExpenseCategoryChange()">
             <option value="" selected disabled>-- اختر الفئة --</option>
+            <option value="مصاريف الخطوبة">💍 مصاريف الخطوبة</option>
+            <option value="مصاريف البيت">🏠 مصاريف البيت</option>
+            <option value="مصاريف الشقة">🛋️ مصاريف الشقة</option>
             <option value="طباعة">🖨️ طباعة</option>
             <option value="أكل">🍔 أكل</option>
             <option value="بنزين">⛽ بنزين</option>
@@ -797,58 +694,37 @@
       </div>
       <div class="stats-grid">
         <div class="stat-card" onclick="openStatsDrilldown('bookings')" title="عرض حجوزات الفترة">
-          <div class="stat-top-row">
-            <div class="stat-icon">📸</div>
-            <span class="stat-hint">عرض القائمة ←</span>
-          </div>
+          <div class="stat-top-row"><div class="stat-icon">📸</div><span class="stat-hint">عرض القائمة ←</span></div>
           <div class="stat-title">عدد الحجوزات</div>
           <div class="stat-val" id="statCount">0</div>
         </div>
         <div class="stat-card" onclick="openStatsDrilldown('all')" title="عرض حجوزات الفترة">
-          <div class="stat-top-row">
-            <div class="stat-icon">💎</div>
-            <span class="stat-hint">تفاصيل ←</span>
-          </div>
+          <div class="stat-top-row"><div class="stat-icon">💎</div><span class="stat-hint">تفاصيل ←</span></div>
           <div class="stat-title">إجمالي المتفق عليه</div>
           <div class="stat-val" id="statTotal">0 ج.م</div>
         </div>
         <div class="stat-card" onclick="openStatsDrilldown('paid')" title="عرض المدفوع في الفترة">
-          <div class="stat-top-row">
-            <div class="stat-icon">✅</div>
-            <span class="stat-hint">تفاصيل ←</span>
-          </div>
+          <div class="stat-top-row"><div class="stat-icon">✅</div><span class="stat-hint">تفاصيل ←</span></div>
           <div class="stat-title">إجمالي المدفوع</div>
           <div class="stat-val green" id="statPaid">0 ج.م</div>
         </div>
         <div class="stat-card" onclick="openStatsDrilldown('debtors')" title="عرض العملاء اللي عليهم فلوس في الفترة">
-          <div class="stat-top-row">
-            <div class="stat-icon">⏳</div>
-            <span class="stat-hint" style="color:#fda4af;">عليهم فلوس ←</span>
-          </div>
+          <div class="stat-top-row"><div class="stat-icon">⏳</div><span class="stat-hint" style="color:#fda4af;">عليهم فلوس ←</span></div>
           <div class="stat-title">المتبقي عند العملاء</div>
           <div class="stat-val red" id="statRem">0 ج.م</div>
         </div>
         <div class="stat-card" onclick="openLedgerStatsDrilldown('expense')" title="عرض إحصائية المصاريف حسب الفئة">
-          <div class="stat-top-row">
-            <div class="stat-icon" style="background:rgba(244,63,94,0.14);">🧾</div>
-            <span class="stat-hint" style="color:#fda4af;">حسب الفئة ←</span>
-          </div>
+          <div class="stat-top-row"><div class="stat-icon" style="background:rgba(244,63,94,0.14);">🧾</div><span class="stat-hint" style="color:#fda4af;">حسب الفئة ←</span></div>
           <div class="stat-title">إحصائيات المصاريف</div>
           <div class="stat-val red" id="statExpenses">0 ج.م</div>
         </div>
         <div class="stat-card" onclick="openLedgerStatsDrilldown('income')" title="عرض إحصائية الدخل حسب الفئة">
-          <div class="stat-top-row">
-            <div class="stat-icon" style="background:rgba(16,185,129,0.14);">💸</div>
-            <span class="stat-hint" style="color:#6ee7b7;">حسب الفئة ←</span>
-          </div>
+          <div class="stat-top-row"><div class="stat-icon" style="background:rgba(16,185,129,0.14);">💸</div><span class="stat-hint" style="color:#6ee7b7;">حسب الفئة ←</span></div>
           <div class="stat-title">إحصائيات الدخل الإضافي</div>
           <div class="stat-val green" id="statExtraIncome">0 ج.م</div>
         </div>
         <div class="stat-card net-total-card" onclick="openNetTotalModal()" title="تفاصيل صافي الإجمالي">
-          <div class="stat-top-row">
-            <div class="stat-icon" style="background:rgba(212,175,55,0.22);">⚖️</div>
-            <span class="stat-hint">تفاصيل المعادلة ←</span>
-          </div>
+          <div class="stat-top-row"><div class="stat-icon" style="background:rgba(212,175,55,0.22);">⚖️</div><span class="stat-hint">تفاصيل المعادلة ←</span></div>
           <div class="stat-title">الإجمالي (المدفوع + الدخل الإضافي − المصاريف)</div>
           <div class="stat-val net-val green" id="statNetTotal">0 ج.م</div>
           <div class="stat-formula" id="statNetFormula">المدفوع: 0 + دخل إضافي: 0 − مصاريف: 0</div>
@@ -866,36 +742,19 @@
     </div>
   </div>
 
+  <!-- شريط التنقل السفلي -->
   <div class="bottom-dock-wrap">
     <nav class="bottom-dock">
-      <button class="dock-btn active" onclick="switchTab('calendarTab', this)">
-        <span class="ico">📅</span>
-        <span>التقويم</span>
-      </button>
-      <button class="dock-btn" onclick="switchTab('debtsTab', this)">
-        <span class="dock-badge" id="debtCountBadge">0</span>
-        <span class="ico">💰</span>
-        <span>عليهم فلوس</span>
-      </button>
-      <button class="dock-btn" onclick="switchTab('expensesTab', this)">
-        <span class="ico">🧾</span>
-        <span>المصروفات</span>
-      </button>
-      <button class="dock-btn" onclick="switchTab('incomeTab', this)">
-        <span class="ico">➕</span>
-        <span>دخل إضافي</span>
-      </button>
-      <button class="dock-btn" onclick="switchTab('statsTab', this)">
-        <span class="ico">📊</span>
-        <span>الإحصائيات</span>
-      </button>
-      <button class="dock-btn" onclick="switchTab('searchTab', this)">
-        <span class="ico">👥</span>
-        <span>العملاء</span>
-      </button>
+      <button class="dock-btn active" onclick="switchTab('calendarTab', this)"><span class="ico">📅</span><span>التقويم</span></button>
+      <button class="dock-btn" onclick="switchTab('debtsTab', this)"><span class="dock-badge" id="debtCountBadge">0</span><span class="ico">💰</span><span>عليهم فلوس</span></button>
+      <button class="dock-btn" onclick="switchTab('expensesTab', this)"><span class="ico">🧾</span><span>المصروفات</span></button>
+      <button class="dock-btn" onclick="switchTab('incomeTab', this)"><span class="ico">➕</span><span>دخل إضافي</span></button>
+      <button class="dock-btn" onclick="switchTab('statsTab', this)"><span class="ico">📊</span><span>الإحصائيات</span></button>
+      <button class="dock-btn" onclick="switchTab('searchTab', this)"><span class="ico">👥</span><span>العملاء</span></button>
     </nav>
   </div>
 
+  <!-- مودال تفاصيل الإحصائيات -->
   <div class="modal-overlay" id="statsDrilldownModal">
     <div class="modal">
       <div class="modal-header">
@@ -907,6 +766,7 @@
     </div>
   </div>
 
+  <!-- مودال حجوزات اليوم -->
   <div class="modal-overlay" id="dayModal">
     <div class="modal">
       <div class="modal-header">
@@ -918,6 +778,7 @@
     </div>
   </div>
 
+  <!-- مودال إضافة / تعديل حجز -->
   <div class="modal-overlay" id="formModal">
     <div class="modal">
       <div class="modal-header">
@@ -928,7 +789,32 @@
       <div class="form-group"><label>اسم العميل</label><input type="text" id="fName" placeholder="مثال: محمد أحمد" /></div>
       <div class="form-group"><label>رقم الموبايل</label><input type="text" id="fPhone" inputmode="numeric" pattern="[0-9٠-٩]*" placeholder="010xxxxxxxx أو ٠١٠..." /></div>
       <div class="form-group"><label>التاريخ (يوم/شهر/سنة)</label><input type="text" id="fDate" inputmode="numeric" placeholder="10/12/2026 أو ١٠/١٢/٢٠٢٦" /></div>
-      <div class="form-group"><label>نوع المناسبة</label><input type="text" id="fEvent" placeholder="فرح / خطوبة / سيشن" /></div>
+      <div class="form-group">
+        <label>نوع المناسبة</label>
+        <select id="fEvent" onchange="onEventTypeChange()">
+          <option value="" selected disabled>-- اختر نوع المناسبة --</option>
+          <option value="سيشن">📸 سيشن</option>
+          <option value="سيشن زفاف">💍 سيشن زفاف</option>
+          <option value="قاعة">🏛️ قاعة</option>
+          <option value="كتب كتاب">📖 كتب كتاب</option>
+          <option value="خطوبة">💎 خطوبة</option>
+          <option value="عيد ميلاد">🎂 عيد ميلاد</option>
+          <option value="تخرج">🎓 تخرج</option>
+          <option value="تغطية إعلامية">🎬 تغطية إعلامية</option>
+          <option value="أخرى">✨ أخرى</option>
+        </select>
+      </div>
+      <div class="form-group" id="katbKitabSlotWrap" style="display:none;">
+        <label>موعد كتب الكتاب (بعد الصلاة)</label>
+        <select id="fKatbSlot" onchange="onKatbSlotChange()">
+          <option value="">-- اختر الموعد --</option>
+          <option value="بعد صلاة العصر">🕌 بعد صلاة العصر</option>
+          <option value="بعد صلاة المغرب">🌅 بعد صلاة المغرب</option>
+          <option value="بعد صلاة العشاء">🌙 بعد صلاة العشاء</option>
+          <option value="توقيت مخصص">⏰ توقيت مخصص</option>
+        </select>
+        <input type="text" id="fKatbCustom" placeholder="اكتب التوقيت المخصص..." style="display:none; margin-top:8px;" />
+      </div>
       <div class="form-group"><label>المكان / القاعة</label><input type="text" id="fLocation" placeholder="اسم القاعة أو المكان" /></div>
       <div class="money-row form-group">
         <div><label>المتفق عليه</label><input type="text" id="fTotal" inputmode="decimal" pattern="[0-9٠-٩.,]*" value="0" oninput="calcRemaining()" /></div>
@@ -940,6 +826,7 @@
     </div>
   </div>
 
+  <!-- مودال تحصيل دفعة -->
   <div class="modal-overlay" id="paymentModal">
     <div class="modal">
       <div class="modal-header">
@@ -981,6 +868,7 @@
     </div>
   </div>
 
+  <!-- مودال ملف العميل -->
   <div class="modal-overlay" id="profileModal">
     <div class="modal">
       <div class="modal-header">
@@ -1002,6 +890,9 @@
   const LEDGER_CACHE_KEY = "elmokadem_sheet_ledger_cache_v3";
 
   const EXPENSE_ICONS = {
+    "مصاريف الخطوبة": "💍",
+    "مصاريف البيت": "🏠",
+    "مصاريف الشقة": "🛋️",
     "طباعة": "🖨️", "أكل": "🍔", "بنزين": "⛽", "تغيير زيت": "🛢️",
     "مواصلات": "🚕", "كافيه": "☕", "صيانة معدات التصوير": "📷",
     "صيانة الموتوسيكل": "🏍️", "قطع غيار الموتوسيكل": "🔧",
@@ -1009,12 +900,8 @@
   };
 
   const INCOME_ICONS = {
-    "تصوير إضافي": "📸",
-    "كوميشن": "💸",
-    "بنزين": "⛽",
-    "انشاء موقع": "🌐",
-    "كاميرا": "📷",
-    "أخرى": "✨"
+    "تصوير إضافي": "📸", "كوميشن": "💸", "بنزين": "⛽",
+    "انشاء موقع": "🌐", "كاميرا": "📷", "أخرى": "✨"
   };
   const FOOD_NOTE_PRESETS = ["الشغل", "فطار", "غداء", "كريب"];
   const COMMISSION_AMOUNT_PRESETS = [400, 500, 1000];
@@ -1095,6 +982,36 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function goToToday() {
+    currentDate = new Date();
+    renderCalendar();
+    const t = currentDate;
+    const str = `${String(t.getDate()).padStart(2, "0")}/${String(t.getMonth() + 1).padStart(2, "0")}/${t.getFullYear()}`;
+    openDayDetails(str);
+  }
+
+  function openQuickBooking() {
+    const t = new Date();
+    selectedFullDate = `${String(t.getDate()).padStart(2, "0")}/${String(t.getMonth() + 1).padStart(2, "0")}/${t.getFullYear()}`;
+    openBookingForm();
+  }
+
+  function onEventTypeChange() {
+    const ev = document.getElementById("fEvent").value;
+    const wrap = document.getElementById("katbKitabSlotWrap");
+    wrap.style.display = ev === "كتب كتاب" ? "block" : "none";
+    if (ev !== "كتب كتاب") {
+      document.getElementById("fKatbSlot").value = "";
+      document.getElementById("fKatbCustom").value = "";
+      document.getElementById("fKatbCustom").style.display = "none";
+    }
+  }
+
+  function onKatbSlotChange() {
+    const slot = document.getElementById("fKatbSlot").value;
+    document.getElementById("fKatbCustom").style.display = slot === "توقيت مخصص" ? "block" : "none";
+  }
+
   function onExpenseCategoryChange() {
     const cat = document.getElementById("expCategory").value;
     const wrap = document.getElementById("expQuickChips");
@@ -1135,14 +1052,9 @@
   function applyCommissionPreset(amount, btnEl) {
     const amtEl = document.getElementById("incAmount");
     const cur = amtEl.value.trim();
-    if (!cur || cur === "0") {
-      amtEl.value = String(amount);
-    } else if (cur.endsWith("+")) {
-      amtEl.value = cur + String(amount);
-      evalAmountInput("incAmount");
-    } else {
-      amtEl.value = String(amount);
-    }
+    if (!cur || cur === "0") amtEl.value = String(amount);
+    else if (cur.endsWith("+")) { amtEl.value = cur + String(amount); evalAmountInput("incAmount"); }
+    else amtEl.value = String(amount);
     document.querySelectorAll("#incQuickChips .chip-btn").forEach(b => b.classList.remove("selected"));
     if (btnEl) btnEl.classList.add("selected");
   }
@@ -1201,28 +1113,14 @@
     return {
       id: String(raw.id || `sheet_${type}_${raw.row || raw.rowIndex || Math.random().toString(36).slice(2, 8)}`),
       row: raw.row ?? raw.rowIndex ?? null,
-      type,
-      amount,
-      reason,
-      date,
-      pendingSync: false
+      type, amount, reason, date, pendingSync: false
     };
   }
 
   function loadLedgerCache() {
-    try {
-      const rawCache = JSON.parse(localStorage.getItem(LEDGER_CACHE_KEY) || "[]");
-      return Array.isArray(rawCache) ? rawCache : [];
-    } catch (e) {
-      return [];
-    }
+    try { const r = JSON.parse(localStorage.getItem(LEDGER_CACHE_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; }
   }
-
-  function saveLedgerCache(records) {
-    try {
-      localStorage.setItem(LEDGER_CACHE_KEY, JSON.stringify(records));
-    } catch (e) {}
-  }
+  function saveLedgerCache(records) { try { localStorage.setItem(LEDGER_CACHE_KEY, JSON.stringify(records)); } catch (e) {} }
 
   function splitCategoryAndNote(reasonStr) {
     const text = String(reasonStr || "").trim();
@@ -1238,16 +1136,11 @@
     const todayIso = new Date().toISOString().split("T")[0];
     document.getElementById("expDate").value = todayIso;
     document.getElementById("incDate").value = todayIso;
-
     const curMonth = new Date().getMonth() + 1;
     let opts = `<option value="all">كل الشهور</option>`;
-    arabicMonths.forEach((m, idx) => {
-      const mNum = idx + 1;
-      opts += `<option value="${mNum}" ${mNum === curMonth ? "selected" : ""}>شهر ${m}</option>`;
-    });
+    arabicMonths.forEach((m, idx) => { const mNum = idx + 1; opts += `<option value="${mNum}" ${mNum === curMonth ? "selected" : ""}>شهر ${m}</option>`; });
     document.getElementById("expMonthFilter").innerHTML = opts;
     document.getElementById("incMonthFilter").innerHTML = opts;
-
     ledgerRecords = loadLedgerCache();
     renderExpenses();
     renderExtraIncome();
@@ -1267,26 +1160,16 @@
 
       const sheetRecords = rawList.map(r => normalizeSheetRecord(r)).filter(Boolean);
       const pending = ledgerRecords.filter(r => r.pendingSync);
-
       for (const p of pending) {
         try {
-          await fetch(LEDGER_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: p.id, type: p.type, amount: Number(p.amount), reason: p.reason, date: p.date })
-          });
+          await fetch(LEDGER_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, type: p.type, amount: Number(p.amount), reason: p.reason, date: p.date }) });
         } catch (e) {}
       }
-
       ledgerRecords = sheetRecords;
       saveLedgerCache(ledgerRecords);
-      renderExpenses();
-      renderExtraIncome();
-      populateYearFilter();
-      renderStats();
+      renderExpenses(); renderExtraIncome(); populateYearFilter(); renderStats();
     } catch (err) {
-      if (!silent) alert("تعذر تحديث المصاريف والدخل من الشيت، تأكد من صلاحيات النشر (Anyone).");
+      if (!silent) alert("تعذر تحديث المصاريف والدخل من الشيت.");
     }
   }
 
@@ -1295,107 +1178,51 @@
     const amount = parseCalcSum(document.getElementById("expAmount").value);
     const rawDate = document.getElementById("expDate").value;
     const note = document.getElementById("expNote").value.trim();
-
     if (!category) return alert("اختر الفئة أولاً قبل الحفظ");
     if (amount <= 0) return alert("اكتب مبلغ المصروف أولاً");
-
     const sheetDate = formatDisplayDate(rawDate || new Date().toISOString().split("T")[0]);
     const reason = note ? `${category} - ${note}` : category;
-
     const btn = document.getElementById("saveExpBtn");
-    btn.disabled = true;
-    btn.innerText = "جاري الحفظ...";
-
+    btn.disabled = true; btn.innerText = "جاري الحفظ...";
     const recId = "exp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
     ledgerRecords.push({ id: recId, row: null, type: "expense", amount, reason, date: sheetDate, pendingSync: true });
-    saveLedgerCache(ledgerRecords);
-    renderExpenses();
-    renderStats();
-
-    document.getElementById("expCategory").value = "";
-    document.getElementById("expAmount").value = "";
-    document.getElementById("expNote").value = "";
+    saveLedgerCache(ledgerRecords); renderExpenses(); renderStats();
+    document.getElementById("expCategory").value = ""; document.getElementById("expAmount").value = ""; document.getElementById("expNote").value = "";
     onExpenseCategoryChange();
-
     try {
-      await fetch(LEDGER_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: recId, type: "expense", amount: Number(amount), reason, date: sheetDate })
-      });
+      await fetch(LEDGER_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: recId, type: "expense", amount: Number(amount), reason, date: sheetDate }) });
       setTimeout(() => fetchLedgerFromSheet(true), 1400);
-    } catch (e) {
-      alert("تعذر الإرسال للشيت الآن، سيتم المحاولة تلقائياً عند التحديث.");
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "💾 حفظ المصروف";
-    }
+    } catch (e) { alert("تعذر الإرسال للشيت الآن."); }
+    finally { btn.disabled = false; btn.innerText = "💾 حفظ المصروف"; }
   }
 
   async function deleteExpense(rowNum, id) {
     if (!confirm("متأكد إنك عاوز تحذف المصروف ده؟")) return;
     ledgerRecords = ledgerRecords.filter(item => item.id !== id && (!rowNum || Number(item.row) !== Number(rowNum)));
-    saveLedgerCache(ledgerRecords);
-    renderExpenses();
-    renderStats();
-
+    saveLedgerCache(ledgerRecords); renderExpenses(); renderStats();
     if (rowNum) {
-      try {
-        await fetch(LEDGER_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "delete", type: "expense", row: Number(rowNum) })
-        });
-        setTimeout(() => fetchLedgerFromSheet(true), 1200);
-      } catch (e) {}
+      try { await fetch(LEDGER_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", type: "expense", row: Number(rowNum) }) }); setTimeout(() => fetchLedgerFromSheet(true), 1200); } catch (e) {}
     }
   }
 
   function renderExpenses() {
     const selectedM = document.getElementById("expMonthFilter").value;
-    const list = ledgerRecords
-      .filter(item => item.type === "expense")
-      .filter(item => {
-        if (selectedM === "all") return true;
-        const p = parseBookingDate(item.date);
-        return p && p.m === parseInt(selectedM, 10);
-      })
-      .slice()
-      .reverse();
-
+    const list = ledgerRecords.filter(item => item.type === "expense").filter(item => {
+      if (selectedM === "all") return true;
+      const p = parseBookingDate(item.date);
+      return p && p.m === parseInt(selectedM, 10);
+    }).slice().reverse();
     const total = list.reduce((sum, item) => sum + toNum(item.amount || 0), 0);
     document.getElementById("totalExpensesSum").innerText = total.toLocaleString() + " ج.م";
     document.getElementById("expensesCountPill").innerText = list.length + " عملية";
-
     const listEl = document.getElementById("expensesList");
     if (!showExpensesList) return;
-
-    if (list.length === 0) {
-      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا توجد مصروفات مسجلة في هذه الفترة</p>`;
-      return;
-    }
-
+    if (list.length === 0) { listEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا توجد مصروفات مسجلة في هذه الفترة</p>`; return; }
     listEl.innerHTML = list.map(item => {
       const { category, note } = splitCategoryAndNote(item.reason);
       const safeId = String(item.id).replace(/'/g, "");
       const rowArg = item.row ? Number(item.row) : "null";
-      return `
-        <div class="bento-card entry-row">
-          <div class="entry-left">
-            <div class="cat-ico-box">${EXPENSE_ICONS[category] || "📦"}</div>
-            <div class="entry-info">
-              <div class="entry-title">${category}</div>
-              <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}${item.pendingSync ? " • ⏳ بانتظار المزامنة" : ""}</div>
-            </div>
-          </div>
-          <div class="entry-right">
-            <span class="pill-due">${toNum(item.amount).toLocaleString()} ج.م</span>
-            <button class="entry-del-btn" onclick="deleteExpense(${rowArg}, '${safeId}')" title="حذف">✖</button>
-          </div>
-        </div>
-      `;
+      return `<div class="bento-card entry-row"><div class="entry-left"><div class="cat-ico-box">${EXPENSE_ICONS[category] || "📦"}</div><div class="entry-info"><div class="entry-title">${category}</div><div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}${item.pendingSync ? " • ⏳ بانتظار المزامنة" : ""}</div></div></div><div class="entry-right"><span class="pill-due">${toNum(item.amount).toLocaleString()} ج.م</span><button class="entry-del-btn" onclick="deleteExpense(${rowArg}, '${safeId}')" title="حذف">✖</button></div></div>`;
     }).join("");
   }
 
@@ -1404,107 +1231,51 @@
     const amount = parseCalcSum(document.getElementById("incAmount").value);
     const rawDate = document.getElementById("incDate").value;
     const note = document.getElementById("incNote").value.trim();
-
     if (!category) return alert("اختر الفئة أولاً قبل الحفظ");
     if (amount <= 0) return alert("اكتب مبلغ الدخل أولاً");
-
     const sheetDate = formatDisplayDate(rawDate || new Date().toISOString().split("T")[0]);
     const reason = note ? `${category} - ${note}` : category;
-
     const btn = document.getElementById("saveIncBtn");
-    btn.disabled = true;
-    btn.innerText = "جاري الحفظ...";
-
+    btn.disabled = true; btn.innerText = "جاري الحفظ...";
     const recId = "inc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
     ledgerRecords.push({ id: recId, row: null, type: "income", amount, reason, date: sheetDate, pendingSync: true });
-    saveLedgerCache(ledgerRecords);
-    renderExtraIncome();
-    renderStats();
-
-    document.getElementById("incCategory").value = "";
-    document.getElementById("incAmount").value = "";
-    document.getElementById("incNote").value = "";
+    saveLedgerCache(ledgerRecords); renderExtraIncome(); renderStats();
+    document.getElementById("incCategory").value = ""; document.getElementById("incAmount").value = ""; document.getElementById("incNote").value = "";
     onIncomeCategoryChange();
-
     try {
-      await fetch(LEDGER_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: recId, type: "income", amount: Number(amount), reason, date: sheetDate })
-      });
+      await fetch(LEDGER_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: recId, type: "income", amount: Number(amount), reason, date: sheetDate }) });
       setTimeout(() => fetchLedgerFromSheet(true), 1400);
-    } catch (e) {
-      alert("تعذر الإرسال للشيت الآن، سيتم المحاولة تلقائياً عند التحديث.");
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "💾 حفظ الدخل الإضافي";
-    }
+    } catch (e) { alert("تعذر الإرسال للشيت الآن."); }
+    finally { btn.disabled = false; btn.innerText = "💾 حفظ الدخل الإضافي"; }
   }
 
   async function deleteExtraIncome(rowNum, id) {
     if (!confirm("متأكد إنك عاوز تحذف العملية دي؟")) return;
     ledgerRecords = ledgerRecords.filter(item => item.id !== id && (!rowNum || Number(item.row) !== Number(rowNum)));
-    saveLedgerCache(ledgerRecords);
-    renderExtraIncome();
-    renderStats();
-
+    saveLedgerCache(ledgerRecords); renderExtraIncome(); renderStats();
     if (rowNum) {
-      try {
-        await fetch(LEDGER_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "delete", type: "income", row: Number(rowNum) })
-        });
-        setTimeout(() => fetchLedgerFromSheet(true), 1200);
-      } catch (e) {}
+      try { await fetch(LEDGER_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", type: "income", row: Number(rowNum) }) }); setTimeout(() => fetchLedgerFromSheet(true), 1200); } catch (e) {}
     }
   }
 
   function renderExtraIncome() {
     const selectedM = document.getElementById("incMonthFilter").value;
-    const list = ledgerRecords
-      .filter(item => item.type === "income")
-      .filter(item => {
-        if (selectedM === "all") return true;
-        const p = parseBookingDate(item.date);
-        return p && p.m === parseInt(selectedM, 10);
-      })
-      .slice()
-      .reverse();
-
+    const list = ledgerRecords.filter(item => item.type === "income").filter(item => {
+      if (selectedM === "all") return true;
+      const p = parseBookingDate(item.date);
+      return p && p.m === parseInt(selectedM, 10);
+    }).slice().reverse();
     const total = list.reduce((sum, item) => sum + toNum(item.amount || 0), 0);
     document.getElementById("totalIncomeSum").innerText = total.toLocaleString() + " ج.م";
     document.getElementById("incomeCountPill").innerText = list.length + " عملية";
-
     const listEl = document.getElementById("incomeList");
     if (!showIncomeList) return;
-
-    if (list.length === 0) {
-      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا يوجد دخل إضافي مسجل في هذه الفترة</p>`;
-      return;
-    }
-
+    if (list.length === 0) { listEl.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:20px;">لا يوجد دخل إضافي مسجل في هذه الفترة</p>`; return; }
     listEl.innerHTML = list.map(item => {
       const { category, note } = splitCategoryAndNote(item.reason);
       const safeId = String(item.id).replace(/'/g, "");
       const rowArg = item.row ? Number(item.row) : "null";
-      return `
-        <div class="bento-card entry-row">
-          <div class="entry-left">
-            <div class="cat-ico-box">${INCOME_ICONS[category] || "✨"}</div>
-            <div class="entry-info">
-              <div class="entry-title">${category}</div>
-              <div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}${item.pendingSync ? " • ⏳ بانتظار المزامنة" : ""}</div>
-            </div>
-          </div>
-          <div class="entry-right">
-            <span class="pill-paid">${toNum(item.amount).toLocaleString()} ج.م</span>
-            <button class="entry-del-btn" onclick="deleteExtraIncome(${rowArg}, '${safeId}')" title="حذف">✖</button>
-          </div>
-        </div>
-      `;
+      return `<div class="bento-card entry-row"><div class="entry-left"><div class="cat-ico-box">${INCOME_ICONS[category] || "✨"}</div><div class="entry-info"><div class="entry-title">${category}</div><div class="entry-sub">📅 ${formatDisplayDate(item.date)}${note ? " • " + note : ""}${item.pendingSync ? " • ⏳ بانتظار المزامنة" : ""}</div></div></div><div class="entry-right"><span class="pill-paid">${toNum(item.amount).toLocaleString()} ج.م</span><button class="entry-del-btn" onclick="deleteExtraIncome(${rowArg}, '${safeId}')" title="حذف">✖</button></div></div>`;
     }).join("");
   }
 
@@ -1524,7 +1295,6 @@
   function getOfflineQueue() { try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]"); } catch (e) { return []; } }
   function saveOfflineQueue(q) { try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q)); } catch (e) {} updateSyncStatusUI(); }
   function enqueueOfflineAction(item) { const q = getOfflineQueue(); q.push({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 7), createdAt: Date.now(), ...item }); saveOfflineQueue(q); }
-
   function rerenderAllViews() { populateYearFilter(); renderCalendar(); renderDebts(); renderStats(); renderSearch(); }
 
   function updateSyncStatusUI() {
@@ -1555,10 +1325,7 @@
       catch (e) { remaining.push(item); }
     }
     isSyncingQueue = false; saveOfflineQueue(remaining);
-    if (syncedCount > 0) {
-      setTimeout(() => fetchBookings(true), 1200);
-      if (!silent && remaining.length === 0) alert(`تمت مزامنة ${syncedCount} عملية بنجاح مع الشيت والتقويم.`);
-    }
+    if (syncedCount > 0) { setTimeout(() => fetchBookings(true), 1200); }
   }
 
   async function fetchBookings(silent = false) {
@@ -1566,7 +1333,7 @@
     updateSyncStatusUI();
     const cached = loadCache();
     if (cached.length > 0 && allBookings.length === 0) { allBookings = cached; rerenderAllViews(); }
-    if (!navigator.onLine) { loader.style.display = "none"; if (!silent && allBookings.length === 0) alert("لا يوجد اتصال بالإنترنت ولا توجد بيانات محفوظة على الجهاز بعد."); return; }
+    if (!navigator.onLine) { loader.style.display = "none"; return; }
     if (!silent) loader.style.display = "block";
     try {
       const res = await fetch(SCRIPT_URL, { cache: "no-store" });
@@ -1581,7 +1348,7 @@
       saveCache(allBookings); rerenderAllViews();
       if (getOfflineQueue().length > 0) await flushOfflineQueue(true);
     } catch (err) {
-      if (!silent && allBookings.length === 0) alert("تعذر الاتصال بالشيت، تأكد من الاتصال بالإنترنت.");
+      if (!silent && allBookings.length === 0) alert("تعذر الاتصال بالشيت.");
     } finally { loader.style.display = "none"; updateSyncStatusUI(); }
   }
 
@@ -1716,7 +1483,7 @@
     const sheetPayload = { action: "admin_update", rowIndex: b.rowIndex, name: b.name, phone: b.phone || "", date: formatDisplayDate(b.date), event: b.event || "", location: b.location || "", total: updatedTotal, paid: updatedPaid };
     allBookings = allBookings.map(item => Number(item.rowIndex) === rowIndex ? { ...item, total: updatedTotal, paid: updatedPaid } : item);
     saveCache(allBookings); rerenderAllViews(); closeModal("paymentModal");
-    if (!navigator.onLine) { enqueueOfflineAction({ sheetPayload, calendarPayload: null }); alert("تم تسجيل الدفعة أوفلاين وتحديث المتبقي."); return; }
+    if (!navigator.onLine) { enqueueOfflineAction({ sheetPayload, calendarPayload: null }); return; }
     try { await sendPayloadSet(sheetPayload, null); setTimeout(() => fetchBookings(true), 1200); }
     catch (e) { enqueueOfflineAction({ sheetPayload, calendarPayload: null }); }
     finally { updateSyncStatusUI(); }
@@ -1730,7 +1497,11 @@
     document.getElementById("formModalTitle").innerText = "إضافة حجز جديد";
     document.getElementById("editRowIndex").value = ""; document.getElementById("deleteBtn").style.display = "none";
     document.getElementById("fName").value = ""; document.getElementById("fPhone").value = ""; document.getElementById("fDate").value = selectedFullDate;
-    document.getElementById("fEvent").value = ""; document.getElementById("fLocation").value = ""; document.getElementById("fTotal").value = "0"; document.getElementById("fPaid").value = "0";
+    document.getElementById("fEvent").value = "";
+    document.getElementById("fKatbSlot").value = "";
+    document.getElementById("fKatbCustom").value = "";
+    onEventTypeChange();
+    document.getElementById("fLocation").value = ""; document.getElementById("fTotal").value = "0"; document.getElementById("fPaid").value = "0";
     calcRemaining(); document.getElementById("formModal").classList.add("open");
   }
 
@@ -1739,7 +1510,28 @@
     document.getElementById("formModalTitle").innerText = `تعديل: ${b.name}`;
     document.getElementById("editRowIndex").value = b.rowIndex; document.getElementById("deleteBtn").style.display = "block";
     document.getElementById("fName").value = b.name; document.getElementById("fPhone").value = b.phone || ""; document.getElementById("fDate").value = formatDisplayDate(b.date);
-    document.getElementById("fEvent").value = b.event || ""; document.getElementById("fLocation").value = b.location || ""; document.getElementById("fTotal").value = b.total; document.getElementById("fPaid").value = b.paid;
+
+    const rawEvent = String(b.event || "").trim();
+    const knownSlots = ["بعد صلاة العصر", "بعد صلاة المغرب", "بعد صلاة العشاء"];
+    if (rawEvent.startsWith("كتب كتاب")) {
+      document.getElementById("fEvent").value = "كتب كتاب";
+      onEventTypeChange();
+      const matchedSlot = knownSlots.find(s => rawEvent.includes(s));
+      if (matchedSlot) {
+        document.getElementById("fKatbSlot").value = matchedSlot;
+      } else if (rawEvent.includes("(")) {
+        document.getElementById("fKatbSlot").value = "توقيت مخصص";
+        onKatbSlotChange();
+        document.getElementById("fKatbCustom").value = rawEvent.slice(rawEvent.indexOf("(") + 1, rawEvent.lastIndexOf(")"));
+      }
+    } else {
+      const selectEl = document.getElementById("fEvent");
+      const exists = Array.from(selectEl.options).some(o => o.value === rawEvent);
+      selectEl.value = exists ? rawEvent : (rawEvent ? "أخرى" : "");
+      onEventTypeChange();
+    }
+
+    document.getElementById("fLocation").value = b.location || ""; document.getElementById("fTotal").value = b.total; document.getElementById("fPaid").value = b.paid;
     calcRemaining(); document.getElementById("formModal").classList.add("open");
   }
 
@@ -1751,7 +1543,20 @@
   async function saveBooking() {
     const btn = document.getElementById("saveBtn"), name = document.getElementById("fName").value.trim();
     if (!name) return alert("اكتب اسم العميل أولاً");
-    const rowIndex = document.getElementById("editRowIndex").value, rawDate = normalizeDigits(document.getElementById("fDate").value).trim(), eventType = document.getElementById("fEvent").value.trim(), locationVal = document.getElementById("fLocation").value.trim(), phoneVal = normalizeDigits(document.getElementById("fPhone").value).trim(), totalVal = toNum(document.getElementById("fTotal").value), paidVal = toNum(document.getElementById("fPaid").value);
+    const rowIndex = document.getElementById("editRowIndex").value;
+    const rawDate = normalizeDigits(document.getElementById("fDate").value).trim();
+    let eventType = document.getElementById("fEvent").value.trim();
+    if (eventType === "كتب كتاب") {
+      const slot = document.getElementById("fKatbSlot").value;
+      const custom = document.getElementById("fKatbCustom").value.trim();
+      if (slot === "توقيت مخصص" && custom) eventType = `كتب كتاب (${custom})`;
+      else if (slot) eventType = `كتب كتاب - ${slot}`;
+    }
+    const locationVal = document.getElementById("fLocation").value.trim();
+    const phoneVal = normalizeDigits(document.getElementById("fPhone").value).trim();
+    const totalVal = toNum(document.getElementById("fTotal").value);
+    const paidVal = toNum(document.getElementById("fPaid").value);
+
     const sheetPayload = { action: rowIndex ? "admin_update" : "admin_add", rowIndex, name, phone: phoneVal, date: rawDate, event: eventType, location: locationVal, total: totalVal, paid: paidVal };
     const calendarPayload = { name, phone: phoneVal, type: eventType || "حجز جديد", hall: locationVal, date: toIsoDate(rawDate), total: totalVal, paid: paidVal, skipTelegram: Boolean(rowIndex) };
     const maxRow = allBookings.reduce((m, item) => Math.max(m, Number(item.rowIndex) || 2), 2);
@@ -1759,7 +1564,7 @@
     if (rowIndex) allBookings = allBookings.map(item => Number(item.rowIndex) === Number(rowIndex) ? { ...item, ...localRecord } : item);
     else allBookings.push(localRecord);
     saveCache(allBookings); rerenderAllViews(); closeModal("formModal");
-    if (!navigator.onLine) { enqueueOfflineAction({ sheetPayload, calendarPayload }); alert("تم حفظ الحجز أوفلاين."); return; }
+    if (!navigator.onLine) { enqueueOfflineAction({ sheetPayload, calendarPayload }); return; }
     btn.innerText = "جاري الحفظ..."; btn.disabled = true;
     try { await sendPayloadSet(sheetPayload, calendarPayload); setTimeout(() => fetchBookings(true), 1200); }
     catch (e) { enqueueOfflineAction({ sheetPayload, calendarPayload }); }
@@ -1801,10 +1606,7 @@
     const selectedM = document.getElementById("statsMonthSelect").value;
     const selectedY = parseInt(normalizeDigits(document.getElementById("statsYearSelect").value), 10);
     const periodLabel = selectedM === "all" ? `كل الشهور ${selectedY}` : `شهر ${arabicMonths[parseInt(selectedM, 10) - 1]} ${selectedY}`;
-    const list = allBookings.filter(b => {
-      const p = parseBookingDate(b.date);
-      return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10));
-    });
+    const list = allBookings.filter(b => { const p = parseBookingDate(b.date); return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10)); });
     return { list, periodLabel, selectedM, selectedY };
   }
 
@@ -1812,11 +1614,7 @@
     const selectedM = document.getElementById("statsMonthSelect").value;
     const selectedY = parseInt(normalizeDigits(document.getElementById("statsYearSelect").value), 10);
     const periodLabel = selectedM === "all" ? `كل الشهور ${selectedY}` : `شهر ${arabicMonths[parseInt(selectedM, 10) - 1]} ${selectedY}`;
-    const list = ledgerRecords.filter(item => {
-      if (item.type !== type) return false;
-      const p = parseBookingDate(item.date);
-      return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10));
-    });
+    const list = ledgerRecords.filter(item => { if (item.type !== type) return false; const p = parseBookingDate(item.date); return p && p.y === selectedY && (selectedM === "all" || p.m === parseInt(selectedM, 10)); });
     return { list, periodLabel, selectedM, selectedY };
   }
 
@@ -1828,18 +1626,15 @@
     document.getElementById("statTotal").innerText = totalSum.toLocaleString() + " ج.م";
     document.getElementById("statPaid").innerText = paidSum.toLocaleString() + " ج.م";
     document.getElementById("statRem").innerText = remSum.toLocaleString() + " ج.م";
-
     const expSum = getFilteredStatsLedger("expense").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
     const incSum = getFilteredStatsLedger("income").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
     document.getElementById("statExpenses").innerText = expSum.toLocaleString() + " ج.م";
     document.getElementById("statExtraIncome").innerText = incSum.toLocaleString() + " ج.م";
-
     const netTotal = (paidSum + incSum) - expSum;
     const netEl = document.getElementById("statNetTotal");
     netEl.innerText = netTotal.toLocaleString() + " ج.م";
     netEl.className = "stat-val net-val " + (netTotal >= 0 ? "green" : "red");
-    document.getElementById("statNetFormula").innerText =
-      `المدفوع: ${paidSum.toLocaleString()} + دخل إضافي: ${incSum.toLocaleString()} − مصاريف: ${expSum.toLocaleString()}`;
+    document.getElementById("statNetFormula").innerText = `المدفوع: ${paidSum.toLocaleString()} + دخل إضافي: ${incSum.toLocaleString()} − مصاريف: ${expSum.toLocaleString()}`;
   }
 
   function openNetTotalModal() {
@@ -1848,29 +1643,9 @@
     const expSum = getFilteredStatsLedger("expense").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
     const incSum = getFilteredStatsLedger("income").list.reduce((s, r) => s + toNum(r.amount || 0), 0);
     const netTotal = (paidSum + incSum) - expSum;
-
     document.getElementById("statsDrilldownTitle").innerText = `صافي الإجمالي • ${periodLabel}`;
-    document.getElementById("statsDrilldownSummary").innerHTML = `
-      <div class="hero-banner ${netTotal >= 0 ? "income-banner" : "expense-banner"}" style="margin-bottom:12px;">
-        <div>
-          <div class="hero-label">الصافي النهائي</div>
-          <div class="hero-num">${netTotal.toLocaleString()} ج.م</div>
-        </div>
-        <div class="hero-pill ${netTotal >= 0 ? "green" : ""}">${periodLabel}</div>
-      </div>
-    `;
-    document.getElementById("statsDrilldownList").innerHTML = `
-      <div class="bento-card" style="margin-top:0; background:#17171a;">
-        <div class="money-grid" style="margin-bottom:0;">
-          <div><span>إجمالي المدفوع</span><b style="color:var(--success);">${paidSum.toLocaleString()}</b></div>
-          <div><span>الدخل الإضافي</span><b style="color:var(--gold-light);">${incSum.toLocaleString()}</b></div>
-          <div><span>المصاريف</span><b style="color:var(--danger);">${expSum.toLocaleString()}</b></div>
-        </div>
-        <div style="margin-top:12px; font-size:0.84rem; color:var(--muted); text-align:center;">
-          (${paidSum.toLocaleString()} + ${incSum.toLocaleString()}) − ${expSum.toLocaleString()} = <b style="color:${netTotal >= 0 ? "var(--success)" : "var(--danger)"};">${netTotal.toLocaleString()} ج.م</b>
-        </div>
-      </div>
-    `;
+    document.getElementById("statsDrilldownSummary").innerHTML = `<div class="hero-banner ${netTotal >= 0 ? "income-banner" : "expense-banner"}" style="margin-bottom:12px;"><div><div class="hero-label">الصافي النهائي</div><div class="hero-num">${netTotal.toLocaleString()} ج.م</div></div><div class="hero-pill ${netTotal >= 0 ? "green" : ""}">${periodLabel}</div></div>`;
+    document.getElementById("statsDrilldownList").innerHTML = `<div class="bento-card" style="margin-top:0; background:#17171a;"><div class="money-grid" style="margin-bottom:0;"><div><span>إجمالي المدفوع</span><b style="color:var(--success);">${paidSum.toLocaleString()}</b></div><div><span>الدخل الإضافي</span><b style="color:var(--gold-light);">${incSum.toLocaleString()}</b></div><div><span>المصاريف</span><b style="color:var(--danger);">${expSum.toLocaleString()}</b></div></div></div>`;
     document.getElementById("statsDrilldownModal").classList.add("open");
   }
 
@@ -1879,7 +1654,6 @@
     const { list, periodLabel } = getFilteredStatsLedger(type);
     const total = list.reduce((s, r) => s + toNum(r.amount || 0), 0);
     const iconMap = isExp ? EXPENSE_ICONS : INCOME_ICONS;
-
     const groups = {};
     list.forEach(item => {
       const { category } = splitCategoryAndNote(item.reason);
@@ -1887,49 +1661,16 @@
       groups[category].total += toNum(item.amount || 0);
       groups[category].count += 1;
     });
-
     const sortedCats = Object.values(groups).sort((a, b) => b.total - a.total);
-
     document.getElementById("statsDrilldownTitle").innerText = `${isExp ? "إحصائيات المصاريف" : "إحصائيات الدخل"} • ${periodLabel}`;
-    document.getElementById("statsDrilldownSummary").innerHTML = `
-      <div class="hero-banner ${isExp ? "expense-banner" : "income-banner"}" style="margin-bottom:12px;">
-        <div>
-          <div class="hero-label">${isExp ? "إجمالي المصاريف" : "إجمالي الدخل الإضافي"}</div>
-          <div class="hero-num">${total.toLocaleString()} ج.م</div>
-        </div>
-        <div class="hero-pill ${isExp ? "" : "green"}">${list.length} عملية</div>
-      </div>
-    `;
-
+    document.getElementById("statsDrilldownSummary").innerHTML = `<div class="hero-banner ${isExp ? "expense-banner" : "income-banner"}" style="margin-bottom:12px;"><div><div class="hero-label">${isExp ? "إجمالي المصاريف" : "إجمالي الدخل الإضافي"}</div><div class="hero-num">${total.toLocaleString()} ج.م</div></div><div class="hero-pill ${isExp ? "" : "green"}">${list.length} عملية</div></div>`;
     const listEl = document.getElementById("statsDrilldownList");
-    if (sortedCats.length === 0) {
-      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا توجد ${isExp ? "مصروفات" : "عمليات دخل"} مسجلة في هذه الفترة.</p>`;
-    } else {
-      listEl.innerHTML = sortedCats.map(g => {
-        const pct = total > 0 ? Math.round((g.total / total) * 100) : 0;
-        const safeCat = g.category.replace(/'/g, "\\'");
-        return `
-          <div class="bento-card cat-stat-card" style="margin-top:0; margin-bottom:10px; background:#17171a; padding:14px;" onclick="openCategoryMonthlyDrilldown('${type}', '${safeCat}')">
-            <div class="entry-row" style="padding:0;">
-              <div class="entry-left">
-                <div class="cat-ico-box">${iconMap[g.category] || (isExp ? "📦" : "✨")}</div>
-                <div class="entry-info">
-                  <div class="entry-title">${g.category}</div>
-                  <div class="entry-sub">${g.count} عملية • ${pct}% من الإجمالي</div>
-                </div>
-              </div>
-              <div class="entry-right">
-                <span class="${isExp ? "pill-due" : "pill-paid"}">${g.total.toLocaleString()} ج.م</span>
-                <span style="color:var(--gold-light); font-size:0.9rem;">←</span>
-              </div>
-            </div>
-            <div class="prog-bg" style="margin:10px 0 0;">
-              <div class="prog-bar ${isExp ? "red" : "green"}" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+    if (sortedCats.length === 0) listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا توجد بيانات في هذه الفترة.</p>`;
+    else listEl.innerHTML = sortedCats.map(g => {
+      const pct = total > 0 ? Math.round((g.total / total) * 100) : 0;
+      const safeCat = g.category.replace(/'/g, "\\'");
+      return `<div class="bento-card cat-stat-card" style="margin-top:0; margin-bottom:10px; background:#17171a; padding:14px;" onclick="openCategoryMonthlyDrilldown('${type}', '${safeCat}')"><div class="entry-row" style="padding:0;"><div class="entry-left"><div class="cat-ico-box">${iconMap[g.category] || (isExp ? "📦" : "✨")}</div><div class="entry-info"><div class="entry-title">${g.category}</div><div class="entry-sub">${g.count} عملية • ${pct}%</div></div></div><div class="entry-right"><span class="${isExp ? "pill-due" : "pill-paid"}">${g.total.toLocaleString()} ج.م</span><span style="color:var(--gold-light);">←</span></div></div><div class="prog-bg" style="margin:10px 0 0;"><div class="prog-bar ${isExp ? "red" : "green"}" style="width:${pct}%"></div></div></div>`;
+    }).join("");
     document.getElementById("statsDrilldownModal").classList.add("open");
   }
 
@@ -1937,127 +1678,41 @@
     const isExp = type === "expense";
     const selectedY = parseInt(normalizeDigits(document.getElementById("statsYearSelect").value), 10);
     const iconMap = isExp ? EXPENSE_ICONS : INCOME_ICONS;
-
     const matching = ledgerRecords.filter(item => {
       if (item.type !== type) return false;
       const p = parseBookingDate(item.date);
       if (!p || p.y !== selectedY) return false;
-      const { category: itemCat } = splitCategoryAndNote(item.reason);
-      return itemCat === category;
+      return splitCategoryAndNote(item.reason).category === category;
     });
-
     const total = matching.reduce((s, r) => s + toNum(r.amount || 0), 0);
     const byMonth = {};
-    matching.forEach(item => {
-      const p = parseBookingDate(item.date);
-      if (!p) return;
-      if (!byMonth[p.m]) byMonth[p.m] = { month: p.m, total: 0, count: 0 };
-      byMonth[p.m].total += toNum(item.amount || 0);
-      byMonth[p.m].count += 1;
-    });
-
+    matching.forEach(item => { const p = parseBookingDate(item.date); if (!p) return; if (!byMonth[p.m]) byMonth[p.m] = { month: p.m, total: 0, count: 0 }; byMonth[p.m].total += toNum(item.amount || 0); byMonth[p.m].count += 1; });
     const sortedMonths = Object.values(byMonth).sort((a, b) => b.month - a.month);
-
-    document.getElementById("statsDrilldownTitle").innerText = `${iconMap[category] || ""} ${category} • سنة ${selectedY}`;
-    document.getElementById("statsDrilldownSummary").innerHTML = `
-      <button type="button" class="btn btn-ghost" style="width:100%; margin-bottom:10px;" onclick="openLedgerStatsDrilldown('${type}')">→ رجوع لقائمة الفئات</button>
-      <div class="hero-banner ${isExp ? "expense-banner" : "income-banner"}" style="margin-bottom:12px;">
-        <div>
-          <div class="hero-label">إجمالي "${category}" في ${selectedY}</div>
-          <div class="hero-num">${total.toLocaleString()} ج.م</div>
-        </div>
-        <div class="hero-pill ${isExp ? "" : "green"}">${matching.length} عملية</div>
-      </div>
-    `;
-
+    document.getElementById("statsDrilldownTitle").innerText = `${iconMap[category] || ""} ${category} • ${selectedY}`;
+    document.getElementById("statsDrilldownSummary").innerHTML = `<button type="button" class="btn btn-ghost" style="width:100%; margin-bottom:10px;" onclick="openLedgerStatsDrilldown('${type}')">→ رجوع لقائمة الفئات</button><div class="hero-banner ${isExp ? "expense-banner" : "income-banner"}" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي "${category}"</div><div class="hero-num">${total.toLocaleString()} ج.م</div></div><div class="hero-pill ${isExp ? "" : "green"}">${matching.length} عملية</div></div>`;
     const listEl = document.getElementById("statsDrilldownList");
-    if (sortedMonths.length === 0) {
-      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا توجد عمليات لهذه الفئة في سنة ${selectedY}.</p>`;
-    } else {
-      listEl.innerHTML = sortedMonths.map(mObj => {
-        const mName = arabicMonths[mObj.month - 1] || `شهر ${mObj.month}`;
-        const pct = total > 0 ? Math.round((mObj.total / total) * 100) : 0;
-        return `
-          <div class="bento-card" style="margin-top:0; margin-bottom:10px; background:#17171a; padding:14px;">
-            <div class="entry-row" style="padding:0;">
-              <div class="entry-left">
-                <div class="cat-ico-box" style="font-size:0.9rem; font-weight:800; color:var(--gold-light);">${mObj.month}</div>
-                <div class="entry-info">
-                  <div class="entry-title">شهر ${mName} (${mObj.month})</div>
-                  <div class="entry-sub">${mObj.count} عملية • ${pct}% من السنة</div>
-                </div>
-              </div>
-              <div class="entry-right">
-                <span class="${isExp ? "pill-due" : "pill-paid"}">${mObj.total.toLocaleString()} ج.م</span>
-              </div>
-            </div>
-            <div class="prog-bg" style="margin:10px 0 0;">
-              <div class="prog-bar ${isExp ? "red" : "green"}" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+    listEl.innerHTML = sortedMonths.length === 0 ? `<p style="text-align:center; color:var(--muted);">لا توجد عمليات.</p>` : sortedMonths.map(mObj => {
+      const mName = arabicMonths[mObj.month - 1] || `شهر ${mObj.month}`;
+      const pct = total > 0 ? Math.round((mObj.total / total) * 100) : 0;
+      return `<div class="bento-card" style="margin-top:0; margin-bottom:10px; background:#17171a; padding:14px;"><div class="entry-row" style="padding:0;"><div class="entry-left"><div class="cat-ico-box" style="font-size:0.9rem; font-weight:800; color:var(--gold-light);">${mObj.month}</div><div class="entry-info"><div class="entry-title">شهر ${mName}</div><div class="entry-sub">${mObj.count} عملية • ${pct}%</div></div></div><div class="entry-right"><span class="${isExp ? "pill-due" : "pill-paid"}">${mObj.total.toLocaleString()} ج.م</span></div></div><div class="prog-bg" style="margin:10px 0 0;"><div class="prog-bar ${isExp ? "red" : "green"}" style="width:${pct}%"></div></div></div>`;
+    }).join("");
     document.getElementById("statsDrilldownModal").classList.add("open");
   }
 
   function openStatsDrilldown(mode) {
     const { list, periodLabel } = getFilteredStatsBookings();
-    let items = list;
-    let title = `حجوزات ${periodLabel}`;
-    let summaryHtml = "";
-
-    if (mode === "debtors") {
-      items = list.filter(b => (b.total - b.paid) > 0);
-      const sumRem = items.reduce((s, b) => s + (b.total - b.paid), 0);
-      title = `عليهم فلوس • ${periodLabel}`;
-      summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المتبقي في الفترة</div><div class="hero-num">${sumRem.toLocaleString()} ج.م</div></div><div class="hero-pill">${items.length} عميل</div></div>`;
-    } else if (mode === "paid") {
-      const sumPaid = list.reduce((s, b) => s + b.paid, 0);
-      title = `المدفوع في ${periodLabel}`;
-      summaryHtml = `<div class="hero-banner income-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المدفوع في الفترة</div><div class="hero-num">${sumPaid.toLocaleString()} ج.م</div></div><div class="hero-pill green">${list.length} حجز</div></div>`;
-    } else if (mode === "all") {
-      const sumTotal = list.reduce((s, b) => s + b.total, 0);
-      title = `المتفق عليه في ${periodLabel}`;
-      summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المتفق عليه</div><div class="hero-num">${sumTotal.toLocaleString()} ج.م</div></div><div class="hero-pill">${list.length} حجز</div></div>`;
-    } else {
-      summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">عدد حجوزات الفترة</div><div class="hero-num">${list.length} حجز</div></div><div class="hero-pill">${periodLabel}</div></div>`;
-    }
-
+    let items = list, title = `حجوزات ${periodLabel}`, summaryHtml = "";
+    if (mode === "debtors") { items = list.filter(b => (b.total - b.paid) > 0); const sumRem = items.reduce((s, b) => s + (b.total - b.paid), 0); title = `عليهم فلوس • ${periodLabel}`; summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المتبقي</div><div class="hero-num">${sumRem.toLocaleString()} ج.م</div></div><div class="hero-pill">${items.length} عميل</div></div>`; }
+    else if (mode === "paid") { const sumPaid = list.reduce((s, b) => s + b.paid, 0); title = `المدفوع في ${periodLabel}`; summaryHtml = `<div class="hero-banner income-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المدفوع</div><div class="hero-num">${sumPaid.toLocaleString()} ج.م</div></div><div class="hero-pill green">${list.length} حجز</div></div>`; }
+    else if (mode === "all") { const sumTotal = list.reduce((s, b) => s + b.total, 0); title = `المتفق عليه في ${periodLabel}`; summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">إجمالي المتفق عليه</div><div class="hero-num">${sumTotal.toLocaleString()} ج.م</div></div><div class="hero-pill">${list.length} حجز</div></div>`; }
+    else summaryHtml = `<div class="hero-banner" style="margin-bottom:12px;"><div><div class="hero-label">عدد الحجوزات</div><div class="hero-num">${list.length} حجز</div></div><div class="hero-pill">${periodLabel}</div></div>`;
     document.getElementById("statsDrilldownTitle").innerText = title;
     document.getElementById("statsDrilldownSummary").innerHTML = summaryHtml;
-
     const listEl = document.getElementById("statsDrilldownList");
-    if (items.length === 0) {
-      listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا توجد سجلات مطابقة لهذه الفترة.</p>`;
-    } else {
-      listEl.innerHTML = items.map(b => {
-        const rem = b.total - b.paid;
-        const cleanPhone = normalizeDigits(b.phone || "").replace(/\D/g, "");
-        const waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
-        return `
-          <div class="bento-card" style="margin-top:0; margin-bottom:10px; background:#17171a;">
-            <div class="card-top">
-              <div>
-                <div class="client-name">${b.name}</div>
-                <div class="client-meta">📅 ${formatDisplayDate(b.date)} &nbsp;•&nbsp; 📸 ${b.event || "حجز"}</div>
-              </div>
-              ${rem > 0 ? `<span class="pill-due">باقي ${rem.toLocaleString()}</span>` : `<span class="pill-paid">خالص</span>`}
-            </div>
-            <div class="money-grid" style="margin-top:10px;">
-              <div><span>المتفق</span><b>${b.total.toLocaleString()}</b></div>
-              <div><span>المدفوع</span><b style="color:var(--success);">${b.paid.toLocaleString()}</b></div>
-              <div><span>المتبقي</span><b style="color:var(--danger);">${rem.toLocaleString()}</b></div>
-            </div>
-            <div class="actions-row">
-              <button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button>
-              ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa">💬 واتساب</a>` : ""}
-              <button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+    listEl.innerHTML = items.length === 0 ? `<p style="text-align:center; color:var(--muted);">لا توجد سجلات.</p>` : items.map(b => {
+      const rem = b.total - b.paid, cleanPhone = normalizeDigits(b.phone || "").replace(/\D/g, ""), waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
+      return `<div class="bento-card" style="margin-top:0; margin-bottom:10px; background:#17171a;"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">📅 ${formatDisplayDate(b.date)} &nbsp;•&nbsp; 📸 ${b.event || "حجز"}</div></div>${rem > 0 ? `<span class="pill-due">باقي ${rem.toLocaleString()}</span>` : `<span class="pill-paid">خالص</span>`}</div><div class="money-grid" style="margin-top:10px;"><div><span>المتفق</span><b>${b.total.toLocaleString()}</b></div><div><span>المدفوع</span><b style="color:var(--success);">${b.paid.toLocaleString()}</b></div><div><span>المتبقي</span><b style="color:var(--danger);">${rem.toLocaleString()}</b></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button>${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa">💬 واتساب</a>` : ""}<button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button></div></div>`;
+    }).join("");
     document.getElementById("statsDrilldownModal").classList.add("open");
   }
 
@@ -2071,7 +1726,7 @@
 
   function openClientProfile(b) {
     const rem = b.total - b.paid, cleanPhone = normalizeDigits(b.phone || "").replace(/\D/g, ""), waPhone = cleanPhone.startsWith("0") ? "2" + cleanPhone : cleanPhone;
-    document.getElementById("profileContent").innerHTML = `<div style="line-height: 2.1; font-size: 0.9rem;"><p><strong>👤 الاسم:</strong> ${b.name}</p><p><strong>📞 الموبايل:</strong> ${b.phone || "غير مسجل"}</p><p><strong>📅 التاريخ:</strong> ${formatDisplayDate(b.date)}</p><p><strong>📸 المناسبة:</strong> ${b.event || "غير محدد"}</p><p><strong>📍 المكان:</strong> ${b.location || "غير محدد"}</p><div class="money-grid" style="margin-top:12px;"><div><span>المتفق عليه</span><b style="color:var(--gold-light);">${b.total} ج.م</b></div><div><span>المدفوع</span><b style="color:var(--success);">${b.paid} ج.م</b></div><div><span>المتبقي</span><b style="color:var(--danger);">${rem} ج.م</b></div></div><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"><button class="btn btn-green" style="width:100%; padding:12px;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة / إضافة مبلغ</button>${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-ghost" style="flex:1; text-align:center; text-decoration:none;">📞 اتصال</a>` : ""}${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa" style="flex:1;">💬 واتساب</a>` : ""}<button class="btn btn-gold" style="width:100%; padding:12px;" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل البيانات أو حذف الحجز</button></div></div>`;
+    document.getElementById("profileContent").innerHTML = `<div style="line-height: 2.1; font-size: 0.9rem;"><p><strong>👤 الاسم:</strong> ${b.name}</p><p><strong>📞 الموبايل:</strong> ${b.phone || "غير مسجل"}</p><p><strong>📅 التاريخ:</strong> ${formatDisplayDate(b.date)}</p><p><strong>📸 المناسبة:</strong> ${b.event || "غير محدد"}</p><p><strong>📍 المكان:</strong> ${b.location || "غير محدد"}</p><div class="money-grid" style="margin-top:12px;"><div><span>المتفق عليه</span><b style="color:var(--gold-light);">${b.total} ج.م</b></div><div><span>المدفوع</span><b style="color:var(--success);">${b.paid} ج.م</b></div><div><span>المتبقي</span><b style="color:var(--danger);">${rem} ج.م</b></div></div><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"><button class="btn btn-green" style="width:100%; padding:12px;" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة / إضافة مبلغ</button>${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-ghost" style="flex:1;">📞 اتصال</a>` : ""}${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-wa" style="flex:1;">💬 واتساب</a>` : ""}<button class="btn btn-gold" style="width:100%; padding:12px;" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل البيانات أو حذف الحجز</button></div></div>`;
     document.getElementById("profileModal").classList.add("open");
   }
 
