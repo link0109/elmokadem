@@ -376,28 +376,33 @@
     .quick-book-bar { margin-top: 12px; display: flex; gap: 8px; }
 
     select, input {
-      width: 100%; min-width: 0; max-width: 100%; height: 44px; padding: 0 13px; border-radius: 14px;
+      width: 100%; min-width: 0; max-width: 100%; height: 44px; padding: 0 12px; border-radius: 14px;
       border: 1px solid var(--border); background: rgba(15, 15, 17, 0.95); color: var(--text); font-size: 0.88rem; outline: none;
     }
     input[type="date"] {
+      width: 100%;
       height: 44px;
-      padding: 0 10px;
-      font-size: 0.82rem;
+      padding: 0 8px;
+      font-size: 0.78rem;
       line-height: 42px;
       color-scheme: dark;
       display: block;
+      direction: ltr;
+      text-align: center;
+      appearance: none;
+      -webkit-appearance: none;
     }
     select:focus, input:focus { border-color: var(--gold); }
 
-    .exp-meta-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; align-items: end; }
+    .exp-meta-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
     .amount-calc-wrap { display: flex; gap: 6px; align-items: center; }
-    .calc-plus-btn { width: 42px; height: 44px; border-radius: 13px; border: 1px solid var(--border-glow); background: rgba(212, 175, 55, 0.14); color: var(--gold-light); font-size: 1.25rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+    .calc-plus-btn { width: 40px; height: 44px; border-radius: 13px; border: 1px solid var(--border-glow); background: rgba(212, 175, 55, 0.14); color: var(--gold-light); font-size: 1.25rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
-    .stat-card { background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 20px; padding: 16px; cursor: pointer; }
-    .stat-card.net-total-card { grid-column: 1 / -1; background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(16, 185, 129, 0.12) 55%, rgba(18, 18, 20, 0.94) 100%); border-color: var(--border-glow); }
-    .stat-title { color: var(--muted); font-size: 0.78rem; }
-    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--gold-light); margin-top: 4px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    .stat-card { background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 22px; padding: 20px 16px; cursor: pointer; min-height: 112px; display: flex; flex-direction: column; justify-content: center; }
+    .stat-card.net-total-card { grid-column: 1 / -1; min-height: 132px; background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(16, 185, 129, 0.12) 55%, rgba(18, 18, 20, 0.94) 100%); border-color: var(--border-glow); }
+    .stat-title { color: var(--muted); font-size: 0.86rem; font-weight: 700; }
+    .stat-val { font-size: 1.55rem; font-weight: 800; color: var(--gold-light); margin-top: 6px; }
     .stat-val.green { color: var(--success); }
     .stat-val.red { color: var(--danger); }
 
@@ -642,7 +647,7 @@
     <div id="statsTab" class="section">
       <div style="display:flex; gap:8px;">
         <select id="statsMonthSelect" onchange="renderStats()"></select>
-        <select id="statsYearSelect" onchange="renderStats()" style="max-width:125px;"></select>
+        <select id="statsYearSelect" onchange="renderStats()" style="max-width:130px;"></select>
       </div>
       <div class="stats-grid">
         <div class="stat-card" onclick="openStatsDrilldown('bookings')"><div class="stat-title">عدد الحجوزات</div><div class="stat-val" id="statCount">0</div></div>
@@ -651,7 +656,7 @@
         <div class="stat-card" onclick="openStatsDrilldown('debtors')"><div class="stat-title">المتبقي عند العملاء</div><div class="stat-val red" id="statRem">0 ج.م</div></div>
         <div class="stat-card" onclick="openLedgerStatsDrilldown('expense')"><div class="stat-title">إحصائيات المصاريف</div><div class="stat-val red" id="statExpenses">0 ج.م</div></div>
         <div class="stat-card" onclick="openLedgerStatsDrilldown('income')"><div class="stat-title">إحصائيات الدخل الإضافي</div><div class="stat-val green" id="statExtraIncome">0 ج.م</div></div>
-        <div class="stat-card net-total-card" onclick="openNetTotalModal()"><div class="stat-title">الإجمالي (المدفوع + الدخل الإضافي − المصاريف)</div><div class="stat-val green" id="statNetTotal">0 ج.م</div><div style="font-size:0.76rem; color:var(--muted); margin-top:6px;" id="statNetFormula"></div></div>
+        <div class="stat-card net-total-card" onclick="openNetTotalModal()"><div class="stat-title">الإجمالي (المدفوع + الدخل الإضافي − المصاريف)</div><div class="stat-val green" id="statNetTotal">0 ج.م</div><div style="font-size:0.8rem; color:var(--muted); margin-top:6px;" id="statNetFormula"></div></div>
       </div>
     </div>
 
@@ -882,13 +887,14 @@
       if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
 
       if (inCalendar) {
-        // في RTL: سحب لليسار شهر تالي، لليمين شهر سابق
-        changeMonth(dx < 0 ? 1 : -1);
+        // معكوس: سحب لليمين شهر تالي، لليسار شهر سابق
+        changeMonth(dx > 0 ? 1 : -1);
         return;
       }
       const activeIdx = TAB_ORDER.findIndex(id => document.getElementById(id)?.classList.contains("active"));
       if (activeIdx === -1) return;
-      const nextIdx = dx < 0 ? Math.min(TAB_ORDER.length - 1, activeIdx + 1) : Math.max(0, activeIdx - 1);
+      // معكوس: سحب لليمين قسم تالي، لليسار قسم سابق
+      const nextIdx = dx > 0 ? Math.min(TAB_ORDER.length - 1, activeIdx + 1) : Math.max(0, activeIdx - 1);
       if (nextIdx !== activeIdx) switchTab(TAB_ORDER[nextIdx]);
     }, { passive: true });
   }
@@ -899,7 +905,7 @@
 
   function onEventTypeChange() {
     const ev = document.getElementById("fEvent").value;
-    const isKatb = ev === "سيشن كتب كتاب";
+    const isKatb = ev === "كتب كتاب في البيت";
     document.getElementById("katbKitabSlotWrap").style.display = isKatb ? "block" : "none";
     if (!isKatb) { document.getElementById("fKatbSlot").value = ""; document.getElementById("fKatbCustom").value = ""; document.getElementById("fKatbCustom").style.display = "none"; }
   }
@@ -1129,7 +1135,7 @@
     const rowIndex=document.getElementById("editRowIndex").value, isoDate=document.getElementById("fDate").value;
     const rawDate=formatDisplayDate(isoDate);
     let ev=document.getElementById("fEvent").value;
-    if(ev==="سيشن كتب كتاب"){const slot=document.getElementById("fKatbSlot").value, cust=document.getElementById("fKatbCustom").value.trim();if(slot==="توقيت مخصص"&&cust)ev+=` (${cust})`;else if(slot)ev+=` - ${slot}`;}
+    if(ev==="كتب كتاب في البيت"){const slot=document.getElementById("fKatbSlot").value, cust=document.getElementById("fKatbCustom").value.trim();if(slot==="توقيت مخصص"&&cust)ev+=` (${cust})`;else if(slot)ev+=` - ${slot}`;}
     const sheetPayload={action:rowIndex?"admin_update":"admin_add",rowIndex,name,phone:normalizeDigits(document.getElementById("fPhone").value).trim(),date:rawDate,event:ev,location:document.getElementById("fLocation").value.trim(),total:toNum(document.getElementById("fTotal").value),paid:toNum(document.getElementById("fPaid").value)};
     const calPayload={name,phone:sheetPayload.phone,type:ev,hall:sheetPayload.location,date:isoDate,total:sheetPayload.total,paid:sheetPayload.paid,skipTelegram:Boolean(rowIndex)};
     const maxR=allBookings.reduce((m,x)=>Math.max(m,Number(x.rowIndex)||2),2);
@@ -1153,7 +1159,15 @@
   async function saveQuickPayment(){const r=Number(document.getElementById("payRowIndex").value);const b=allBookings.find(x=>Number(x.rowIndex)===r);if(!b)return;const t=b.total+toNum(document.getElementById("addExtraTotal").value),p=b.paid+toNum(document.getElementById("addNewPaid").value);const payload={action:"admin_update",rowIndex:b.rowIndex,name:b.name,phone:b.phone||"",date:formatDisplayDate(b.date),event:b.event||"",location:b.location||"",total:t,paid:p};allBookings=allBookings.map(x=>Number(x.rowIndex)===r?{...x,total:t,paid:p}:x);saveCache(allBookings);rerenderAll();closeModal("paymentModal");await sendPayloadSet(payload,null);}
 
   function populateMonthFilter(){document.getElementById("statsMonthSelect").innerHTML=`<option value="all" selected>كل الشهور</option>`+arabicMonths.map((m,i)=>`<option value="${i+1}">شهر ${m}</option>`).join("");populateYearFilter();}
-  function populateYearFilter(){const ySel=document.getElementById("statsYearSelect"),cur=parseInt(normalizeDigits(ySel.value),10)||new Date().getFullYear(),set=new Set([cur,2026,2027]);allBookings.forEach(b=>{const p=parseBookingDate(b.date);if(p)set.add(p.y);});ySel.innerHTML=Array.from(set).sort().map(y=>`<option value="${y}" ${y===cur?"selected":""}>${y}</option>`).join("");}
+  function populateYearFilter(){
+    const ySel=document.getElementById("statsYearSelect");
+    const cur=parseInt(normalizeDigits(ySel.value),10)||new Date().getFullYear();
+    const set=new Set([cur]);
+    for(let y=2025;y<=2040;y++) set.add(y);
+    allBookings.forEach(b=>{const p=parseBookingDate(b.date);if(p)set.add(p.y);});
+    ledgerRecords.forEach(x=>{const p=parseBookingDate(x.date);if(p)set.add(p.y);});
+    ySel.innerHTML=Array.from(set).sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y===cur?"selected":""}>${y}</option>`).join("");
+  }
   function getFilteredStatsBookings(){const m=document.getElementById("statsMonthSelect").value,y=parseInt(normalizeDigits(document.getElementById("statsYearSelect").value),10);return{list:allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.y===y&&(m==="all"||p.m===+m);}),periodLabel:m==="all"?`كل الشهور ${y}`:`شهر ${arabicMonths[+m-1]} ${y}`};}
   function getFilteredStatsLedger(type){const m=document.getElementById("statsMonthSelect").value,y=parseInt(normalizeDigits(document.getElementById("statsYearSelect").value),10);return{list:ledgerRecords.filter(x=>{const p=parseBookingDate(x.date);return x.type===type&&p&&p.y===y&&(m==="all"||p.m===+m);})};}
 
