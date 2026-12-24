@@ -664,7 +664,7 @@
     <div id="statsTab" class="section">
       <div style="display:flex; gap:8px;">
         <select id="statsMonthSelect" onchange="renderStats()"></select>
-        <select id="statsYearSelect" onchange="renderStats()" style="max-width:130px;"></select>
+        <select id="statsYearSelect" onchange="onStatsYearChange()" style="max-width:130px;"></select>
       </div>
       <div class="stats-grid">
         <div class="stat-card" onclick="openStatsDrilldown('bookings')"><div class="stat-title">عدد الحجوزات</div><div class="stat-val" id="statCount">0</div></div>
@@ -820,7 +820,7 @@
   const TAB_ORDER = ["calendarTab", "debtsTab", "expensesTab", "incomeTab", "statsTab", "searchTab"];
 
   let allBookings = [], ledgerRecords = [], showExpensesList = false, showIncomeList = false;
-  let currentDate = new Date(), selectedFullDate = "", pinRevealed = false;
+  let currentDate = new Date(), selectedFullDate = "", pinRevealed = false, manualStatsYear = null;
   const arabicMonths = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   const dayNames = ["سبت", "أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة"];
 
@@ -895,7 +895,7 @@
     document.getElementById(tabId).classList.add("active");
     const targetBtn = btn || btns[TAB_ORDER.indexOf(tabId)];
     if (targetBtn) targetBtn.classList.add("active");
-    if (tabId === "statsTab") renderStats();
+    if (tabId === "statsTab") { populateYearFilter(); renderStats(); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1191,12 +1191,18 @@
   function populateMonthFilter(){document.getElementById("statsMonthSelect").innerHTML=`<option value="all" selected>كل الشهور</option>`+arabicMonths.map((m,i)=>`<option value="${i+1}">شهر ${m}</option>`).join("");populateYearFilter();}
   function populateYearFilter(){
     const ySel=document.getElementById("statsYearSelect");
-    const cur=parseInt(normalizeDigits(ySel.value),10)||new Date().getFullYear();
-    const set=new Set([cur]);
+    const systemYear=new Date().getFullYear();
+    const targetYear=manualStatsYear||systemYear;
+    const set=new Set([systemYear,targetYear]);
     for(let y=2025;y<=2040;y++) set.add(y);
     allBookings.forEach(b=>{const p=parseBookingDate(b.date);if(p)set.add(p.y);});
     ledgerRecords.forEach(x=>{const p=parseBookingDate(x.date);if(p)set.add(p.y);});
-    ySel.innerHTML=Array.from(set).sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y===cur?"selected":""}>${y}</option>`).join("");
+    ySel.innerHTML=Array.from(set).sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y===targetYear?"selected":""}>${y}</option>`).join("");
+  }
+  function onStatsYearChange(){
+    const ySel=document.getElementById("statsYearSelect");
+    manualStatsYear=parseInt(normalizeDigits(ySel.value),10)||new Date().getFullYear();
+    renderStats();
   }
   function getFilteredStatsBookings(){const m=document.getElementById("statsMonthSelect").value,y=parseInt(normalizeDigits(document.getElementById("statsYearSelect").value),10);return{list:allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.y===y&&(m==="all"||p.m===+m);}),periodLabel:m==="all"?`كل الشهور ${y}`:`شهر ${arabicMonths[+m-1]} ${y}`};}
   function getFilteredStatsLedger(type){const m=document.getElementById("statsMonthSelect").value,y=parseInt(normalizeDigits(document.getElementById("statsYearSelect").value),10);return{list:ledgerRecords.filter(x=>{const p=parseBookingDate(x.date);return x.type===type&&p&&p.y===y&&(m==="all"||p.m===+m);})};}
