@@ -279,6 +279,17 @@ function convertNumbers(str){
     return str;
 }
 
+function intlPhone(p) {
+    let d = convertNumbers(p).replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.startsWith("0")) d = "20" + d.slice(1);
+    else if (d.length === 10 && d.startsWith("1")) d = "20" + d;
+    return d ? "+" + d : "";
+}
+
+function closeVFCash(){ document.getElementById('vfcash-modal').style.display = 'none'; }
+function closeOrangeCash(){ document.getElementById('orange-cash-modal').style.display = 'none'; }
+
 // دالة لتنسيق الوقت بنظام 12 ساعة مع صباحاً/مساءً
 function getFormattedTime() {
     const now = new Date();
@@ -458,7 +469,7 @@ function submitBookingData(){
         
         const telegramBookingMsg = `🚨 **حجز جديد يا مقدم** 🚨\n\n` +
                                    `👤 **اسم العميل:** ${name}\n` +
-                                   `📞 **رقم التليفون:** ${phone}\n` +
+                                   `📞 **رقم التليفون:** ${intlPhone(phone)}\n` +
                                    `📸 **المناسبة:** ${type}\n` +
                                    `📅 **التاريخ:** ${date}\n` +
                                    (time ? `⏰ **الموعد:** ${time}\n` : '') +
@@ -474,7 +485,7 @@ function submitBookingData(){
         });
     }).catch(e => {
         const formattedTime = getFormattedTime();
-        const telegramBookingMsg = `🚨 **حجز جديد يا مقدم** 🚨\n\n👤 **الاسم:** ${name}\n📞 **الرقم:** ${phone}\n📸 **المناسبة:** ${type}\n📅 **التاريخ:** ${date}\n⏰ **الوقت:** ${formattedTime}`;
+        const telegramBookingMsg = `🚨 **حجز جديد يا مقدم** 🚨\n\n👤 **الاسم:** ${name}\n📞 **الرقم:** ${intlPhone(phone)}\n📸 **المناسبة:** ${type}\n📅 **التاريخ:** ${date}\n⏰ **الوقت:** ${formattedTime}`;
         fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
             method:'POST',
             headers:{'Content-Type':'application/json'},
