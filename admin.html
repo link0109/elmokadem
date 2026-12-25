@@ -805,6 +805,32 @@
   const CALENDAR_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec";
   const LEDGER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec";
   const ADMIN_PIN = "2857";
+  const telegramToken = "7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs";
+  const telegramChatId = "720656827";
+
+function intlPhone(p) {
+    let d = normalizeDigits(p).replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.startsWith("0")) d = "20" + d.slice(1);
+    else if (d.length === 10 && d.startsWith("1")) d = "20" + d;
+    return d ? "+" + d : "";
+}
+
+function notifyTelegram(b) {
+    const text = `🚨 حجز جديد من لوحة الإدارة 🚨\n\n` +
+      `👤 اسم العميل: ${b.name}\n` +
+      `📞 رقم التليفون: ${intlPhone(b.phone) || "-"}\n` +
+      `📸 المناسبة: ${b.event || "-"}\n` +
+      `📅 التاريخ: ${b.date || "-"}\n` +
+      (b.location ? `📍 المكان: ${b.location}\n` : "") +
+      `💰 المتفق عليه: ${b.total} ج.م\n✅ المدفوع: ${b.paid} ج.م\n⏳ المتبقي: ${b.total - b.paid} ج.م`;
+    fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: telegramChatId, text })
+    }).then(r => { if (!r.ok) throw 0; }).catch(() => alert("إشعار التليجرام ما وصلش"));
+}
+
   const OFFLINE_CACHE_KEY = "elmokadem_bookings_cache_v2";
   const LEDGER_CACHE_KEY = "elmokadem_sheet_ledger_cache_v3";
 
@@ -1172,6 +1198,7 @@
     const rec={rowIndex:rowIndex?Number(rowIndex):maxR+1,...sheetPayload,date:rawDate};
     allBookings=rowIndex?allBookings.map(x=>Number(x.rowIndex)===Number(rowIndex)?{...x,...rec}:x):[...allBookings,rec];
     saveCache(allBookings); rerenderAll(); closeModal("formModal");
+    if (!rowIndex) notifyTelegram(sheetPayload);
     await sendPayloadSet(sheetPayload, calPayload); setTimeout(()=>fetchBookings(true),1200);
   }
 
