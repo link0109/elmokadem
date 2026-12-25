@@ -287,17 +287,48 @@ function intlPhone(p) {
     return d ? "+" + d : "";
 }
 
+// تفكيك التاريخ من input[type="date"] (YYYY-MM-DD) بدون مشاكل مناطق زمنية
+function parseBookingDate(rawDate){
+    const cleaned = convertNumbers(String(rawDate || "").trim());
+    const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (isoMatch) {
+        const year = isoMatch[1];
+        const month = String(isoMatch[2]).padStart(2, "0");
+        const day = String(isoMatch[3]).padStart(2, "0");
+        return {
+            year,
+            month,
+            day,
+            iso: `${year}-${month}-${day}`,
+            dmy: `${day}/${month}/${year}`
+        };
+    }
+    const dmyMatch = cleaned.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (dmyMatch) {
+        const day = String(dmyMatch[1]).padStart(2, "0");
+        const month = String(dmyMatch[2]).padStart(2, "0");
+        const year = dmyMatch[3];
+        return {
+            year,
+            month,
+            day,
+            iso: `${year}-${month}-${day}`,
+            dmy: `${day}/${month}/${year}`
+        };
+    }
+    return null;
+}
+
 function closeVFCash(){ document.getElementById('vfcash-modal').style.display = 'none'; }
 function closeOrangeCash(){ document.getElementById('orange-cash-modal').style.display = 'none'; }
 
-// دالة لتنسيق الوقت بنظام 12 ساعة مع صباحاً/مساءً
 function getFormattedTime() {
     const now = new Date();
     let hours = now.getHours();
     const minutes = String(now.getMinutes()).padStart(2, '0');
     const ampm = hours >= 12 ? 'مساءً' : 'صباحاً';
     hours = hours % 12;
-    hours = hours ? hours : 12; // الساعة 12 منتصف الليل أو الظهيرة
+    hours = hours ? hours : 12;
     const formattedHours = String(hours).padStart(2, '0');
     
     const day = String(now.getDate()).padStart(2, '0');
@@ -428,37 +459,53 @@ function submitBookingData(){
     const phone = convertNumbers(document.getElementById('user-phone').value.trim());
     const fullType = document.getElementById('session-type').value;
     const type = fullType.split('(')[0].trim();
-    const date = document.getElementById('session-date').value;
+    const rawDate = document.getElementById('session-date').value;
+    const parsedDate = parseBookingDate(rawDate);
     const time = document.getElementById('session-time').value;
     const address = document.getElementById('user-address').value.trim();
     const hall = document.getElementById('hall-name').value.trim();
     const university = document.getElementById('university-name').value.trim();
 
-    if(!fullType || !date || !name || !phone){ alert("من فضلك كمل البيانات الأول يا فندم"); return; }
+    if(!fullType || !parsedDate || !name || !phone){ alert("من فضلك كمل البيانات الأول يا فندم"); return; }
     if(fullType.includes("كتب كتاب في البيت") && !time){ alert("من فضلك اختر موعد كتب الكتاب أولاً يا فندم"); return; }
     if((fullType.includes("كتب كتاب في البيت") || fullType.includes("خطوبة في البيت أو كافيه")) && !address){ alert("من فضلك ادخل العنوان بالتفصيل أولاً يا فندم"); return; }
     if((fullType.includes("قاعة") || fullType.includes("فرح")) && !hall){ alert("من فضلك ادخل اسم القاعة أو مكان الفرح أولاً يا فندم"); return; }
     if(fullType.includes("مناقشة ماجستير") && !university){ alert("من فضلك ادخل اسم الجامعة أولاً يا فندم"); return; }
 
+    const date = parsedDate.dmy; // DD/MM/YYYY صريح باليوم والشهر والسنة
+
     let bookings = JSON.parse(localStorage.getItem('elmokadem_bookings') || '[]');
-    let isDuplicate = bookings.some(b => b.name === name && b.date === date);
+    let isDuplicate = bookings.some(b => b.name === name && (b.date === date || b.isoDate === parsedDate.iso));
 
     if(isDuplicate){
         alert("عذراً يا فندم، يوجد حجز مسجل بالفعل بهذا الاسم في نفس اليوم!");
         return;
     }
 
-    bookings.push({name: name, date: date});
+    bookings.push({name: name, date: date, isoDate: parsedDate.iso});
     localStorage.setItem('elmokadem_bookings', JSON.stringify(bookings));
 
-    const bookingData = JSON.stringify({name, phone, type: fullType, date, time, address, hall, university});
+    const bookingData = JSON.stringify({
+        name,
+        phone,
+        type: fullType,
+        date: date,
+        isoDate: parsedDate.iso,
+        day: parsedDate.day,
+        month: parsedDate.month,
+        year: parsedDate.year,
+        time,
+        address,
+        hall,
+        university
+    });
 
     fetch(calendarURL, {method:'POST', mode:'no-cors', body:bookingData});
     fetch(accountsURL, {method:'POST', mode:'no-cors', body:bookingData});
 
     closeBooking();
     
-    document.getElementById('success-msg-text').innerText = `ألف مبروك يا فندم، تم حجز اليوم باسم حضرتك (${name}) بنجاح.`;
+    document.getElementById('success-msg-text').innerText = `ألف مبروك يا فندم، تم حجز اليوم (${date}) باسم حضرتك (${name}) بنجاح.`;
     document.getElementById('success-modal').style.display = 'flex';
 
     fetch('https://ipapi.co/json/')
