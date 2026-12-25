@@ -115,11 +115,11 @@ input[type="date"]::-webkit-calendar-picker-indicator{background:transparent;bot
             <select id="session-type" class="premium-input" onchange="handleConditionalFields()">
                 <option value="" disabled selected>اضغط لاختيار المناسبة</option>
                 <option value="سيشن زفاف (Wedding Session)">سيشن زفاف (Wedding Session)</option>
-                <option value="سيشن زفاف و قاعة (Session & Party)">سيشن زفاف وقاعة (Session & Party)</option>
+                <option value="سيشن زفاف وقاعة (Session & Party)">سيشن زفاف وقاعة (Session & Party)</option>
                 <option value="سيشن كتب كتاب (Katb Ktab Session)">سيشن كتب كتاب (Katb Ktab Session)</option>
                 <option value="كتب كتاب في البيت (Katb Ktab)">كتب كتاب في البيت (Katb Ktab)</option>
                 <option value="سيشن خطوبة (Engagement Session)">سيشن خطوبة (Engagement Session)</option>
-                <option value="سيشن خطوبة و قاعة (Session & Party)">سيشن خطوبة و قاعة (Session & Party)</option>
+                <option value="سيشن خطوبة وقاعة (Session & Party)">سيشن خطوبة و قاعة (Session & Party)</option>
                 <option value="خطوبة في البيت أو كافيه (Home or Cafe Engagement)">خطوبة في البيت أو كافيه (Home or Cafe Engagement)</option>
                 <option value="قاعة أو فرح (Party)">قاعة أو فرح (Party)</option>
                 <option value="سيشن كاجول (Casual Session)">سيشن كاجول (Casual Session)</option>
@@ -264,7 +264,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{background:transparent;bot
 
 <script>
 const calendarURL = 'https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec';
-const accountsURL = 'https://script.google.com/macros/s/AKfycbyOss4GHKdm4myQzM0ywac_vUyo6AgvH8jLj3yEfJOFYDLvKXEsc7i1Fw4HEmgz08Zj/exec';
+const accountsURL = 'https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec';
 
 const telegramToken = "7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs";
 const telegramChatId = "720656827";
@@ -579,7 +579,7 @@ window.onload = function(){
         const sessionSelect = document.getElementById('session-type');
         let found = false;
         for(let i=0; i<sessionSelect.options.length; i++){
-            if(sessionSelect.options[i].value.trim().startsWith(selectedPackage.trim())){
+            if(sessionSelect.options[i].value.trim().startsWith(selectedPackage.trim().replace('و قاعة','وقاعة'))){
                 sessionSelect.selectedIndex = i; found = true; break;
             }
         }
