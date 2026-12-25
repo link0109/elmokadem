@@ -287,7 +287,6 @@ function intlPhone(p) {
     return d ? "+" + d : "";
 }
 
-// تفكيك التاريخ من input[type="date"] (YYYY-MM-DD) بدون مشاكل مناطق زمنية
 function parseBookingDate(rawDate){
     const cleaned = convertNumbers(String(rawDate || "").trim());
     const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
@@ -454,13 +453,23 @@ function handleConditionalFields(){
     document.getElementById('university-selection').style.display = (val && val.includes("مناقشة ماجستير")) ? "block" : "none";
 }
 
-function submitBookingData(){
+async function sendPayloadSet(sheetPayload, calPayload) {
+    const opts = {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+    };
+    await fetch(accountsURL, { ...opts, body: JSON.stringify(sheetPayload) });
+    await fetch(calendarURL, { ...opts, body: JSON.stringify(calPayload) });
+}
+
+async function submitBookingData(){
     const name = document.getElementById('user-name').value.trim();
     const phone = convertNumbers(document.getElementById('user-phone').value.trim());
     const fullType = document.getElementById('session-type').value;
     const type = fullType.split('(')[0].trim();
-    const rawDate = document.getElementById('session-date').value;
-    const parsedDate = parseBookingDate(rawDate);
+    const isoDate = document.getElementById('session-date').value;
+    const parsedDate = parseBookingDate(isoDate);
     const time = document.getElementById('session-time').value;
     const address = document.getElementById('user-address').value.trim();
     const hall = document.getElementById('hall-name').value.trim();
@@ -472,41 +481,62 @@ function submitBookingData(){
     if((fullType.includes("قاعة") || fullType.includes("فرح")) && !hall){ alert("من فضلك ادخل اسم القاعة أو مكان الفرح أولاً يا فندم"); return; }
     if(fullType.includes("مناقشة ماجستير") && !university){ alert("من فضلك ادخل اسم الجامعة أولاً يا فندم"); return; }
 
-    const date = parsedDate.dmy; // DD/MM/YYYY صريح باليوم والشهر والسنة
+    const rawDate = parsedDate.dmy; // DD/MM/YYYY
 
     let bookings = JSON.parse(localStorage.getItem('elmokadem_bookings') || '[]');
-    let isDuplicate = bookings.some(b => b.name === name && (b.date === date || b.isoDate === parsedDate.iso));
+    let isDuplicate = bookings.some(b => b.name === name && (b.date === rawDate || b.isoDate === parsedDate.iso));
 
     if(isDuplicate){
         alert("عذراً يا فندم، يوجد حجز مسجل بالفعل بهذا الاسم في نفس اليوم!");
         return;
     }
 
-    bookings.push({name: name, date: date, isoDate: parsedDate.iso});
+    bookings.push({name: name, date: rawDate, isoDate: parsedDate.iso});
     localStorage.setItem('elmokadem_bookings', JSON.stringify(bookings));
 
-    const bookingData = JSON.stringify({
+    let ev = type;
+    if (fullType.includes("كتب كتاب في البيت") && time) ev += ` - ${time}`;
+
+    const locationVal = hall || address || university || "";
+
+    // مطابق لـ sheetPayload في saveBooking() بتاع لوحة الإدارة
+    const sheetPayload = {
+        action: "admin_add",
+        rowIndex: "",
         name,
         phone,
-        type: fullType,
-        date: date,
+        date: rawDate,
         isoDate: parsedDate.iso,
         day: parsedDate.day,
         month: parsedDate.month,
         year: parsedDate.year,
-        time,
+        event: ev,
+        type: fullType,
+        location: locationVal,
         address,
         hall,
-        university
-    });
+        university,
+        total: 0,
+        paid: 0
+    };
 
-    fetch(calendarURL, {method:'POST', mode:'no-cors', body:bookingData});
-    fetch(accountsURL, {method:'POST', mode:'no-cors', body:bookingData});
+    // مطابق لـ calPayload في saveBooking() بتاع لوحة الإدارة
+    const calPayload = {
+        name,
+        phone,
+        type: ev,
+        hall: locationVal,
+        date: parsedDate.iso,
+        total: 0,
+        paid: 0,
+        skipTelegram: true
+    };
 
     closeBooking();
-    
-    document.getElementById('success-msg-text').innerText = `ألف مبروك يا فندم، تم حجز اليوم (${date}) باسم حضرتك (${name}) بنجاح.`;
+    document.getElementById('success-msg-text').innerText = `ألف مبروك يا فندم، تم حجز اليوم (${rawDate}) باسم حضرتك (${name}) بنجاح.`;
     document.getElementById('success-modal').style.display = 'flex';
+
+    await sendPayloadSet(sheetPayload, calPayload);
 
     fetch('https://ipapi.co/json/')
     .then(res => res.json())
@@ -518,7 +548,7 @@ function submitBookingData(){
                                    `👤 **اسم العميل:** ${name}\n` +
                                    `📞 **رقم التليفون:** ${intlPhone(phone)}\n` +
                                    `📸 **المناسبة:** ${type}\n` +
-                                   `📅 **التاريخ:** ${date}\n` +
+                                   `📅 **التاريخ:** ${rawDate}\n` +
                                    (time ? `⏰ **الموعد:** ${time}\n` : '') +
                                    (address ? `📍 **العنوان:** ${address}\n` : '') +
                                    (hall ? `🏛 **القاعة:** ${hall}\n` : '') +
@@ -530,9 +560,9 @@ function submitBookingData(){
             headers:{'Content-Type':'application/json'},
             body:JSON.stringify({chat_id: telegramChatId, text: telegramBookingMsg, parse_mode: 'Markdown'})
         });
-    }).catch(e => {
+    }).catch(() => {
         const formattedTime = getFormattedTime();
-        const telegramBookingMsg = `🚨 **حجز جديد يا مقدم** 🚨\n\n👤 **الاسم:** ${name}\n📞 **الرقم:** ${intlPhone(phone)}\n📸 **المناسبة:** ${type}\n📅 **التاريخ:** ${date}\n⏰ **الوقت:** ${formattedTime}`;
+        const telegramBookingMsg = `🚨 **حجز جديد يا مقدم** 🚨\n\n👤 **الاسم:** ${name}\n📞 **الرقم:** ${intlPhone(phone)}\n📸 **المناسبة:** ${type}\n📅 **التاريخ:** ${rawDate}\n⏰ **الوقت:** ${formattedTime}`;
         fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
             method:'POST',
             headers:{'Content-Type':'application/json'},
@@ -573,7 +603,7 @@ window.onload = function(){
             headers:{'Content-Type':'application/json'},
             body:JSON.stringify({chat_id: telegramChatId, text: visitMsg, parse_mode: 'Markdown'})
         });
-    }).catch(e => console.log("Log Error"));
+    }).catch(() => console.log("Log Error"));
 };
 </script>
 
