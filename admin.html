@@ -79,7 +79,7 @@ function renderSearch(){const q=normalizeDigits(document.getElementById("searchI
 function openProfileByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;const rem=b.total-b.paid;document.getElementById("profileContent").innerHTML=`<p><b>الاسم:</b> ${b.name}</p><p><b>الموبايل:</b> ${b.phone||"-"}</p><p><b>التاريخ:</b> ${formatDisplayDate(b.date)}</p><p><b>المناسبة:</b> ${b.event||"-"}</p><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div></div><button class="btn btn-green" style="width:100%;margin-bottom:6px" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button><button class="btn btn-gold" style="width:100%" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل / حذف</button>`;document.getElementById("profileModal").classList.add("open");syncModalLock()}
 function closeModal(id){document.getElementById(id).classList.remove("open");syncModalLock()}
 
-const WALLETS_KEY="elmokadem_wallets_v2",REAL_OPENING_KEY="elmokadem_real_opening_v2",WALLET_IDS=["cash","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:68800,vodafone:168.42,orange:81.60,instapay:210.15},DEFAULT_OPENING_EXTRA=100,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"];
+const WALLETS_KEY="elmokadem_wallets_v3",REAL_OPENING_KEY="elmokadem_real_opening_v3",WALLET_IDS=["cash","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:68800,vodafone:168.42,orange:81.60,instapay:210.15},DEFAULT_OPENING_EXTRA=100,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"];
 let activeWalletId="cash",activeWalletType="in",selectedWalletReason="";
 
 function loadWalletsData(){try{const raw=JSON.parse(localStorage.getItem(WALLETS_KEY)||"null");if(raw&&typeof raw==="object")return raw}catch(e){}const init={};WALLET_IDS.forEach(id=>{init[id]=[{id:"init_"+id,type:"in",amount:WALLET_DEFAULTS[id],reason:"رصيد افتتاحي",note:"",date:formatDisplayDate(new Date().toISOString().split("T")[0]),deductCounter:!1}]});saveWalletsData(init);return init}
@@ -92,10 +92,8 @@ function computeRealCashCounter(){
   const wallets=loadWalletsData(),baseSum=WALLET_IDS.reduce((s,id)=>s+WALLET_DEFAULTS[id],0),openingExtra=getOpeningBalance();
   let counterDeposits=0,counterWithdrawals=0;
   WALLET_IDS.forEach(id=>{(wallets[id]||[]).forEach(tx=>{if(String(tx.id||"").startsWith("init_"))return;if(tx.type==="in"){if(tx.deductCounter!==!1)counterDeposits+=toNum(tx.amount)}else{if(tx.deductCounter===!0)counterWithdrawals+=toNum(tx.amount)}})})
-  const ledgerExpenses=(ledgerRecords||[]).filter(x=>x.type==="expense").reduce((s,x)=>s+toNum(x.amount),0);
-  const ledgerIncome=(ledgerRecords||[]).filter(x=>x.type==="income").reduce((s,x)=>s+toNum(x.amount),0);
-  const total=Math.round((baseSum+openingExtra+counterDeposits-counterWithdrawals+ledgerIncome-ledgerExpenses)*100)/100;
-  return{baseSum,openingExtra,counterDeposits,counterWithdrawals,ledgerIncome,ledgerExpenses,total}
+  const total=Math.round((baseSum+openingExtra+counterDeposits-counterWithdrawals)*100)/100;
+  return{baseSum,openingExtra,counterDeposits,counterWithdrawals,total}
 }
 
 function renderWalletsSummary(){
@@ -107,7 +105,7 @@ function renderWalletsSummary(){
 function renderRealCashCounter(){
   const c=computeRealCashCounter(),el=document.getElementById("realTotalBalance"),sub=document.getElementById("realTotalBreakdown");
   if(el){el.innerText=c.total.toLocaleString()+" ج.م";el.className="stat-val "+(c.total<0?"red":"green")}
-  if(sub)sub.innerText=`أساس ${c.baseSum.toLocaleString()} + إضافة ${c.openingExtra.toLocaleString()} + إيداعات ${c.counterDeposits.toLocaleString()} − مسحوب ${c.counterWithdrawals.toLocaleString()} + دخل ${c.ledgerIncome.toLocaleString()} − مصاريف ${c.ledgerExpenses.toLocaleString()}`
+  if(sub)sub.innerText=`أساس ${c.baseSum.toLocaleString()} + إضافة ${c.openingExtra.toLocaleString()} + إيداعات ${c.counterDeposits.toLocaleString()} − مسحوب ${c.counterWithdrawals.toLocaleString()}`
 }
 
 function openWalletModal(id){activeWalletId=id;document.getElementById("walletModalTitle").innerText=WALLET_META[id].name;document.getElementById("wDate").value=new Date().toISOString().split("T")[0];document.getElementById("wAmount").value="";document.getElementById("wNote").value="";selectedWalletReason="";setWalletTxType("in");renderWalletModalBody();document.getElementById("walletModal").classList.add("open");syncModalLock()}
@@ -137,10 +135,11 @@ function renderWalletModalBody(){
 function openRealBalanceModal(){
   const c=computeRealCashCounter();
   document.getElementById("openingBalanceInput").value=String(c.openingExtra);
-  document.getElementById("realBalanceDetails").innerHTML=`<div>مجموع الخزائن الأساسي: <b>${c.baseSum.toLocaleString()} ج.م</b></div><div>إضافة العداد: <b>${c.openingExtra.toLocaleString()} ج.م</b></div><div>إيداعات الخزائن: <b style="color:var(--success)">+${c.counterDeposits.toLocaleString()} ج.م</b></div><div>مسحوب من العداد: <b style="color:var(--danger)">-${c.counterWithdrawals.toLocaleString()} ج.م</b></div><div>دخل إضافي (ليدجر): <b style="color:var(--success)">+${c.ledgerIncome.toLocaleString()} ج.م</b></div><div>مصاريف (ليدجر): <b style="color:var(--danger)">-${c.ledgerExpenses.toLocaleString()} ج.م</b></div><hr style="border-color:rgba(255,255,255,.08);margin:8px 0"><div>الإجمالي الحالي في العداد: <b style="color:var(--gold-light)">${c.total.toLocaleString()} ج.م</b></div>`;
+  document.getElementById("realBalanceDetails").innerHTML=`<div>مجموع الخزائن الأساسي: <b>${c.baseSum.toLocaleString()} ج.م</b></div><div>إضافة العداد: <b>${c.openingExtra.toLocaleString()} ج.م</b></div><div>إيداعات جديدة: <b style="color:var(--success)">+${c.counterDeposits.toLocaleString()} ج.م</b></div><div>مسحوب من العداد: <b style="color:var(--danger)">-${c.counterWithdrawals.toLocaleString()} ج.م</b></div><hr style="border-color:rgba(255,255,255,.08);margin:8px 0"><div>الإجمالي الحالي في العداد: <b style="color:var(--gold-light)">${c.total.toLocaleString()} ج.م</b></div>`;
   document.getElementById("realBalanceModal").classList.add("open");syncModalLock()
 }
 function saveOpeningBalance(){setOpeningBalance(document.getElementById("openingBalanceInput").value);renderWalletsSummary();openRealBalanceModal()}
 function applyClientPaymentToWallet(walletId,amount,clientName,dateStr){const amt=toNum(amount);if(!walletId||amt<=0)return;const data=loadWalletsData();if(!Array.isArray(data[walletId]))data[walletId]=[];data[walletId].push({id:"pay_"+Date.now(),type:"in",amount:amt,reason:"دفعة عميل: "+(clientName||""),note:"",date:dateStr||formatDisplayDate(new Date().toISOString().split("T")[0]),deductCounter:!0});saveWalletsData(data);renderWalletsSummary()}
 renderWalletsSummary();
 </script></body></html>
+```[cite: 1, 2, 3, 4, 5]
