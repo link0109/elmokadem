@@ -328,7 +328,6 @@
                         <option value="مصاريف الخطوبة">💍 مصاريف الخطوبة</option>
                         <option value="مصاريف البيت">🏠 مصاريف البيت</option>
                         <option value="مصاريف الشقة">🛋️ مصاريف الشقة</option>
-                        <option value="حلاقة">✂️ حلاقة</option>
                         <option value="أخرى">📦 أخرى</option>
                         <option value="تجديد معدات تصوير">🔁 تجديد معدات تصوير</option>
                     </select>
@@ -1262,7 +1261,7 @@
             const diffDays=dayEvents[0].diffDays;
             const dateStr=formatDisplayDate(dayEvents[0].date);
 
-            const badgeHtml=diffDays===0?`<span class="big">اليوم</span><span class="lbl">🔥 بالتوفيق</span>`
+            const badgeHtml=diffDays===0?`<span class="big">اليوم</span>`
                 :diffDays===1?`<span class="big">1</span><span class="lbl">غداً</span>`
                 :`<span class="big">${diffDays}</span><span class="lbl">يوم متبقي</span>`;
 
