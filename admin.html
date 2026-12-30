@@ -84,7 +84,11 @@
         header { padding: 9px 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: rgba(9, 9, 11, .92); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(212, 175, 55, .18); position: sticky; top: 0; z-index: 50; gap: 6px; }
         .brand-pill { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 155px; }
         .brand-avatar-img { width: 36px; height: 36px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--gold); box-shadow: 0 4px 16px rgba(212, 175, 55, .28); flex-shrink: 0; background: #161619; cursor: pointer; }
+        .title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
         header h1 { font-family: 'Cinzel', serif; font-size: .82rem; font-weight: 800; letter-spacing: .6px; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .net-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--success); box-shadow: 0 0 8px rgba(16, 185, 129, .85); border: none; padding: 0; cursor: pointer; }
+        .net-dot.pending { background: var(--gold-light); box-shadow: 0 0 8px rgba(250, 227, 156, .9); }
+        .net-dot.offline { background: var(--danger); box-shadow: 0 0 8px rgba(244, 63, 94, .9); }
         .header-sub { font-size: .62rem; color: var(--muted); display: block; margin-top: -1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .header-actions { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; }
         .client-link-btn, .logout-btn, .settings-btn, .sync-btn { background: rgba(255, 255, 255, .05); color: var(--gold-light); border: 1px solid var(--border); padding: 6px 7px; border-radius: 10px; text-decoration: none; font-size: .68rem; font-weight: 700; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; white-space: nowrap; line-height: 1.1; }
@@ -129,10 +133,6 @@
         .day-num { font-size: .85rem; font-weight: 700; }
         .booking-badge { font-size: .58rem; background: var(--gold-grad); color: #000; padding: 1px 5px; border-radius: 6px; font-weight: 800; max-width: 95%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .quick-book-bar { margin-top: 12px; display: flex; gap: 8px; }
-
-        .sync-status-bar { margin-top: 10px; padding: 8px 12px; border-radius: 14px; font-size: .76rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--border); background: rgba(16, 185, 129, .1); color: #6ee7b7; }
-        .sync-status-bar.pending { background: rgba(212, 175, 55, .14); border-color: var(--border-glow); color: var(--gold-light); }
-        .sync-status-bar.offline { background: rgba(244, 63, 94, .12); border-color: rgba(244, 63, 94, .42); color: #fda4af; }
 
         .next-event-card { margin-top: 12px; background: linear-gradient(135deg, rgba(212, 175, 55, .18) 0%, rgba(18, 18, 22, .94) 68%, rgba(16, 185, 129, .1) 100%); border: 1px solid var(--border-glow); border-radius: 20px; padding: 14px 16px; cursor: pointer; }
         .next-event-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -241,7 +241,10 @@
             <img src="./profile.jpg" alt="ELMOKADEM" class="brand-avatar-img js-profile-img" onclick="event.stopPropagation();openLightbox()" onerror="this.style.display='none';document.getElementById('hdrAvatarFallback').style.display='flex'"/>
             <div id="hdrAvatarFallback" onclick="event.stopPropagation();openLightbox()" style="display:none;width:36px;height:36px;border-radius:12px;background:var(--gold-grad);color:#000;font-family:'Cinzel',serif;font-weight:800;font-size:1.05rem;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer">E</div>
             <div style="min-width:0">
-                <h1>ELMOKADEM</h1>
+                <div class="title-row">
+                    <h1>ELMOKADEM</h1>
+                    <button type="button" id="netStatusDot" class="net-dot" onclick="flushSyncQueue()" aria-label="status"></button>
+                </div>
                 <span class="header-sub">إدارة الحجوزات والمصروفات</span>
             </div>
         </div>
@@ -269,10 +272,6 @@
             <div class="quick-book-bar">
                 <button class="btn btn-gold" style="flex:1;padding:14px;font-size:.96rem;border-radius:16px" onclick="openQuickBooking()">⚡ حجز سريع</button>
                 <button class="btn btn-ghost" style="padding:14px 16px;border-radius:16px" onclick="goToToday()">اليوم</button>
-            </div>
-            <div id="syncStatusBar" class="sync-status-bar">
-                <span id="syncStatusText">🟢 متصل • كل العمليات متزامنة مع الشيت</span>
-                <button type="button" id="syncQueueNowBtn" class="btn btn-gold" style="padding:4px 10px;font-size:.7rem;display:none" onclick="flushSyncQueue()">مزامنة الآن</button>
             </div>
             <div id="nextEventCardWrap"></div>
         </div>
@@ -563,6 +562,16 @@
                 <div><label>المدفوع</label><input type="text" id="fPaid" value="0" oninput="calcRemaining()"/></div>
                 <div><label>المتبقي</label><div id="fRemDisplay" class="rem-box">0</div></div>
             </div>
+            <div class="form-group" id="fWalletGroup">
+                <label>الفلوس هتروح فين؟</label>
+                <select id="fWalletSelect">
+                    <option value="pocket" selected>👝 المحفظة الشخصية</option>
+                    <option value="cash">💵 الخزنة (الدرج)</option>
+                    <option value="vodafone">📱 فودافون كاش</option>
+                    <option value="orange">🟠 أورنج كاش</option>
+                    <option value="instapay">🏦 إنستا باي</option>
+                </select>
+            </div>
             <button class="btn btn-gold" id="saveBtn" style="width:100%;padding:13px" onclick="saveBooking()">💾 حفظ في الشيت والتقويم</button>
             <button type="button" class="btn btn-danger" id="deleteBtn" style="width:100%;padding:12px;margin-top:8px;display:none" onclick="deleteBooking()">🗑️ حذف الحجز نهائياً</button>
         </div>
@@ -592,7 +601,7 @@
             </div>
             <div class="form-group"><label>إضافة على المتفق عليه</label><input type="text" id="addExtraTotal" oninput="previewPaymentUpdate()"/></div>
             <div class="form-group">
-                <label>الفلوس دخلت فين؟</label>
+                <label>الفلوس هتروح فين؟</label>
                 <select id="payWalletSelect">
                     <option value="pocket" selected>👝 المحفظة الشخصية</option>
                     <option value="cash">💵 الخزنة (الدرج)</option>
@@ -707,14 +716,14 @@
     <script>
         const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec",CALENDAR_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec",LEDGER_SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec",WALLETS_SCRIPT_URL="https://script.google.com/macros/s/AKfycby-55ZhCPgAcDT6_7sWK26O6BuoITJpx-mKUuJ_HhiXnU9vEFH77Wwc9XtSNPRWGp3M/exec",INSTAPAY_URL="https://ipn.eg/S/eslam.elmokadem/instapay/9ehE1C",DEFAULT_ADMIN_PIN="2857",DEFAULT_VAULT_PIN="1594693",ADMIN_PIN_KEY="elmokadem_admin_pin_v1",VAULT_PIN_KEY="elmokadem_vault_pin_v1",PASSKEY_CRED_KEY="elmokadem_webauthn_cred_v2",PROFILE_PHOTO_KEY="elmokadem_profile_photo_v1",LOANS_KEY="elmokadem_loans_v5",POCKET_LEDGER_SYNC_KEY="elmokadem_pocket_ledger_sync_v1",DELETED_SYNC_KEY="elmokadem_deleted_sync_v1",telegramToken="7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs",telegramChatId="720656827";
 
-        function intlPhone(p){let d=normalizeDigits(p).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="20"+d.slice(1);else if(d.length===10&&d.startsWith("1"))d="20"+d;return d?"+"+d:""}
+        function intlPhone(p){let d=normalizeDigits(p).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="20"+d.slice(1);else if(d.length===10&&d.startsWith("1"))d="20"+d.slice(1);return d?"+"+d:""}
         function notifyTelegram(b){const t=`🚨 حجز جديد من لوحة الإدارة 🚨\n\n👤 اسم العميل: ${b.name}\n📞 رقم التليفون: ${intlPhone(b.phone)||"-"}\n📸 المناسبة: ${b.event||"-"}\n📅 التاريخ: ${b.date||"-"}\n`+(b.location?`📍 المكان: ${b.location}\n`:"")+`💰 المتفق عليه: ${b.total} ج.م\n✅ المدفوع: ${b.paid} ج.م\n⏳ المتبقي: ${b.total-b.paid} ج.م`;fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:telegramChatId,text:t})}).then(r=>{if(!r.ok)throw 0}).catch(()=>alert("إشعار التليجرام ما وصلش"))}
 
         const OFFLINE_CACHE_KEY="elmokadem_bookings_cache_v2",LEDGER_CACHE_KEY="elmokadem_sheet_ledger_cache_v4",SYNC_QUEUE_KEY="elmokadem_sync_queue_v1";
         let isFlushingQueue=false;
 
         function loadSyncQueue(){try{return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)||"[]")}catch(e){return[]}}
-        function saveSyncQueue(q){try{localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(q))}catch(e){}renderSyncStatusBar()}
+        function saveSyncQueue(q){try{localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(q))}catch(e){}renderSyncDot()}
         function enqueueSyncJob(url,payload){const q=loadSyncQueue();q.push({id:"q_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),url,payload,ts:Date.now()});saveSyncQueue(q)}
         async function postWithOfflineQueue(url,payload){
             if(!url)return!1;
@@ -723,9 +732,9 @@
             catch(e){enqueueSyncJob(url,payload);return!1}
         }
         async function flushSyncQueue(){
-            if(isFlushingQueue||!navigator.onLine){renderSyncStatusBar();return}
+            if(isFlushingQueue||!navigator.onLine){renderSyncDot();return}
             const q=loadSyncQueue();
-            if(!q.length){renderSyncStatusBar();return}
+            if(!q.length){renderSyncDot();return}
             isFlushingQueue=!0;
             const remaining=[];
             for(const job of q){
@@ -737,14 +746,13 @@
             if(!remaining.length)setTimeout(()=>syncAllData(!0),1800);
         }
 
-        function renderSyncStatusBar(){
-            const bar=document.getElementById("syncStatusBar"),txt=document.getElementById("syncStatusText"),btn=document.getElementById("syncQueueNowBtn");
-            if(!bar||!txt||!btn)return;
-            const q=loadSyncQueue(),online=navigator.onLine;
-            bar.classList.remove("pending","offline");
-            if(!online){bar.classList.add("offline");txt.innerText=q.length?`🔴 أوفلاين • ${q.length} عملية محفوظة محلياً`:"🔴 أوفلاين • التسجيل محفوظ على جهازك";btn.style.display="none"}
-            else if(q.length>0){bar.classList.add("pending");txt.innerText=`🟡 ${q.length} عملية في انتظار المزامنة مع الشيت`;btn.style.display="inline-flex"}
-            else{txt.innerText="🟢 متصل • كل العمليات متزامنة مع الشيت";btn.style.display="none"}
+        function renderSyncDot(){
+            const dot=document.getElementById("netStatusDot");
+            if(!dot)return;
+            const q=loadSyncQueue();
+            dot.classList.remove("pending","offline");
+            if(!navigator.onLine)dot.classList.add("offline");
+            else if(q.length>0)dot.classList.add("pending");
         }
 
         function loadDeletedSync(){try{return JSON.parse(localStorage.getItem(DELETED_SYNC_KEY)||"[]")}catch(e){return[]}}
@@ -755,8 +763,8 @@
             return list.some(d=>(ledgerId&&d.ledgerId&&String(d.ledgerId)===String(ledgerId))||(walletTxId&&d.walletTxId&&String(d.walletTxId)===String(walletTxId)));
         }
 
-        window.addEventListener("offline",renderSyncStatusBar);
-        window.addEventListener("online",()=>{renderSyncStatusBar();flushSyncQueue()});
+        window.addEventListener("offline",renderSyncDot);
+        window.addEventListener("online",()=>{renderSyncDot();flushSyncQueue()});
         if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});flushSyncQueue()})}
 
         const EXPENSE_ICONS={"أكل":"🍔","طباعة":"🖨️","بنزين":"⛽","مستلزمات الشغل":"🧽","تغيير زيت":"🛢️","جمعية":"🔄","كافيه":"☕","مواصلات":"🚕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
@@ -857,8 +865,8 @@
         document.getElementById("pinInput").addEventListener("keyup",e=>{if(e.key==="Enter")checkPin()});
         document.getElementById("vaultPinInput").addEventListener("keyup",e=>{if(e.key==="Enter")verifyVaultPin()});
 
-        window.onload=()=>{applyProfilePhoto();syncBiometricsUI();if(sessionStorage.getItem("elmokadem_auth")==="1"){document.getElementById("loginScreen").style.display="none";initApp()}syncPinStars("pinInput","pinStarsOverlay","login");syncPinStars("vaultPinInput","vaultPinStarsOverlay","vault");initSwipeGestures()};
-        function initApp(){applyProfilePhoto();syncBiometricsUI();document.getElementById("calDayNames").innerHTML=dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join("");populateMonthFilter();initFinanceSections();renderLoans();onExpenseCategoryChange();onIncomeCategoryChange();renderStats();syncVaultVisibilityUI();renderNextEventCountdown();renderSyncStatusBar();syncAllData(!1)}
+        window.onload=()=>{applyProfilePhoto();syncBiometricsUI();renderSyncDot();if(sessionStorage.getItem("elmokadem_auth")==="1"){document.getElementById("loginScreen").style.display="none";initApp()}syncPinStars("pinInput","pinStarsOverlay","login");syncPinStars("vaultPinInput","vaultPinStarsOverlay","vault");initSwipeGestures()};
+        function initApp(){applyProfilePhoto();syncBiometricsUI();document.getElementById("calDayNames").innerHTML=dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join("");populateMonthFilter();initFinanceSections();renderLoans();onExpenseCategoryChange();onIncomeCategoryChange();renderStats();syncVaultVisibilityUI();renderNextEventCountdown();renderSyncDot();syncAllData(!1)}
         function syncAllData(s=!1){fetchBookings(s);fetchLedgerFromSheet(s);fetchWalletsAndLoansFromSheet(s);flushSyncQueue()}
         function lockStatsAndVault(){statsGateUnlocked=!1;statsNumbersVisible=!1;vaultVisible=!1;syncVaultVisibilityUI();renderStats()}
 
@@ -902,21 +910,30 @@
             if(!navigator.onLine)return;
             try{
                 const d=await(await fetch(LEDGER_SCRIPT_URL,{cache:"no-store"})).json(),l=Array.isArray(d)?d:(d?.records||d?.data||d?.rows||[]);
-                const localMap=new Map(loadLedgerCache().map(x=>[String(x.id),x]));
-                ledgerRecords=l.map(r=>{
+                const localCache=loadLedgerCache();
+                const localMap=new Map(localCache.map(x=>[String(x.id),x]));
+                const sheetList=l.map(r=>{
                     const norm=normalizeSheetRecord(r);if(!norm)return null;
                     if(isEntryDeleted(norm.id,norm.walletTxId))return null;
                     const prev=localMap.get(String(norm.id));
                     if(prev){norm.walletId=norm.walletId||prev.walletId||null;norm.walletTxId=norm.walletTxId||prev.walletTxId||null}
                     return norm;
                 }).filter(Boolean);
+
+                const pendingLocal=localCache.filter(x=>{
+                    if(isEntryDeleted(x.id,x.walletTxId))return !1;
+                    const alreadyInSheet=sheetList.some(sh=>String(sh.id)===String(x.id)||(x.walletTxId&&sh.walletTxId===x.walletTxId)||(sh.type===x.type&&toNum(sh.amount)===toNum(x.amount)&&sh.date===x.date&&sh.reason===x.reason));
+                    return !alreadyInSheet&&(x.pendingSync||x.walletTxId||String(x.id).startsWith("exp_")||String(x.id).startsWith("inc_"));
+                });
+
+                ledgerRecords=[...sheetList,...pendingLocal];
                 saveLedgerCache(ledgerRecords);renderExpenses();renderExtraIncome();populateYearFilter();renderStats();
             }catch(e){if(!s)alert("تعذر تحديث المصاريف.")}
         }
 
-        async function recordExpenseEntry({category,amount,dateStr,note,walletId="pocket",existingWalletTxId=null}){
+        async function recordExpenseEntry({category,amount,dateStr,note,walletId="pocket",existingWalletTxId=null,forcedId=null}){
             const amt=toNum(amount);if(!category||amt<=0)return null;
-            const reason=note?`${category} - ${note}`:category,id="exp_"+Date.now();
+            const reason=note?`${category} - ${note}`:category,id=forcedId||("exp_"+Date.now());
             let walletTxId=existingWalletTxId||null;
             if(walletId&&!existingWalletTxId){
                 const data=loadWalletsData();if(!Array.isArray(data[walletId]))data[walletId]=[];
@@ -926,7 +943,9 @@
                 addPocketLedgerSync({walletId,walletTxId,ledgerExpenseId:id,type:"out",amount:amt,reason:category,note:note||"",date:dateStr});
                 saveWalletsData(data);renderWalletsSummary();syncWalletsToSheet();
             }
-            ledgerRecords.push({id,row:null,type:"expense",amount:amt,reason,date:dateStr,walletId:walletId||null,walletTxId,pendingSync:!0});
+            const existingIdx=ledgerRecords.findIndex(x=>x.id===id||(walletTxId&&x.walletTxId===walletTxId));
+            const recObj={id,row:existingIdx>-1?ledgerRecords[existingIdx].row:null,type:"expense",amount:amt,reason,date:dateStr,walletId:walletId||null,walletTxId,pendingSync:!0};
+            if(existingIdx>-1)ledgerRecords[existingIdx]=recObj;else ledgerRecords.push(recObj);
             saveLedgerCache(ledgerRecords);
             const parsed=parseBookingDate(dateStr);
             if(parsed){const f=document.getElementById("expMonthFilter");if(f&&f.value!=="all")f.value=String(parsed.m)}
@@ -977,19 +996,36 @@
 
         function renderExpenses(){const m=document.getElementById("expMonthFilter").value,l=ledgerRecords.filter(x=>x.type==="expense"&&(m==="all"||parseBookingDate(x.date)?.m===Number(m))).slice().reverse();document.getElementById("totalExpensesSum").innerText=l.reduce((s,x)=>s+toNum(x.amount),0).toLocaleString()+" ج.م";document.getElementById("expensesCountPill").innerText=l.length+" عملية";if(!showExpensesList)return;document.getElementById("expensesList").innerHTML=l.map(x=>{const{category:c,note:n}=splitCategoryAndNote(x.reason);return`<div class="bento-card entry-row"><div class="entry-left"><div class="cat-ico-box">${EXPENSE_ICONS[c]||"📦"}</div><div><div class="entry-title">${c}</div><div class="entry-sub">📅 ${formatDisplayDate(x.date)}${n?" • "+n:""}</div></div></div><div class="entry-right"><span class="pill-due">${toNum(x.amount).toLocaleString()} ج.م</span><button class="entry-del-btn" onclick="deleteExpense(${x.row||null},'${x.id}')">✖</button></div></div>`}).join("")||`<p style="text-align:center;color:var(--muted);margin-top:20px">لا توجد مصروفات</p>`}
 
+        async function recordIncomeEntry({category,amount,dateStr,note,walletId="pocket",source="income"}){
+            const amt=toNum(amount);if(!category||amt<=0)return null;
+            const walletLabel=WALLET_META[walletId]?.name||"👝 المحفظة الشخصية";
+            const noteWithWallet=[note,walletLabel].filter(Boolean).join(" • ");
+            const r=noteWithWallet?`${category} - ${noteWithWallet}`:category;
+            const id="inc_"+Date.now();
+            ledgerRecords.push({id,row:null,type:"income",amount:amt,reason:r,date:dateStr,pendingSync:!0});
+            saveLedgerCache(ledgerRecords);
+            if(source==="income"){
+                applyExtraIncomeToWallet(walletId,amt,category,dateStr);
+                syncLedgerFilterToDate("incDate","incMonthFilter",renderExtraIncome);
+            }else if(source==="booking"){
+                applyClientPaymentToWallet(walletId,amt,category,dateStr);
+            }
+            renderStats();
+            await postWithOfflineQueue(LEDGER_SCRIPT_URL,{id,type:"income",amount:amt,reason:r,date:dateStr});
+            return id;
+        }
+
         async function addExtraIncome(){
             if(isSavingIncome)return;
             const c=document.getElementById("incCategory").value,a=parseCalcSum(document.getElementById("incAmount").value);
             if(!c)return void alert("اختر الفئة أولاً");if(a<=0)return void alert("اكتب المبلغ");
             isSavingIncome=!0;const btn=document.getElementById("saveIncBtn");if(btn)btn.disabled=!0;
             try{
-                const i=document.getElementById("incDate").value||new Date().toISOString().split("T")[0],d=formatDisplayDate(i),walletId=document.getElementById("incWalletSelect")?.value||"pocket",walletLabel=WALLET_META[walletId]?.name||"👝 المحفظة الشخصية",n=document.getElementById("incNote").value.trim(),noteWithWallet=[n,walletLabel].filter(Boolean).join(" • "),r=noteWithWallet?`${c} - ${noteWithWallet}`:c,id="inc_"+Date.now();
-                ledgerRecords.push({id,row:null,type:"income",amount:a,reason:r,date:d,pendingSync:!0});
-                saveLedgerCache(ledgerRecords);applyExtraIncomeToWallet(walletId,a,c,d);syncLedgerFilterToDate("incDate","incMonthFilter",renderExtraIncome);renderStats();
+                const i=document.getElementById("incDate").value||new Date().toISOString().split("T")[0],d=formatDisplayDate(i),walletId=document.getElementById("incWalletSelect")?.value||"pocket",n=document.getElementById("incNote").value.trim();
+                await recordIncomeEntry({category:c,amount:a,dateStr:d,note:n,walletId,source:"income"});
                 document.getElementById("incCategory").value="";document.getElementById("incAmount").value="";document.getElementById("incNote").value="";
                 if(document.getElementById("incWalletSelect"))document.getElementById("incWalletSelect").value="pocket";
                 onIncomeCategoryChange();
-                await postWithOfflineQueue(LEDGER_SCRIPT_URL,{id,type:"income",amount:a,reason:r,date:d});
             }finally{isSavingIncome=!1;if(btn)btn.disabled=!1}
         }
 
@@ -1025,7 +1061,7 @@
 
         function cleanNumber(v){const s=normalizeDigits(v).trim(),n=parseInt(s.replace(/[^0-9]/g,""),10)||0;return s.startsWith("-")?-n:n}
         const saveCache=l=>{try{localStorage.setItem(OFFLINE_CACHE_KEY,JSON.stringify(l))}catch(e){}},loadCache=()=>{try{return JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY)||"[]")}catch(e){return[]}};
-        const rerenderAll=()=>{populateYearFilter();renderCalendar();renderNextEventCountdown();renderSyncStatusBar();renderDebts();renderStats();renderSearch();renderLoans()};
+        const rerenderAll=()=>{populateYearFilter();renderCalendar();renderNextEventCountdown();renderSyncDot();renderDebts();renderStats();renderSearch();renderLoans()};
         async function sendPayloadSet(s,c){const r=[];if(s)r.push(postWithOfflineQueue(SCRIPT_URL,s));if(c&&CALENDAR_SCRIPT_URL)r.push(postWithOfflineQueue(CALENDAR_SCRIPT_URL,c));await Promise.all(r)}
 
         async function fetchBookings(s=!1){
@@ -1100,16 +1136,16 @@
 
         function openDayDetails(s){selectedFullDate=s;const[d,m,y]=s.split("/").map(Number),l=allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.d===d&&p.m===m&&p.y===y});document.getElementById("dayModalTitle").innerText=`حجوزات يوم ${s}`;document.getElementById("dayBookingsList").innerHTML=l.length?l.map(b=>{const r=b.total-b.paid;return`<div class="bento-card" style="background:#17171a"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">${b.event||""} • ${b.location||""}</div></div><span class="${r>0?"pill-due":"pill-paid"}">${r>0?"باقي "+r:"خالص"}</span></div><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${r}</b></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل</button><button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل</button></div></div>`}).join(""):`<p style="text-align:center;color:var(--muted);padding:16px">لا توجد حجوزات</p>`;document.getElementById("dayModal").classList.add("open");syncModalLock()}
         function renderDebts(){const q=normalizeDigits(document.getElementById("debtSearchInput")?.value||"").trim().toLowerCase(),d=allBookings.filter(b=>b.total-b.paid>0);document.getElementById("debtCountBadge").innerText=d.length;document.getElementById("debtClientsCount").innerText=d.length+" عميل";document.getElementById("totalAllDebts").innerText=d.reduce((s,b)=>s+(b.total-b.paid),0).toLocaleString()+" ج.م";const f=d.filter(b=>b.name.toLowerCase().includes(q)||normalizeDigits(b.phone||"").includes(q)||formatDisplayDate(b.date).includes(q));document.getElementById("debtsResults").innerHTML=f.map(b=>{const r=b.total-b.paid,p=b.total>0?Math.min(100,Math.round(b.paid/b.total*100)):0,h=normalizeDigits(b.phone||"").replace(/\D/g,""),w=h.startsWith("0")?"2"+h:h;return`<div class="bento-card"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">📅 ${formatDisplayDate(b.date)} • ${b.event||""}</div></div><span class="pill-due">باقي ${r.toLocaleString()}</span></div><div class="prog-bg"><div class="prog-bar" style="width:${p}%"></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل</button>${w?`<a href="https://wa.me/${w}" target="_blank" class="btn btn-wa">💬 واتساب</a>`:""}<button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button></div></div>`}).join("")||`<p style="text-align:center;color:var(--muted);margin-top:24px">لا يوجد عملاء عليهم فلوس 🎉</p>`}
-        function openBookingForm(u=!1){closeModal("dayModal");document.getElementById("formModalTitle").innerText="إضافة حجز جديد";document.getElementById("editRowIndex").value="";document.getElementById("deleteBtn").style.display="none";document.getElementById("fName").value="";document.getElementById("fPhone").value="";document.getElementById("fDate").value=u&&selectedFullDate?toIsoDate(selectedFullDate):"";document.getElementById("fEvent").value="";onEventTypeChange();document.getElementById("fLocation").value="";document.getElementById("fTotal").value="0";document.getElementById("fPaid").value="0";calcRemaining();document.getElementById("formModal").classList.add("open");syncModalLock()}
-        function editBookingByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;closeModal("dayModal");closeModal("profileModal");closeModal("statsDrilldownModal");document.getElementById("formModalTitle").innerText=`تعديل: ${b.name}`;document.getElementById("editRowIndex").value=b.rowIndex;document.getElementById("deleteBtn").style.display="block";document.getElementById("fName").value=b.name;document.getElementById("fPhone").value=b.phone||"";document.getElementById("fDate").value=toIsoDate(b.date);const s=document.getElementById("fEvent"),m=Array.from(s.options).find(o=>o.value&&String(b.event||"").includes(o.value));s.value=m?m.value:"";onEventTypeChange();document.getElementById("fLocation").value=b.location||"";document.getElementById("fTotal").value=b.total;document.getElementById("fPaid").value=b.paid;calcRemaining();document.getElementById("formModal").classList.add("open");syncModalLock()}
+        function openBookingForm(u=!1){closeModal("dayModal");document.getElementById("formModalTitle").innerText="إضافة حجز جديد";document.getElementById("editRowIndex").value="";document.getElementById("deleteBtn").style.display="none";document.getElementById("fName").value="";document.getElementById("fPhone").value="";document.getElementById("fDate").value=u&&selectedFullDate?toIsoDate(selectedFullDate):"";document.getElementById("fEvent").value="";onEventTypeChange();document.getElementById("fLocation").value="";document.getElementById("fTotal").value="0";document.getElementById("fPaid").value="0";const wg=document.getElementById("fWalletGroup"),ws=document.getElementById("fWalletSelect");if(wg)wg.style.display="block";if(ws)ws.value="pocket";calcRemaining();document.getElementById("formModal").classList.add("open");syncModalLock()}
+        function editBookingByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;closeModal("dayModal");closeModal("profileModal");closeModal("statsDrilldownModal");document.getElementById("formModalTitle").innerText=`تعديل: ${b.name}`;document.getElementById("editRowIndex").value=b.rowIndex;document.getElementById("deleteBtn").style.display="block";document.getElementById("fName").value=b.name;document.getElementById("fPhone").value=b.phone||"";document.getElementById("fDate").value=toIsoDate(b.date);const s=document.getElementById("fEvent"),m=Array.from(s.options).find(o=>o.value&&String(b.event||"").includes(o.value));s.value=m?m.value:"";onEventTypeChange();document.getElementById("fLocation").value=b.location||"";document.getElementById("fTotal").value=b.total;document.getElementById("fPaid").value=b.paid;const wg=document.getElementById("fWalletGroup");if(wg)wg.style.display="none";calcRemaining();document.getElementById("formModal").classList.add("open");syncModalLock()}
         function calcRemaining(){const r=toNum(document.getElementById("fTotal").value)-toNum(document.getElementById("fPaid").value),e=document.getElementById("fRemDisplay");e.innerText=r+" ج.م";e.className="rem-box "+(r<=0?"settled":"")}
-        async function saveBooking(){const name=document.getElementById("fName").value.trim();if(!name)return alert("اكتب اسم العميل");const rowIndex=document.getElementById("editRowIndex").value,isoDate=document.getElementById("fDate").value,rawDate=formatDisplayDate(isoDate);let ev=document.getElementById("fEvent").value;if(ev==="كتب كتاب في البيت"){const slot=document.getElementById("fKatbSlot").value,cust=document.getElementById("fKatbCustom").value.trim();if(slot==="توقيت مخصص"&&cust)ev+=` (${cust})`;else if(slot)ev+=` - ${slot}`}const sheetPayload={action:rowIndex?"admin_update":"admin_add",rowIndex,name,phone:normalizeDigits(document.getElementById("fPhone").value).trim(),date:rawDate,event:ev,location:document.getElementById("fLocation").value.trim(),total:toNum(document.getElementById("fTotal").value),paid:toNum(document.getElementById("fPaid").value)},calPayload={name,phone:sheetPayload.phone,type:ev,hall:sheetPayload.location,date:isoDate,total:sheetPayload.total,paid:sheetPayload.paid,skipTelegram:!0},isNew=!rowIndex;allBookings=rowIndex?allBookings.map(x=>Number(x.rowIndex)===Number(rowIndex)?{...x,...sheetPayload,date:rawDate}:x):[...allBookings,{rowIndex:-Date.now(),...sheetPayload,date:rawDate}];saveCache(allBookings);rerenderAll();closeModal("formModal");if(isNew)notifyTelegram(sheetPayload);await sendPayloadSet(sheetPayload,calPayload);setTimeout(()=>fetchBookings(!0),1800)}
+        async function saveBooking(){const name=document.getElementById("fName").value.trim();if(!name)return alert("اكتب اسم العميل");const rowIndex=document.getElementById("editRowIndex").value,isoDate=document.getElementById("fDate").value,rawDate=formatDisplayDate(isoDate);let ev=document.getElementById("fEvent").value;if(ev==="كتب كتاب في البيت"){const slot=document.getElementById("fKatbSlot").value,cust=document.getElementById("fKatbCustom").value.trim();if(slot==="توقيت مخصص"&&cust)ev+=` (${cust})`;else if(slot)ev+=` - ${slot}`}const walletId=document.getElementById("fWalletSelect")?.value||"pocket",sheetPayload={action:rowIndex?"admin_update":"admin_add",rowIndex,name,phone:normalizeDigits(document.getElementById("fPhone").value).trim(),date:rawDate,event:ev,location:document.getElementById("fLocation").value.trim(),total:toNum(document.getElementById("fTotal").value),paid:toNum(document.getElementById("fPaid").value)},calPayload={name,phone:sheetPayload.phone,type:ev,hall:sheetPayload.location,date:isoDate,total:0,paid:0,skipTelegram:!0},isNew=!rowIndex;allBookings=rowIndex?allBookings.map(x=>Number(x.rowIndex)===Number(rowIndex)?{...x,...sheetPayload,date:rawDate}:x):[...allBookings,{rowIndex:-Date.now(),...sheetPayload,date:rawDate}];saveCache(allBookings);rerenderAll();closeModal("formModal");if(isNew){notifyTelegram(sheetPayload);if(sheetPayload.paid>0)await recordIncomeEntry({category:`حجز: ${name}`,amount:sheetPayload.paid,dateStr:rawDate||formatDisplayDate(new Date().toISOString().split("T")[0]),note:ev||"",walletId,source:"booking"})}await sendPayloadSet(sheetPayload,calPayload);setTimeout(()=>fetchBookings(!0),1800)}
         async function deleteBooking(){const rowIndex=document.getElementById("editRowIndex").value,b=allBookings.find(x=>Number(x.rowIndex)===Number(rowIndex));if(!b||!confirm("حذف الحجز؟"))return;const delName=b.name||"",delDateDisp=formatDisplayDate(b.date||""),delDateIso=toIsoDate(b.date||"");allBookings=allBookings.filter(x=>!(x.name===delName&&formatDisplayDate(x.date)===delDateDisp));saveCache(allBookings);rerenderAll();closeModal("formModal");await sendPayloadSet({action:"admin_delete",rowIndex:b.rowIndex,name:delName,date:delDateDisp},{action:"delete",name:delName,date:delDateIso});setTimeout(()=>fetchBookings(!0),1800)}
         function openPaymentModalByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;closeModal("dayModal");closeModal("profileModal");closeModal("statsDrilldownModal");document.getElementById("payRowIndex").value=b.rowIndex;document.getElementById("payClientName").innerText=`${b.name} • ${formatDisplayDate(b.date)}`;document.getElementById("payCurTotal").innerText=b.total;document.getElementById("payCurPaid").innerText=b.paid;document.getElementById("payCurRem").innerText=b.total-b.paid;document.getElementById("addNewPaid").value="";document.getElementById("addExtraTotal").value="";const payWallet=document.getElementById("payWalletSelect");if(payWallet)payWallet.value="pocket";previewPaymentUpdate();document.getElementById("paymentModal").classList.add("open");syncModalLock()}
         function addQuickAmount(a){const i=document.getElementById("addNewPaid");i.value=toNum(i.value)+a;previewPaymentUpdate()}
         function payFullRemaining(){const b=allBookings.find(x=>Number(x.rowIndex)===Number(document.getElementById("payRowIndex").value));if(!b)return;document.getElementById("addNewPaid").value=Math.max(0,b.total+toNum(document.getElementById("addExtraTotal").value)-b.paid);previewPaymentUpdate()}
         function previewPaymentUpdate(){const b=allBookings.find(x=>Number(x.rowIndex)===Number(document.getElementById("payRowIndex").value));if(!b)return;const t=b.total+toNum(document.getElementById("addExtraTotal").value),p=b.paid+toNum(document.getElementById("addNewPaid").value);document.getElementById("prevNewTotal").innerText=t;document.getElementById("prevNewPaid").innerText=p;document.getElementById("prevNewRem").innerText=t-p}
-        async function saveQuickPayment(){const r=Number(document.getElementById("payRowIndex").value),b=allBookings.find(x=>Number(x.rowIndex)===r);if(!b)return;const addedPaid=toNum(document.getElementById("addNewPaid").value),addedTotal=toNum(document.getElementById("addExtraTotal").value),t=b.total+addedTotal,p=b.paid+addedPaid,walletId=document.getElementById("payWalletSelect")?.value||"pocket",payload={action:"admin_update",rowIndex:b.rowIndex,name:b.name,phone:b.phone||"",date:formatDisplayDate(b.date),event:b.event||"",location:b.location||"",total:t,paid:p};allBookings=allBookings.map(x=>Number(x.rowIndex)===r?{...x,total:t,paid:p}:x);saveCache(allBookings);if(addedPaid>0)applyClientPaymentToWallet(walletId,addedPaid,b.name,formatDisplayDate(b.date));rerenderAll();closeModal("paymentModal");await sendPayloadSet(payload,null)}
+        async function saveQuickPayment(){const r=Number(document.getElementById("payRowIndex").value),b=allBookings.find(x=>Number(x.rowIndex)===r);if(!b)return;const addedPaid=toNum(document.getElementById("addNewPaid").value),addedTotal=toNum(document.getElementById("addExtraTotal").value),t=b.total+addedTotal,p=b.paid+addedPaid,walletId=document.getElementById("payWalletSelect")?.value||"pocket",payload={action:"admin_update",rowIndex:b.rowIndex,name:b.name,phone:b.phone||"",date:formatDisplayDate(b.date),event:b.event||"",location:b.location||"",total:t,paid:p};allBookings=allBookings.map(x=>Number(x.rowIndex)===r?{...x,total:t,paid:p}:x);saveCache(allBookings);if(addedPaid>0)await recordIncomeEntry({category:`دفعة عميل: ${b.name}`,amount:addedPaid,dateStr:formatDisplayDate(b.date)||formatDisplayDate(new Date().toISOString().split("T")[0]),note:b.event||"",walletId,source:"booking"});rerenderAll();closeModal("paymentModal");await sendPayloadSet(payload,null)}
 
         function populateMonthFilter(){document.getElementById("statsMonthSelect").innerHTML=`<option value="all" selected>كل الشهور</option>`+arabicMonths.map((m,i)=>`<option value="${i+1}">شهر ${m}</option>`).join("");populateYearFilter()}
         function populateYearFilter(){const s=document.getElementById("statsYearSelect"),y=new Date().getFullYear(),t=manualStatsYear||y,e=new Set([y,t]);for(let i=2025;i<=2040;i++)e.add(i);allBookings.forEach(b=>{const p=parseBookingDate(b.date);if(p)e.add(p.y)});ledgerRecords.forEach(x=>{const p=parseBookingDate(x.date);if(p)e.add(p.y)});s.innerHTML=Array.from(e).sort((a,b)=>a-b).map(x=>`<option value="${x}" ${x===t?"selected":""}>${x}</option>`).join("")}
@@ -1205,12 +1241,20 @@
             const reason=activeWalletType==="out"?(selectedWalletReason||"سحب"):(note||"إيداع");
             const isSyncedExpense=activeWalletType==="out"&&(EXPENSE_SYNC_REASONS.includes(reason)||Boolean(document.getElementById("wDeductCounter")?.checked));
             const fullNote=[(!skipPhone&&phone)?`إلى: ${phone}`:"",activeWalletType==="out"?note:""].filter(Boolean).join(" • ");
-            const txId="w_"+Date.now();let ledgerExpenseId=null;
-            if(isSyncedExpense){const walletLabel=WALLET_META[activeWalletId]?.name||"الخزنة";const expNote=[note,walletLabel,(!skipPhone&&phone)?`إلى: ${phone}`:""].filter(Boolean).join(" • ");ledgerExpenseId=await recordExpenseEntry({category:reason,amount:amt,dateStr,note:expNote,walletId:null})}
+            const txId="w_"+Date.now();
+            const ledgerExpenseId=isSyncedExpense?("exp_"+Date.now()):null;
             if(!Array.isArray(data[activeWalletId]))data[activeWalletId]=[];
             data[activeWalletId].push({id:txId,type:activeWalletType,amount:amt,reason,note:fullNote,date:dateStr,ledgerExpenseId});
-            if(ledgerExpenseId){const rec=ledgerRecords.find(x=>x.id===ledgerExpenseId);if(rec){rec.walletId=activeWalletId;rec.walletTxId=txId;saveLedgerCache(ledgerRecords)}}
-            saveWalletsData(data);document.getElementById("wAmount").value="";document.getElementById("wPhone").value="";document.getElementById("wNote").value="";selectedWalletReason="";
+            if(ledgerExpenseId){
+                addPocketLedgerSync({walletId:activeWalletId,walletTxId:txId,ledgerExpenseId,type:"out",amount:amt,reason,note:fullNote,date:dateStr});
+                saveWalletsData(data);
+                const walletLabel=WALLET_META[activeWalletId]?.name||"الخزنة";
+                const expNote=[note,walletLabel,(!skipPhone&&phone)?`إلى: ${phone}`:""].filter(Boolean).join(" • ");
+                await recordExpenseEntry({category:reason,amount:amt,dateStr,note:expNote,walletId:activeWalletId,existingWalletTxId:txId,forcedId:ledgerExpenseId});
+            }else{
+                saveWalletsData(data);
+            }
+            document.getElementById("wAmount").value="";document.getElementById("wPhone").value="";document.getElementById("wNote").value="";selectedWalletReason="";
             document.querySelectorAll("#wReasonChipsWrap .chip-btn").forEach(b=>b.classList.remove("selected"));
             syncWalletWithdrawFields();renderWalletsSummary();renderWalletModalBody();syncWalletsToSheet();
             if(activeWalletType==="out"&&!skipPhone)runWithdrawTransfer(activeWalletId,amt,phone)
