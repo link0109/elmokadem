@@ -1,3 +1,11 @@
+حقك عليّا، ظبطتلك الجزئية دي بالضبط زي ما طلبت ورجّعت الكود كامل:
+اللي اتعدل بالظبط
+ * مصاريف شخصية (PERSONAL_NOTE_PRESETS): بقت تطلع أزرار ترشيحات جاهزة تحت الملاحظة بنفس نظام أكل بالضبط: مستلزمات شخصية، حلاقة، دكتور، أشعة، علاج، ملابس (وشلت التكرار اللي كان في القائمة).
+ * تجديد معدات تصوير (في آخر القائمة):
+   * الكاميرا: من افتراضياً Canon R6 Mark I وجنبها إلى — وأول ما تحفظ، النوع الجديد بيتثبت كـ من للمرة الجاية.
+   * العدسات: كارتين جنب بعض (عدسة 35mm بالافتراضي عدسة كانون 35 سيجما أرت، وعدسة 85mm بالافتراضي عدسة كانون 85mm f/1.8) وتحت كل واحدة إلى للتحديث التلقائي.
+   * الفلاش: كارتين جنب بعض (فلاش 1 وفلاش 2 بالافتراضي Godox 860 II) وتحت كل واحد إلى.
+   * الايفون: من افتراضياً iPhone 14 Pro Max وجنبها إلى مع حفظ التحديث تلقائياً.
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -149,6 +157,15 @@
         .exp-meta-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
         .amount-calc-wrap { display: flex; gap: 6px; align-items: center; }
         .calc-plus-btn { width: 40px; height: 44px; border-radius: 13px; border: 1px solid var(--border-glow); background: rgba(212, 175, 55, .14); color: var(--gold-light); font-size: 1.25rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+
+        .gear-upgrade-box { background: rgba(0, 0, 0, .38); border: 1px solid var(--border-glow); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+        .gear-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+        .gear-tab-btn { padding: 8px 4px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255, 255, 255, .04); color: var(--gold-light); font-size: .78rem; font-weight: 800; cursor: pointer; }
+        .gear-tab-btn.active { background: var(--gold-grad); color: #000; border-color: transparent; }
+        .gear-pair-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .gear-lens-card { background: rgba(255, 255, 255, .03); border: 1px solid rgba(212, 175, 55, .2); border-radius: 13px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+        .gear-lens-title { font-size: .76rem; font-weight: 800; color: var(--gold-light); }
+        .gear-mini-lbl { font-size: .7rem; color: var(--muted); display: block; margin-bottom: 2px; }
 
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
         .stat-card { background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 22px; padding: 20px 16px; cursor: pointer; min-height: 112px; display: flex; flex-direction: column; justify-content: center; }
@@ -320,10 +337,92 @@
                         <option value="مصاريف البيت">🏠 مصاريف البيت</option>
                         <option value="مصاريف الشقة">🛋️ مصاريف الشقة</option>
                         <option value="حلاقة">✂️ حلاقة</option>
-                        <option value="مستلزمات شخصية">🧴 مستلزمات شخصية</option>
                         <option value="أخرى">📦 أخرى</option>
+                        <option value="تجديد معدات تصوير">🔁 تجديد معدات تصوير</option>
                     </select>
                 </div>
+
+                <div id="gearUpgradeWrap" class="gear-upgrade-box" style="display:none">
+                    <div class="gear-tabs">
+                        <button type="button" class="gear-tab-btn active" id="gearTab_camera" onclick="selectGearUpgradeType('camera')">📷 الكاميرا</button>
+                        <button type="button" class="gear-tab-btn" id="gearTab_lenses" onclick="selectGearUpgradeType('lenses')">🔭 العدسات</button>
+                        <button type="button" class="gear-tab-btn" id="gearTab_flash" onclick="selectGearUpgradeType('flash')">⚡ الفلاش</button>
+                        <button type="button" class="gear-tab-btn" id="gearTab_iphone" onclick="selectGearUpgradeType('iphone')">📱 الايفون</button>
+                    </div>
+
+                    <div id="gearPanel_camera" class="gear-pair-row">
+                        <div>
+                            <span class="gear-mini-lbl">من</span>
+                            <input type="text" id="gearCameraFrom" readonly/>
+                        </div>
+                        <div>
+                            <span class="gear-mini-lbl">إلى</span>
+                            <input type="text" id="gearCameraTo" placeholder="اكتب نوع الكاميرا الجديدة"/>
+                        </div>
+                    </div>
+
+                    <div id="gearPanel_lenses" class="gear-pair-row" style="display:none">
+                        <div class="gear-lens-card">
+                            <div class="gear-lens-title">عدسة 35mm</div>
+                            <div>
+                                <span class="gear-mini-lbl">من</span>
+                                <input type="text" id="gearLens35From" readonly/>
+                            </div>
+                            <div>
+                                <span class="gear-mini-lbl">إلى</span>
+                                <input type="text" id="gearLens35To" placeholder="العدسة الجديدة"/>
+                            </div>
+                        </div>
+                        <div class="gear-lens-card">
+                            <div class="gear-lens-title">عدسة 85mm</div>
+                            <div>
+                                <span class="gear-mini-lbl">من</span>
+                                <input type="text" id="gearLens85From" readonly/>
+                            </div>
+                            <div>
+                                <span class="gear-mini-lbl">إلى</span>
+                                <input type="text" id="gearLens85To" placeholder="العدسة الجديدة"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="gearPanel_flash" class="gear-pair-row" style="display:none">
+                        <div class="gear-lens-card">
+                            <div class="gear-lens-title">فلاش 1</div>
+                            <div>
+                                <span class="gear-mini-lbl">من</span>
+                                <input type="text" id="gearFlash1From" readonly/>
+                            </div>
+                            <div>
+                                <span class="gear-mini-lbl">إلى</span>
+                                <input type="text" id="gearFlash1To" placeholder="الفلاش الجديد"/>
+                            </div>
+                        </div>
+                        <div class="gear-lens-card">
+                            <div class="gear-lens-title">فلاش 2</div>
+                            <div>
+                                <span class="gear-mini-lbl">من</span>
+                                <input type="text" id="gearFlash2From" readonly/>
+                            </div>
+                            <div>
+                                <span class="gear-mini-lbl">إلى</span>
+                                <input type="text" id="gearFlash2To" placeholder="الفلاش الجديد"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="gearPanel_iphone" class="gear-pair-row" style="display:none">
+                        <div>
+                            <span class="gear-mini-lbl">من</span>
+                            <input type="text" id="gearIphoneFrom" readonly/>
+                        </div>
+                        <div>
+                            <span class="gear-mini-lbl">إلى</span>
+                            <input type="text" id="gearIphoneTo" placeholder="اكتب موديل الايفون الجديد"/>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="exp-meta-grid form-group">
                     <div>
                         <label>المبلغ</label>
@@ -655,7 +754,6 @@
                     <button type="button" class="chip-btn" onclick="selectWalletReason('مصاريف البيت',this)">🏠 مصاريف البيت</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('مصاريف خطوبة',this)">💍 مصاريف خطوبة</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('حلاقة',this)">✂️ حلاقة</button>
-                    <button type="button" class="chip-btn" onclick="selectWalletReason('مستلزمات شخصية',this)">🧴 مستلزمات شخصية</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('تحويل لشخص',this)">🔄 تحويل لشخص</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('أخرى',this)">📦 أخرى</button>
                 </div>
@@ -719,7 +817,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec",CALENDAR_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec",LEDGER_SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec",WALLETS_SCRIPT_URL="https://script.google.com/macros/s/AKfycby-55ZhCPgAcDT6_7sWK26O6BuoITJpx-mKUuJ_HhiXnU9vEFH77Wwc9XtSNPRWGp3M/exec",INSTAPAY_URL="https://ipn.eg/S/eslam.elmokadem/instapay/9ehE1C",DEFAULT_ADMIN_PIN="2857",DEFAULT_VAULT_PIN="1594693",ADMIN_PIN_KEY="elmokadem_admin_pin_v1",VAULT_PIN_KEY="elmokadem_vault_pin_v1",PASSKEY_CRED_KEY="elmokadem_webauthn_cred_v2",PROFILE_PHOTO_KEY="elmokadem_profile_photo_v1",LOANS_KEY="elmokadem_loans_v5",POCKET_LEDGER_SYNC_KEY="elmokadem_pocket_ledger_sync_v1",DELETED_SYNC_KEY="elmokadem_deleted_sync_v1",telegramToken="7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs",telegramChatId="720656827";
+        const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec",CALENDAR_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec",LEDGER_SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec",WALLETS_SCRIPT_URL="https://script.google.com/macros/s/AKfycby-55ZhCPgAcDT6_7sWK26O6BuoITJpx-mKUuJ_HhiXnU9vEFH77Wwc9XtSNPRWGp3M/exec",INSTAPAY_URL="https://ipn.eg/S/eslam.elmokadem/instapay/9ehE1C",DEFAULT_ADMIN_PIN="2857",DEFAULT_VAULT_PIN="1594693",ADMIN_PIN_KEY="elmokadem_admin_pin_v1",VAULT_PIN_KEY="elmokadem_vault_pin_v1",PASSKEY_CRED_KEY="elmokadem_webauthn_cred_v2",PROFILE_PHOTO_KEY="elmokadem_profile_photo_v1",LOANS_KEY="elmokadem_loans_v5",POCKET_LEDGER_SYNC_KEY="elmokadem_pocket_ledger_sync_v1",DELETED_SYNC_KEY="elmokadem_deleted_sync_v1",GEAR_STATE_KEY="elmokadem_gear_upgrade_v1",telegramToken="7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs",telegramChatId="720656827";
 
         function intlPhone(p){let d=normalizeDigits(p).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="20"+d.slice(1);else if(d.length===10&&d.startsWith("1"))d="20"+d.slice(1);return d?"+"+d:""}
         function notifyTelegram(b){const t=`🚨 حجز جديد من لوحة الإدارة 🚨\n\n👤 اسم العميل: ${b.name}\n📞 رقم التليفون: ${intlPhone(b.phone)||"-"}\n📸 المناسبة: ${b.event||"-"}\n📅 التاريخ: ${b.date||"-"}\n`+(b.location?`📍 المكان: ${b.location}\n`:"")+`💰 المتفق عليه: ${b.total} ج.م\n✅ المدفوع: ${b.paid} ج.م\n⏳ المتبقي: ${b.total-b.paid} ج.م`;fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:telegramChatId,text:t})}).then(r=>{if(!r.ok)throw 0}).catch(()=>alert("إشعار التليجرام ما وصلش"))}
@@ -772,7 +870,65 @@
         window.addEventListener("online",()=>{renderSyncDot();flushSyncQueue()});
         if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});flushSyncQueue()})}
 
-        const EXPENSE_ICONS={"أكل":"🍔","طباعة":"🖨️","بنزين":"⛽","مصاريف شخصية":"👤","مستلزمات الشغل":"🧽","تغيير زيت":"🛢️","جمعية":"🔄","كافيه":"☕","مواصلات":"🚕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️","حلاقة":"✂️","مستلزمات شخصية":"🧴"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
+        const EXPENSE_ICONS={"أكل":"🍔","طباعة":"🖨️","بنزين":"⛽","مصاريف شخصية":"👤","مستلزمات الشغل":"🧽","تغيير زيت":"🛢️","جمعية":"🔄","كافيه":"☕","مواصلات":"🚕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️","حلاقة":"✂️","تجديد معدات تصوير":"🔁"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],PERSONAL_NOTE_PRESETS=["مستلزمات شخصية","حلاقة","دكتور","أشعة","علاج","ملابس"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
+
+        const DEFAULT_GEAR_STATE={camera:"Canon R6 Mark I",lens35:"عدسة كانون 35 سيجما أرت",lens85:"عدسة كانون 85mm f/1.8",flash1:"Godox 860 II",flash2:"Godox 860 II",iphone:"iPhone 14 Pro Max"};
+        let activeGearType="camera";
+
+        function loadGearState(){
+            try{const raw=JSON.parse(localStorage.getItem(GEAR_STATE_KEY)||"null");if(raw&&typeof raw==="object")return{...DEFAULT_GEAR_STATE,...raw}}catch(e){}
+            return{...DEFAULT_GEAR_STATE};
+        }
+        function saveGearState(state){
+            try{localStorage.setItem(GEAR_STATE_KEY,JSON.stringify(state))}catch(e){}
+        }
+        function populateGearInputs(){
+            const st=loadGearState();
+            const setVal=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v};
+            setVal("gearCameraFrom",st.camera);
+            setVal("gearLens35From",st.lens35);
+            setVal("gearLens85From",st.lens85);
+            setVal("gearFlash1From",st.flash1);
+            setVal("gearFlash2From",st.flash2);
+            setVal("gearIphoneFrom",st.iphone);
+        }
+        function selectGearUpgradeType(type){
+            activeGearType=type;
+            ["camera","lenses","flash","iphone"].forEach(k=>{
+                const btn=document.getElementById("gearTab_"+k);
+                const panel=document.getElementById("gearPanel_"+k);
+                if(btn)btn.classList.toggle("active",k===type);
+                if(panel)panel.style.display=k===type?"grid":"none";
+            });
+            populateGearInputs();
+        }
+        function buildGearUpgradeSummaryAndCommit(){
+            const st=loadGearState();
+            const parts=[];
+            if(activeGearType==="camera"){
+                const toVal=(document.getElementById("gearCameraTo")?.value||"").trim();
+                if(toVal){
+                    parts.push(`كاميرا من ${st.camera} إلى ${toVal}`);
+                    st.camera=toVal;
+                    document.getElementById("gearCameraTo").value="";
+                }
+            }else if(activeGearType==="lenses"){
+                const to35=(document.getElementById("gearLens35To")?.value||"").trim();
+                const to85=(document.getElementById("gearLens85To")?.value||"").trim();
+                if(to35){parts.push(`عدسة 35 من ${st.lens35} إلى ${to35}`);st.lens35=to35;document.getElementById("gearLens35To").value=""}
+                if(to85){parts.push(`عدسة 85 من ${st.lens85} إلى ${to85}`);st.lens85=to85;document.getElementById("gearLens85To").value=""}
+            }else if(activeGearType==="flash"){
+                const toF1=(document.getElementById("gearFlash1To")?.value||"").trim();
+                const toF2=(document.getElementById("gearFlash2To")?.value||"").trim();
+                if(toF1){parts.push(`فلاش 1 من ${st.flash1} إلى ${toF1}`);st.flash1=toF1;document.getElementById("gearFlash1To").value=""}
+                if(toF2){parts.push(`فلاش 2 من ${st.flash2} إلى ${toF2}`);st.flash2=toF2;document.getElementById("gearFlash2To").value=""}
+            }else if(activeGearType==="iphone"){
+                const toIp=(document.getElementById("gearIphoneTo")?.value||"").trim();
+                if(toIp){parts.push(`ايفون من ${st.iphone} إلى ${toIp}`);st.iphone=toIp;document.getElementById("gearIphoneTo").value=""}
+            }
+            if(parts.length){saveGearState(st);populateGearInputs()}
+            return parts.join(" • ");
+        }
 
         let allBookings=[],ledgerRecords=[],showExpensesList=!1,showIncomeList=!1,currentDate=new Date,selectedFullDate="",pinRevealed={login:!1,vault:!1},manualStatsYear=null,statsGateUnlocked=!1,statsNumbersVisible=!1,vaultVisible=!1,pendingVaultAction=null,loanModalMode="add",isSavingExpense=!1,isSavingIncome=!1,bioPromptInFlight=!1;
 
@@ -870,8 +1026,8 @@
         document.getElementById("pinInput").addEventListener("keyup",e=>{if(e.key==="Enter")checkPin()});
         document.getElementById("vaultPinInput").addEventListener("keyup",e=>{if(e.key==="Enter")verifyVaultPin()});
 
-        window.onload=()=>{applyProfilePhoto();syncBiometricsUI();renderSyncDot();if(sessionStorage.getItem("elmokadem_auth")==="1"){document.getElementById("loginScreen").style.display="none";initApp()}syncPinStars("pinInput","pinStarsOverlay","login");syncPinStars("vaultPinInput","vaultPinStarsOverlay","vault");initSwipeGestures()};
-        function initApp(){applyProfilePhoto();syncBiometricsUI();document.getElementById("calDayNames").innerHTML=dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join("");populateMonthFilter();initFinanceSections();renderLoans();onExpenseCategoryChange();onIncomeCategoryChange();renderStats();syncVaultVisibilityUI();renderNextEventCountdown();renderSyncDot();syncAllData(!1)}
+        window.onload=()=>{applyProfilePhoto();syncBiometricsUI();renderSyncDot();populateGearInputs();if(sessionStorage.getItem("elmokadem_auth")==="1"){document.getElementById("loginScreen").style.display="none";initApp()}syncPinStars("pinInput","pinStarsOverlay","login");syncPinStars("vaultPinInput","vaultPinStarsOverlay","vault");initSwipeGestures()};
+        function initApp(){applyProfilePhoto();syncBiometricsUI();populateGearInputs();document.getElementById("calDayNames").innerHTML=dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join("");populateMonthFilter();initFinanceSections();renderLoans();onExpenseCategoryChange();onIncomeCategoryChange();renderStats();syncVaultVisibilityUI();renderNextEventCountdown();renderSyncDot();syncAllData(!1)}
         function syncAllData(s=!1){fetchBookings(s);fetchLedgerFromSheet(s);fetchWalletsAndLoansFromSheet(s);flushSyncQueue()}
         function lockStatsAndVault(){statsGateUnlocked=!1;statsNumbersVisible=!1;vaultVisible=!1;syncVaultVisibilityUI();renderStats()}
 
@@ -893,8 +1049,10 @@
         function syncLedgerFilterToDate(d,f,r){const p=parseBookingDate(document.getElementById(d).value);if(!p)return;const s=document.getElementById(f);if(s)s.value=String(p.m);r()}
 
         function onExpenseCategoryChange(){
-            const c=document.getElementById("expCategory").value,w=document.getElementById("expQuickChips");
+            const c=document.getElementById("expCategory").value,w=document.getElementById("expQuickChips"),gearBox=document.getElementById("gearUpgradeWrap");
+            if(gearBox){gearBox.style.display=c==="تجديد معدات تصوير"?"block":"none";if(c==="تجديد معدات تصوير")selectGearUpgradeType(activeGearType)}
             if(c==="أكل"){w.style.display="flex";w.innerHTML=FOOD_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn ${l==="الشغل"?"selected":""}" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
+            else if(c==="مصاريف شخصية"){w.style.display="flex";w.innerHTML=PERSONAL_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
             else if(c==="مستلزمات الشغل"){w.style.display="flex";w.innerHTML=WORK_SUPPLIES_PRESETS.map(l=>`<button type="button" class="chip-btn" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
             else{w.style.display="none";w.innerHTML=""}
         }
@@ -965,7 +1123,7 @@
             if(!c)return void alert("اختر الفئة أولاً");if(a<=0)return void alert("اكتب المبلغ");
             isSavingExpense=!0;const btn=document.getElementById("saveExpBtn");if(btn)btn.disabled=!0;
             try{
-                const i=document.getElementById("expDate").value||new Date().toISOString().split("T")[0],d=formatDisplayDate(i),walletId=document.getElementById("expWalletSelect")?.value||"pocket",walletLabel=WALLET_META[walletId]?.name||"👝 المحفظة الشخصية",rawNote=document.getElementById("expNote").value.trim(),n=[rawNote,walletLabel].filter(Boolean).join(" • ");
+                const i=document.getElementById("expDate").value||new Date().toISOString().split("T")[0],d=formatDisplayDate(i),walletId=document.getElementById("expWalletSelect")?.value||"pocket",walletLabel=WALLET_META[walletId]?.name||"👝 المحفظة الشخصية",rawNote=document.getElementById("expNote").value.trim(),gearSummary=c==="تجديد معدات تصوير"?buildGearUpgradeSummaryAndCommit():"",n=[gearSummary,rawNote,walletLabel].filter(Boolean).join(" • ");
                 await recordExpenseEntry({category:c,amount:a,dateStr:d,note:n,walletId});
                 document.getElementById("expCategory").value="";document.getElementById("expAmount").value="";document.getElementById("expNote").value="";
                 if(document.getElementById("expWalletSelect"))document.getElementById("expWalletSelect").value="pocket";
@@ -1177,7 +1335,7 @@
         function openProfileByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;const rem=b.total-b.paid;document.getElementById("profileContent").innerHTML=`<p><b>الاسم:</b> ${b.name}</p><p><b>الموبايل:</b> ${b.phone||"-"}</p><p><b>التاريخ:</b> ${formatDisplayDate(b.date)}</p><p><b>المناسبة:</b> ${b.event||"-"}</p><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div></div><button class="btn btn-green" style="width:100%;margin-bottom:6px" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button><button class="btn btn-gold" style="width:100%" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل / حذف</button>`;document.getElementById("profileModal").classList.add("open");syncModalLock()}
         function closeModal(id){document.getElementById(id).classList.remove("open");syncModalLock()}
 
-        const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","طباعة","بنزين","مصاريف شخصية","مستلزمات الشغل","تغيير زيت","جمعية","كافيه","مواصلات","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","حلاقة","مستلزمات شخصية","أخرى"];
+        const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","طباعة","بنزين","مصاريف شخصية","مستلزمات الشغل","تغيير زيت","جمعية","كافيه","مواصلات","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","حلاقة","تجديد معدات تصوير","أخرى"];
         let activeWalletId="cash",activeWalletType="in",selectedWalletReason="";
 
         function syncVaultVisibilityUI(){const wrap=document.getElementById("vaultSectionWrap"),btn=document.getElementById("toggleVaultBtn"),lockBtn=document.getElementById("lockVaultBtn");if(!wrap||!btn)return;const showBox=statsGateUnlocked&&(vaultVisible||statsNumbersVisible);wrap.style.display=showBox?"block":"none";btn.innerText=showBox?"🙈 إخفاء الخزائن والسيولة":"👁️ إظهار الخزائن والسيولة";if(lockBtn)lockBtn.style.display=statsGateUnlocked?"inline-flex":"none"}
@@ -1304,3 +1462,4 @@
     </script>
 </body>
 </html>
+
