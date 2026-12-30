@@ -631,6 +631,7 @@
                         <option value="جمعية">🔄 جمعية</option>
                         <option value="طباعة">🖨️ طباعة</option>
                         <option value="أكل">🍔 أكل</option>
+                        <option value="مستلزمات الشغل">🧽 مستلزمات الشغل</option>
                         <option value="بنزين">⛽ بنزين</option>
                         <option value="تغيير زيت">🛢️ تغيير زيت</option>
                         <option value="مواصلات">🚕 مواصلات</option>
@@ -697,9 +698,10 @@
                     <label>الفئة</label>
                     <select id="incCategory" required onchange="onIncomeCategoryChange()">
                         <option value="" selected disabled>-- اختر الفئة --</option>
-                        <option value="راتب الشركة">💼 راتب الشركة</option>
-                        <option value="تصوير إضافي">📸 تصوير إضافي</option>
                         <option value="كوميشن">💸 كوميشن</option>
+                        <option value="تصوير إضافي">📸 تصوير إضافي</option>
+                        <option value="راتب الشركة">💼 راتب الشركة</option>
+                        <option value="دخل من الشركة إضافي">🏢 دخل من الشركة إضافي</option>
                         <option value="مستحقات خارجية">🧾 مستحقات خارجية</option>
                         <option value="بنزين">⛽ بنزين</option>
                         <option value="انشاء موقع">🌐 انشاء موقع</option>
@@ -951,6 +953,7 @@
                 <label>اتسحبت في إيه؟</label>
                 <div class="quick-chips">
                     <button type="button" class="chip-btn" onclick="selectWalletReason('أكل',this)">🍔 أكل</button>
+                    <button type="button" class="chip-btn" onclick="selectWalletReason('مستلزمات الشغل',this)">🧽 مستلزمات الشغل</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('جمعية',this)">🔄 جمعية</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('شحن رصيد',this)">📲 شحن رصيد</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('تجديد باقة',this)">📶 تجديد باقة</button>
@@ -1023,7 +1026,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec",CALENDAR_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec",LEDGER_SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec",WALLETS_SCRIPT_URL="https://script.google.com/macros/s/AKfycby-55ZhCPgAcDT6_7sWK26O6BuoITJpx-mKUuJ_HhiXnU9vEFH77Wwc9XtSNPRWGp3M/exec",INSTAPAY_URL="https://ipn.eg/S/eslam.elmokadem/instapay/9ehE1C",DEFAULT_ADMIN_PIN="2857",DEFAULT_VAULT_PIN="1594693",ADMIN_PIN_KEY="elmokadem_admin_pin_v1",VAULT_PIN_KEY="elmokadem_vault_pin_v1",PASSKEY_CRED_KEY="elmokadem_webauthn_cred_v2",PROFILE_PHOTO_KEY="elmokadem_profile_photo_v1",LOANS_KEY="elmokadem_loans_v5",telegramToken="7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs",telegramChatId="720656827";
+        const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec",CALENDAR_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec",LEDGER_SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec",WALLETS_SCRIPT_URL="https://script.google.com/macros/s/AKfycby-55ZhCPgAcDT6_7sWK26O6BuoITJpx-mKUuJ_HhiXnU9vEFH77Wwc9XtSNPRWGp3M/exec",INSTAPAY_URL="https://ipn.eg/S/eslam.elmokadem/instapay/9ehE1C",DEFAULT_ADMIN_PIN="2857",DEFAULT_VAULT_PIN="1594693",ADMIN_PIN_KEY="elmokadem_admin_pin_v1",VAULT_PIN_KEY="elmokadem_vault_pin_v1",PASSKEY_CRED_KEY="elmokadem_webauthn_cred_v2",PROFILE_PHOTO_KEY="elmokadem_profile_photo_v1",LOANS_KEY="elmokadem_loans_v5",POCKET_LEDGER_SYNC_KEY="elmokadem_pocket_ledger_sync_v1",telegramToken="7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs",telegramChatId="720656827";
 
         function intlPhone(p){let d=normalizeDigits(p).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="20"+d.slice(1);else if(d.length===10&&d.startsWith("1"))d="20"+d;return d?"+"+d:""}
         function notifyTelegram(b){const t=`🚨 حجز جديد من لوحة الإدارة 🚨\n\n👤 اسم العميل: ${b.name}\n📞 رقم التليفون: ${intlPhone(b.phone)||"-"}\n📸 المناسبة: ${b.event||"-"}\n📅 التاريخ: ${b.date||"-"}\n`+(b.location?`📍 المكان: ${b.location}\n`:"")+`💰 المتفق عليه: ${b.total} ج.م\n✅ المدفوع: ${b.paid} ج.م\n⏳ المتبقي: ${b.total-b.paid} ج.م`;fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:telegramChatId,text:t})}).then(r=>{if(!r.ok)throw 0}).catch(()=>alert("إشعار التليجرام ما وصلش"))}
@@ -1058,13 +1061,18 @@
         window.addEventListener("online",()=>{flushSyncQueue()});
         if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});flushSyncQueue()})}
 
-        const EXPENSE_ICONS={"جمعية":"🔄","طباعة":"🖨️","أكل":"🍔","بنزين":"⛽","تغيير زيت":"🛢️","مواصلات":"🚕","كافيه":"☕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️"},INCOME_ICONS={"راتب الشركة":"💼","تصوير إضافي":"📸","كوميشن":"💸","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
+        const EXPENSE_ICONS={"جمعية":"🔄","طباعة":"🖨️","أكل":"🍔","مستلزمات الشغل":"🧽","بنزين":"⛽","تغيير زيت":"🛢️","مواصلات":"🚕","كافيه":"☕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
 
         let allBookings=[],ledgerRecords=[],showExpensesList=!1,showIncomeList=!1,currentDate=new Date,selectedFullDate="",pinRevealed={login:!1,vault:!1},manualStatsYear=null,statsGateUnlocked=!1,statsNumbersVisible=!1,vaultUnlocked=!1,vaultVisible=!1,pendingVaultAction=null,loanModalMode="add",isSavingExpense=!1,isSavingIncome=!1,bioPromptInFlight=!1;
 
         const arabicMonths=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],dayNames=["سبت","أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة"];
         const getAdminPin=()=>normalizeDigits(localStorage.getItem(ADMIN_PIN_KEY)||DEFAULT_ADMIN_PIN).trim();
         const getVaultPin=()=>normalizeDigits(localStorage.getItem(VAULT_PIN_KEY)||DEFAULT_VAULT_PIN).trim();
+
+        function loadPocketLedgerSync(){try{return JSON.parse(localStorage.getItem(POCKET_LEDGER_SYNC_KEY)||"[]")}catch(e){return[]}}
+        function savePocketLedgerSync(list){try{localStorage.setItem(POCKET_LEDGER_SYNC_KEY,JSON.stringify(list))}catch(e){}}
+        function addPocketLedgerSync(entry){const list=loadPocketLedgerSync();if(!list.some(x=>x.ledgerExpenseId===entry.ledgerExpenseId)){list.push(entry);savePocketLedgerSync(list)}}
+        function removePocketLedgerSync(ledgerExpenseId,walletTxId){const list=loadPocketLedgerSync().filter(x=>x.ledgerExpenseId!==ledgerExpenseId&&(!walletTxId||x.walletTxId!==walletTxId));savePocketLedgerSync(list)}
 
         function b64ToBuf(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
         function bufToB64(buf){const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
@@ -1172,8 +1180,26 @@
         function onEventTypeChange(){const e=document.getElementById("fEvent").value,k=e==="كتب كتاب في البيت";document.getElementById("katbKitabSlotWrap").style.display=k?"block":"none";if(!k){document.getElementById("fKatbSlot").value="";document.getElementById("fKatbCustom").value="";document.getElementById("fKatbCustom").style.display="none"}}
         function onKatbSlotChange(){document.getElementById("fKatbCustom").style.display=document.getElementById("fKatbSlot").value==="توقيت مخصص"?"block":"none"}
         function syncLedgerFilterToDate(d,f,r){const p=parseBookingDate(document.getElementById(d).value);if(!p)return;const s=document.getElementById(f);if(s)s.value=String(p.m);r()}
-        function onExpenseCategoryChange(){const c=document.getElementById("expCategory").value,w=document.getElementById("expQuickChips");c==="أكل"?(w.style.display="flex",w.innerHTML=FOOD_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn ${l==="الشغل"?"selected":""}" onclick="applyFoodPreset('${l}',this)">${l}</button>`).join("")):(w.style.display="none",w.innerHTML="")}
-        function applyFoodPreset(l,e){const n=document.getElementById("expNote");n.value=n.value.trim()?(n.value.includes(l)?n.value:`${n.value} - ${l}`):l;document.querySelectorAll("#expQuickChips .chip-btn").forEach(b=>b.classList.remove("selected"));if(e)e.classList.add("selected")}
+
+        function onExpenseCategoryChange(){
+            const c=document.getElementById("expCategory").value,w=document.getElementById("expQuickChips");
+            if(c==="أكل"){
+                w.style.display="flex";
+                w.innerHTML=FOOD_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn ${l==="الشغل"?"selected":""}" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("");
+            }else if(c==="مستلزمات الشغل"){
+                w.style.display="flex";
+                w.innerHTML=WORK_SUPPLIES_PRESETS.map(l=>`<button type="button" class="chip-btn" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("");
+            }else{
+                w.style.display="none";w.innerHTML="";
+            }
+        }
+        function applyNotePreset(l,e){
+            const cleanLabel=l.replace(/^(🧽|🧼|📦)\s*/,"").trim();
+            const n=document.getElementById("expNote");
+            n.value=n.value.trim()?(n.value.includes(cleanLabel)?n.value:`${n.value} - ${cleanLabel}`):cleanLabel;
+            document.querySelectorAll("#expQuickChips .chip-btn").forEach(b=>b.classList.remove("selected"));
+            if(e)e.classList.add("selected");
+        }
         function onIncomeCategoryChange(){const c=document.getElementById("incCategory").value,w=document.getElementById("incQuickChips");c==="كوميشن"?(w.style.display="flex",w.innerHTML=COMMISSION_AMOUNT_PRESETS.map(a=>`<button type="button" class="chip-btn green-chip" onclick="applyCommissionPreset(${a},this)">${a} ج.م</button>`).join("")):(w.style.display="none",w.innerHTML="")}
         function applyCommissionPreset(a,e){document.getElementById("incAmount").value=String(a);document.querySelectorAll("#incQuickChips .chip-btn").forEach(b=>b.classList.remove("selected"));if(e)e.classList.add("selected")}
         function toggleLedgerList(t){t==="expenses"?(showExpensesList=!showExpensesList,document.getElementById("expensesList").style.display=showExpensesList?"block":"none",renderExpenses()):(showIncomeList=!showIncomeList,document.getElementById("incomeList").style.display=showIncomeList?"block":"none",renderExtraIncome())}
@@ -1203,7 +1229,9 @@
             if(walletId&&!existingWalletTxId){
                 const data=loadWalletsData();if(!Array.isArray(data[walletId]))data[walletId]=[];
                 walletTxId="expw_"+Date.now();
-                data[walletId].push({id:walletTxId,type:"out",amount:amt,reason:category,note:note||"",date:dateStr,ledgerExpenseId:id});
+                const txObj={id:walletTxId,type:"out",amount:amt,reason:category,note:note||"",date:dateStr,ledgerExpenseId:id};
+                data[walletId].push(txObj);
+                addPocketLedgerSync({walletId,walletTxId,ledgerExpenseId:id,type:"out",amount:amt,reason:category,note:note||"",date:dateStr});
                 saveWalletsData(data);renderWalletsSummary();syncWalletsToSheet();
             }
             ledgerRecords.push({id,row:null,type:"expense",amount:amt,reason,date:dateStr,walletId:walletId||null,walletTxId,pendingSync:!0});
@@ -1234,7 +1262,7 @@
             const target=ledgerRecords.find(x=>x.id===id||(r&&Number(x.row)===Number(r)));
             if(!skipWalletUndo&&target&&target.walletId&&target.walletTxId){
                 const data=loadWalletsData();
-                if(Array.isArray(data[target.walletId])){data[target.walletId]=data[target.walletId].filter(tx=>tx.id!==target.walletTxId);saveWalletsData(data);renderWalletsSummary();syncWalletsToSheet()}
+                if(Array.isArray(data[target.walletId])){data[target.walletId]=data[target.walletId].filter(tx=>tx.id!==target.walletTxId);saveWalletsData(data);removePocketLedgerSync(target.id,target.walletTxId);renderWalletsSummary();syncWalletsToSheet()}
             }
             const rowToDelete=target?.row||r;
             ledgerRecords=ledgerRecords.filter(x=>x.id!==id&&(!rowToDelete||Number(x.row)!==Number(rowToDelete)));
@@ -1350,7 +1378,7 @@
         function openProfileByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;const rem=b.total-b.paid;document.getElementById("profileContent").innerHTML=`<p><b>الاسم:</b> ${b.name}</p><p><b>الموبايل:</b> ${b.phone||"-"}</p><p><b>التاريخ:</b> ${formatDisplayDate(b.date)}</p><p><b>المناسبة:</b> ${b.event||"-"}</p><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div></div><button class="btn btn-green" style="width:100%;margin-bottom:6px" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button><button class="btn btn-gold" style="width:100%" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل / حذف</button>`;document.getElementById("profileModal").classList.add("open");syncModalLock()}
         function closeModal(id){document.getElementById(id).classList.remove("open");syncModalLock()}
 
-        const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","جمعية","طباعة","بنزين","تغيير زيت","مواصلات","كافيه","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","أخرى"];
+        const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","مستلزمات الشغل","جمعية","طباعة","بنزين","تغيير زيت","مواصلات","كافيه","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","أخرى"];
         let activeWalletId="cash",activeWalletType="in",selectedWalletReason="";
 
         function syncVaultVisibilityUI(){const wrap=document.getElementById("vaultSectionWrap"),btn=document.getElementById("toggleVaultBtn"),lockBtn=document.getElementById("lockVaultBtn");if(!wrap||!btn)return;const showBox=vaultVisible||statsNumbersVisible;wrap.style.display=showBox?"block":"none";btn.innerText=showBox?"🙈 إخفاء الخزائن والسيولة":"🔒 إظهار الخزائن والسيولة";if(lockBtn)lockBtn.style.display=(vaultUnlocked||statsGateUnlocked)?"inline-flex":"none"}
@@ -1372,8 +1400,29 @@
             if(!navigator.onLine||!WALLETS_SCRIPT_URL)return;
             try{
                 const res=await fetch(WALLETS_SCRIPT_URL,{cache:"no-store"});const d=await res.json();if(!d||!d.ok)return;
-                if(Array.isArray(d.log)&&d.log.length){const grouped={};WALLET_IDS.forEach(id=>grouped[id]=[]);d.log.forEach(row=>{const w=String(row.wallet||row["الخزنة"]||"").trim();if(!WALLET_IDS.includes(w))return;grouped[w].push({id:String(row.tx_id||row["رقم الحركة"]||("tx_"+Math.random().toString(36).slice(2,7))),transferId:String(row.transfer_id||row["رقم التحويل"]||""),type:String(row.type||row["النوع"]||"in").trim()==="out"?"out":"in",amount:toNum(row.amount??row["المبلغ"]??0),reason:String(row.reason||row["السبب"]||""),note:String(row.note??row["ملاحظة"]??""),date:formatDisplayDate(String(row.date??row["التاريخ"]??""))})});if(Array.isArray(grouped.pocket)&&grouped.pocket.length===1&&grouped.pocket[0].reason==="رصيد افتتاحي"&&(toNum(grouped.pocket[0].amount)===100||toNum(grouped.pocket[0].amount)===110)){grouped.pocket[0].amount=WALLET_DEFAULTS.pocket}saveWalletsData(grouped)}
-                else if(d.summary){const s=d.summary;const grouped={};WALLET_IDS.forEach(id=>{let amt=toNum(s[id]??WALLET_DEFAULTS[id]);if(id==="pocket"&&(amt===100||amt===110))amt=WALLET_DEFAULTS.pocket;grouped[id]=[{id:"init_"+id,type:"in",amount:amt,reason:"رصيد افتتاحي",note:"",date:formatDisplayDate(String(s.updated_at||""))}]});saveWalletsData(grouped)}
+                const localWallets=loadWalletsData();
+                const pendingSyncs=loadPocketLedgerSync();
+                if(Array.isArray(d.log)&&d.log.length){
+                    const grouped={};WALLET_IDS.forEach(id=>grouped[id]=[]);
+                    d.log.forEach(row=>{const w=String(row.wallet||row["الخزنة"]||"").trim();if(!WALLET_IDS.includes(w))return;grouped[w].push({id:String(row.tx_id||row["رقم الحركة"]||("tx_"+Math.random().toString(36).slice(2,7))),transferId:String(row.transfer_id||row["رقم التحويل"]||""),type:String(row.type||row["النوع"]||"in").trim()==="out"?"out":"in",amount:toNum(row.amount??row["المبلغ"]??0),reason:String(row.reason||row["السبب"]||""),note:String(row.note??row["ملاحظة"]??""),date:formatDisplayDate(String(row.date??row["التاريخ"]??"")),ledgerExpenseId:row.ledgerExpenseId||""})});
+                    pendingSyncs.forEach(ps=>{
+                        if(!ps.walletId||!WALLET_IDS.includes(ps.walletId))return;
+                        if(!Array.isArray(grouped[ps.walletId]))grouped[ps.walletId]=[];
+                        const exists=grouped[ps.walletId].some(tx=>tx.id===ps.walletTxId||(ps.ledgerExpenseId&&tx.ledgerExpenseId===ps.ledgerExpenseId));
+                        if(!exists){grouped[ps.walletId].push({id:ps.walletTxId,type:ps.type,amount:ps.amount,reason:ps.reason,note:ps.note,date:ps.date,ledgerExpenseId:ps.ledgerExpenseId})}
+                    });
+                    if(Array.isArray(grouped.pocket)&&grouped.pocket.length===1&&grouped.pocket[0].reason==="رصيد افتتاحي"&&(toNum(grouped.pocket[0].amount)===100||toNum(grouped.pocket[0].amount)===110)){grouped.pocket[0].amount=WALLET_DEFAULTS.pocket}
+                    saveWalletsData(grouped);
+                }else if(d.summary){
+                    const s=d.summary;const grouped={};
+                    WALLET_IDS.forEach(id=>{
+                        let amt=toNum(s[id]??WALLET_DEFAULTS[id]);
+                        if(id==="pocket"&&(amt===100||amt===110))amt=WALLET_DEFAULTS.pocket;
+                        const existingLocal=Array.isArray(localWallets[id])?localWallets[id].filter(x=>x.id!=="init_"+id):[];
+                        grouped[id]=[{id:"init_"+id,type:"in",amount:amt,reason:"رصيد افتتاحي",note:"",date:formatDisplayDate(String(s.updated_at||""))},...existingLocal];
+                    });
+                    saveWalletsData(grouped);
+                }
                 if(d.summary&&d.summary.opening_extra!==undefined)setOpeningBalance(d.summary.opening_extra);
                 if(Array.isArray(d.loans)&&d.loans.length){const loans=d.loans.map((r,idx)=>({id:String(r.loan_id||r["الرقم"]||("loan_"+idx)),name:String(r.name||r["الاسم"]||"").trim(),amount:toNum(r.amount??r["المبلغ"]??0),note:String(r.type||r["النوع"]||"سلفة").trim(),date:formatDisplayDate(String(r.date||r["التاريخ"]||""))})).filter(x=>x.name&&toNum(x.amount)>0);saveLoans(loans);renderLoans()}
                 renderWalletsSummary();
@@ -1417,6 +1466,7 @@
             if(!confirm("حذف الحركة دي ومزامنتها مع المصاريف؟"))return;
             const data=loadWalletsData(),target=(data[activeWalletId]||[]).find(x=>x.id===txId),trId=target?.transferId;
             if(trId){WALLET_IDS.forEach(id=>{data[id]=(data[id]||[]).filter(x=>x.transferId!==trId)})}else{data[activeWalletId]=(data[activeWalletId]||[]).filter(x=>x.id!==txId)}
+            removePocketLedgerSync(target?.ledgerExpenseId,txId);
             saveWalletsData(data);
             if(target&&target.type==="out"){
                 const matchRec=ledgerRecords.find(x=>x.type==="expense"&&((target.ledgerExpenseId&&x.id===target.ledgerExpenseId)||x.walletTxId===txId||(toNum(x.amount)===toNum(target.amount)&&x.date===target.date&&String(x.reason||"").startsWith(String(target.reason||"")))));
