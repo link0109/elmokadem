@@ -106,8 +106,44 @@
         .section.active { display: block; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .bottom-dock-wrap { position: fixed; bottom: 12px; left: 0; right: 0; width: 100%; z-index: 80; display: flex; justify-content: center; padding: 0 8px; pointer-events: none; }
-        .bottom-dock { pointer-events: auto; width: 100%; max-width: 720px; background: rgba(15, 15, 18, .94); backdrop-filter: blur(22px); border: 1px solid var(--border-glow); border-radius: 24px; padding: 6px; display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 2px; box-shadow: 0 15px 40px rgba(0, 0, 0, .88), 0 0 25px rgba(212, 175, 55, .14); }
+        /* شريط الأقسام السفلي ثابت تماماً فوق المحتوى أثناء التمرير */
+        .bottom-dock-wrap {
+            position: fixed;
+            bottom: 12px;
+            left: 0;
+            right: 0;
+            width: 100vw;
+            max-width: 100vw;
+            z-index: 9990;
+            display: flex;
+            justify-content: center;
+            padding: 0 8px;
+            pointer-events: none;
+            transform: translate3d(0, 0, 0);
+            -webkit-transform: translate3d(0, 0, 0);
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            touch-action: none;
+        }
+        .bottom-dock {
+            pointer-events: auto;
+            width: 100%;
+            max-width: 720px;
+            background: rgba(15, 15, 18, .96);
+            backdrop-filter: blur(22px);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 6px;
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 2px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .88), 0 0 25px rgba(212, 175, 55, .14);
+            transform: translateZ(0);
+            touch-action: manipulation;
+        }
         .dock-btn { flex: 1 1 0; min-width: 0; background: transparent; border: none; color: var(--muted); padding: 7px 2px; border-radius: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .58rem; font-weight: 700; position: relative; white-space: nowrap; transition: all .22s ease; }
         .dock-btn .ico { font-size: 1rem; line-height: 1.15; }
         .dock-btn.active { background: var(--gold-grad); color: #000; font-weight: 800; box-shadow: 0 4px 16px rgba(212, 175, 55, .35); }
@@ -136,8 +172,9 @@
 
         .next-event-card { margin-top: 12px; background: linear-gradient(135deg, rgba(212, 175, 55, .18) 0%, rgba(18, 18, 22, .94) 68%, rgba(16, 185, 129, .1) 100%); border: 1px solid var(--border-glow); border-radius: 20px; padding: 14px 16px; cursor: pointer; }
         .next-event-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .next-event-days { min-width: 76px; text-align: center; background: var(--gold-grad); color: #000; border-radius: 14px; padding: 8px 6px; font-weight: 900; line-height: 1.15; flex-shrink: 0; }
+        .next-event-days { min-width: 72px; text-align: center; background: var(--gold-grad); color: #000; border-radius: 14px; padding: 8px 8px; font-weight: 900; line-height: 1.15; flex-shrink: 0; }
         .next-event-days .big { font-size: 1.35rem; display: block; }
+        .next-event-days .today-lbl { font-size: .92rem; font-weight: 900; display: block; letter-spacing: .2px; }
         .next-event-days .lbl { font-size: .64rem; display: block; }
         .next-event-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
         .next-event-item { background: rgba(0, 0, 0, .35); border: 1px solid rgba(212, 175, 55, .2); border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -200,6 +237,7 @@
         .chip-btn.selected { background: var(--gold); color: #000; }
         .chip-btn.green-chip { background: rgba(16, 185, 129, .14); border-color: rgba(16, 185, 129, .5); color: #6ee7b7; }
         .chip-btn.green-chip.selected { background: var(--success); color: #000; }
+        .chip-btn.step-chip { background: rgba(255, 255, 255, .06); border-color: var(--border-glow); color: var(--gold-light); font-weight: 900; padding: 6px 11px; }
 
         .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .84); backdrop-filter: blur(8px); z-index: 120; display: none; align-items: center; justify-content: center; padding: 14px; overscroll-behavior: contain; }
         .modal-overlay.open { display: flex; }
@@ -427,6 +465,7 @@
                         <input type="date" id="expDate" onchange="syncLedgerFilterToDate('expDate','expMonthFilter',renderExpenses)"/>
                     </div>
                 </div>
+                <div id="expAmountChips" class="quick-chips" style="display:none;margin-top:-4px;margin-bottom:10px"></div>
                 <div class="form-group">
                     <label>الفلوس اتصرفت منين؟</label>
                     <select id="expWalletSelect">
@@ -863,6 +902,12 @@
 
         const EXPENSE_ICONS={"أكل":"🍔","طباعة":"🖨️","بنزين":"⛽","مصاريف شخصية":"👤","مستلزمات الشغل":"🧽","تغيير زيت":"🛢️","جمعية":"🔄","كافيه":"☕","مواصلات":"🚕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️","حلاقة":"✂️","تجديد معدات تصوير":"🔁"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],PERSONAL_NOTE_PRESETS=["مستلزمات شخصية","حلاقة","دكتور","أشعة","علاج","ملابس"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
 
+        const EXPENSE_AMOUNT_PRESETS={
+            "تغيير زيت":[220],
+            "بنزين":[200],
+            "أكل":[20,30,40,50,100]
+        };
+
         const DEFAULT_GEAR_STATE={camera:"Canon R6 Mark I",lens35:"عدسة كانون 35 سيجما أرت",lens85:"عدسة كانون 85mm f/1.8",flash1:"Godox 860 II",flash2:"Godox 860 II",iphone:"iPhone 14 Pro Max"};
         let activeGearType="camera";
 
@@ -1032,15 +1077,43 @@
             activateTabNow(t,b);
         }
 
-        function initSwipeGestures(){let x=0,y=0,c=!1;document.addEventListener("touchstart",e=>{if(document.body.classList.contains("modal-open")||document.getElementById("loginScreen").style.display!=="none")return;if(e.target.closest("input,select,textarea,.modal")){x=0;return}const t=e.touches[0];x=t.clientX;y=t.clientY;c=Boolean(e.target.closest("#calendarSwipeBox"))},{passive:!0});document.addEventListener("touchend",e=>{if(!x||document.body.classList.contains("modal-open"))return;const t=e.changedTouches[0],d=t.clientX-x,m=t.clientY-y;x=0;if(Math.abs(d)<65||Math.abs(d)<Math.abs(m)*1.45)return;if(c){changeMonth(d>0?1:-1);return}const i=TAB_ORDER.findIndex(id=>document.getElementById(id)?.classList.contains("active"));if(i===-1)return;const k=d>0?Math.min(TAB_ORDER.length-1,i+1):Math.max(0,i-1);if(k!==i)switchTab(TAB_ORDER[k])},{passive:!0})}
+        function initSwipeGestures(){let x=0,y=0,c=!1;document.addEventListener("touchstart",e=>{if(document.body.classList.contains("modal-open")||document.getElementById("loginScreen").style.display!=="none")return;if(e.target.closest("input,select,textarea,.modal,.bottom-dock-wrap")){x=0;return}const t=e.touches[0];x=t.clientX;y=t.clientY;c=Boolean(e.target.closest("#calendarSwipeBox"))},{passive:!0});document.addEventListener("touchend",e=>{if(!x||document.body.classList.contains("modal-open"))return;const t=e.changedTouches[0],d=t.clientX-x,m=t.clientY-y;x=0;if(Math.abs(d)<65||Math.abs(d)<Math.abs(m)*1.45)return;if(c){changeMonth(d>0?1:-1);return}const i=TAB_ORDER.findIndex(id=>document.getElementById(id)?.classList.contains("active"));if(i===-1)return;const k=d>0?Math.min(TAB_ORDER.length-1,i+1):Math.max(0,i-1);if(k!==i)switchTab(TAB_ORDER[k])},{passive:!0})}
         function goToToday(){currentDate=new Date;renderCalendar();const t=currentDate;openDayDetails(`${String(t.getDate()).padStart(2,"0")}/${String(t.getMonth()+1).padStart(2,"0")}/${t.getFullYear()}`)}
         function openQuickBooking(){selectedFullDate="";openBookingForm(!1)}
         function onEventTypeChange(){const e=document.getElementById("fEvent").value,k=e==="كتب كتاب في البيت";document.getElementById("katbKitabSlotWrap").style.display=k?"block":"none";if(!k){document.getElementById("fKatbSlot").value="";document.getElementById("fKatbCustom").value="";document.getElementById("fKatbCustom").style.display="none"}}
         function onKatbSlotChange(){document.getElementById("fKatbCustom").style.display=document.getElementById("fKatbSlot").value==="توقيت مخصص"?"block":"none"}
         function syncLedgerFilterToDate(d,f,r){const p=parseBookingDate(document.getElementById(d).value);if(!p)return;const s=document.getElementById(f);if(s)s.value=String(p.m);r()}
 
+        function applyExpenseAmountPreset(amt,btn){
+            const inp=document.getElementById("expAmount");
+            if(inp)inp.value=String(amt);
+            document.querySelectorAll("#expAmountChips .chip-btn[data-amt]").forEach(b=>b.classList.remove("selected"));
+            if(btn)btn.classList.add("selected");
+        }
+        function stepExpenseAmount(delta){
+            const inp=document.getElementById("expAmount");
+            if(!inp)return;
+            const cur=parseCalcSum(inp.value);
+            const next=Math.max(0,Math.round((cur+delta)*100)/100);
+            inp.value=String(next);
+            document.querySelectorAll("#expAmountChips .chip-btn[data-amt]").forEach(b=>{
+                b.classList.toggle("selected",Number(b.dataset.amt)===next);
+            });
+        }
+        function renderExpenseAmountChips(category){
+            const wrap=document.getElementById("expAmountChips");
+            if(!wrap)return;
+            const presets=EXPENSE_AMOUNT_PRESETS[category];
+            if(!presets||!presets.length){wrap.style.display="none";wrap.innerHTML="";return}
+            const amtBtns=presets.map(a=>`<button type="button" class="chip-btn" data-amt="${a}" onclick="applyExpenseAmountPreset(${a},this)">${a} ج.م</button>`).join("");
+            const stepBtns=`<button type="button" class="chip-btn step-chip" onclick="stepExpenseAmount(5)">+5</button><button type="button" class="chip-btn step-chip" onclick="stepExpenseAmount(-5)">-5</button>`;
+            wrap.innerHTML=amtBtns+stepBtns;
+            wrap.style.display="flex";
+        }
+
         function onExpenseCategoryChange(){
             const c=document.getElementById("expCategory").value,w=document.getElementById("expQuickChips"),gearBox=document.getElementById("gearUpgradeWrap");
+            renderExpenseAmountChips(c);
             if(gearBox){gearBox.style.display=c==="تجديد معدات تصوير"?"block":"none";if(c==="تجديد معدات تصوير")selectGearUpgradeType(activeGearType)}
             if(c==="أكل"){w.style.display="flex";w.innerHTML=FOOD_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn ${l==="الشغل"?"selected":""}" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
             else if(c==="مصاريف شخصية"){w.style.display="flex";w.innerHTML=PERSONAL_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
@@ -1261,7 +1334,7 @@
             const diffDays=dayEvents[0].diffDays;
             const dateStr=formatDisplayDate(dayEvents[0].date);
 
-            const badgeHtml=diffDays===0?`<span class="big">اليوم</span>`
+            const badgeHtml=diffDays===0?`<span class="today-lbl">اليوم</span>`
                 :diffDays===1?`<span class="big">1</span><span class="lbl">غداً</span>`
                 :`<span class="big">${diffDays}</span><span class="lbl">يوم متبقي</span>`;
 
