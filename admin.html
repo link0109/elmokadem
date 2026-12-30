@@ -49,279 +49,47 @@
             padding-bottom: 108px;
         }
 
-        body.modal-open {
-            overflow: hidden;
-            touch-action: none;
-        }
+        body.modal-open { overflow: hidden; touch-action: none; }
 
         #loginScreen {
-            position: fixed;
-            inset: 0;
+            position: fixed; inset: 0;
             background: linear-gradient(180deg, rgba(5, 5, 5, .78) 0%, rgba(5, 5, 5, .96) 100%), url("./background.jpeg") center/cover no-repeat;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
+            z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
         }
 
         .login-card {
-            background: rgba(14, 14, 17, .88);
-            backdrop-filter: blur(22px);
-            border: 1px solid var(--border-glow);
-            border-radius: 30px;
-            padding: 30px 24px;
-            width: 100%;
-            max-width: 375px;
-            text-align: center;
+            background: rgba(14, 14, 17, .88); backdrop-filter: blur(22px); border: 1px solid var(--border-glow);
+            border-radius: 30px; padding: 30px 24px; width: 100%; max-width: 375px; text-align: center;
             box-shadow: 0 28px 70px rgba(0, 0, 0, .92), 0 0 42px rgba(212, 175, 55, .14);
         }
 
-        .login-avatar-wrap {
-            width: 92px;
-            height: 92px;
-            margin: 0 auto 14px;
-            border-radius: 50%;
-            padding: 3px;
-            background: var(--gold-grad);
-            box-shadow: 0 0 28px rgba(212, 175, 55, .35);
-            position: relative;
-            cursor: pointer;
-        }
+        .login-avatar-wrap { width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%; padding: 3px; background: var(--gold-grad); box-shadow: 0 0 28px rgba(212, 175, 55, .35); position: relative; cursor: pointer; }
+        .login-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #141417; display: block; }
+        .brand-logo { font-family: 'Cinzel', serif; background: var(--gold-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; }
+        .brand-sub { font-size: .72rem; letter-spacing: 2.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 20px; }
 
-        .login-avatar {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            background: #141417;
-            display: block;
-        }
+        .pin-wrap { position: relative; margin: 12px 0 16px; }
+        .pin-input { width: 100%; height: 54px; padding: 0 46px; border-radius: 18px; border: 1px solid var(--border-glow); background: linear-gradient(180deg, rgba(16, 16, 20, .98) 0%, rgba(7, 7, 9, .98) 100%); color: transparent; caret-color: transparent; font-size: 1.45rem; font-weight: 800; text-align: center; letter-spacing: 8px; direction: ltr; unicode-bidi: plaintext; outline: none; box-shadow: inset 0 2px 10px rgba(0, 0, 0, .65), 0 0 0 1px rgba(212, 175, 55, .08); transition: .2s; position: relative; z-index: 2; }
+        .pin-input.revealed { color: var(--gold-light); caret-color: var(--gold-light); }
+        .pin-input:focus { border-color: var(--gold-light); box-shadow: inset 0 2px 10px rgba(0, 0, 0, .65), 0 0 18px rgba(212, 175, 55, .25); }
+        .pin-stars-overlay { position: absolute; top: 0; bottom: 0; left: 46px; right: 46px; display: flex; align-items: center; justify-content: center; color: var(--gold-light); font-size: 1.55rem; font-weight: 800; letter-spacing: 8px; line-height: 1; direction: ltr; pointer-events: none; z-index: 3; user-select: none; white-space: nowrap; }
+        .pin-stars-overlay.ghost { color: rgba(250, 227, 156, .22); font-size: 1.25rem; letter-spacing: 6px; }
+        .pin-stars-overlay.hidden { display: none; }
+        .pin-eye-btn { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: rgba(212, 175, 55, .14); border: 1px solid var(--border); color: var(--gold-light); width: 34px; height: 34px; border-radius: 11px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; z-index: 4; }
 
-        .brand-logo {
-            font-family: 'Cinzel', serif;
-            background: var(--gold-grad);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-size: 1.8rem;
-            font-weight: 800;
-            letter-spacing: 3px;
-        }
+        .lightbox { position: fixed; inset: 0; z-index: 100000; background: rgba(0, 0, 0, .94); backdrop-filter: blur(14px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 92vw; max-height: 78vh; border-radius: 24px; border: 1.5px solid var(--border-glow); box-shadow: 0 24px 70px rgba(0, 0, 0, .95); cursor: default; }
 
-        .brand-sub {
-            font-size: .72rem;
-            letter-spacing: 2.5px;
-            color: var(--muted);
-            text-transform: uppercase;
-            margin-bottom: 20px;
-        }
-
-        .pin-wrap {
-            position: relative;
-            margin: 12px 0 16px;
-        }
-
-        .pin-input {
-            width: 100%;
-            height: 54px;
-            padding: 0 46px;
-            border-radius: 18px;
-            border: 1px solid var(--border-glow);
-            background: linear-gradient(180deg, rgba(16, 16, 20, .98) 0%, rgba(7, 7, 9, .98) 100%);
-            color: transparent;
-            caret-color: transparent;
-            font-size: 1.45rem;
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: 8px;
-            direction: ltr;
-            unicode-bidi: plaintext;
-            outline: none;
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, .65), 0 0 0 1px rgba(212, 175, 55, .08);
-            transition: .2s;
-            position: relative;
-            z-index: 2;
-        }
-
-        .pin-input.revealed {
-            color: var(--gold-light);
-            caret-color: var(--gold-light);
-        }
-
-        .pin-input:focus {
-            border-color: var(--gold-light);
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, .65), 0 0 18px rgba(212, 175, 55, .25);
-        }
-
-        .pin-stars-overlay {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 46px;
-            right: 46px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--gold-light);
-            font-size: 1.55rem;
-            font-weight: 800;
-            letter-spacing: 8px;
-            line-height: 1;
-            direction: ltr;
-            pointer-events: none;
-            z-index: 3;
-            user-select: none;
-            white-space: nowrap;
-        }
-
-        .pin-stars-overlay.ghost {
-            color: rgba(250, 227, 156, .22);
-            font-size: 1.25rem;
-            letter-spacing: 6px;
-        }
-
-        .pin-stars-overlay.hidden {
-            display: none;
-        }
-
-        .pin-eye-btn {
-            position: absolute;
-            left: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(212, 175, 55, .14);
-            border: 1px solid var(--border);
-            color: var(--gold-light);
-            width: 34px;
-            height: 34px;
-            border-radius: 11px;
-            cursor: pointer;
-            font-size: 1rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 4;
-        }
-
-        .lightbox {
-            position: fixed;
-            inset: 0;
-            z-index: 100000;
-            background: rgba(0, 0, 0, .94);
-            backdrop-filter: blur(14px);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            cursor: zoom-out;
-        }
-
-        .lightbox.open {
-            display: flex;
-        }
-
-        .lightbox img {
-            max-width: 92vw;
-            max-height: 78vh;
-            border-radius: 24px;
-            border: 1.5px solid var(--border-glow);
-            box-shadow: 0 24px 70px rgba(0, 0, 0, .95);
-            cursor: default;
-        }
-
-        header {
-            padding: 9px 10px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(9, 9, 11, .92);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(212, 175, 55, .18);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            gap: 6px;
-        }
-
-        .brand-pill {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-            flex: 1 1 155px;
-        }
-
-        .brand-avatar-img {
-            width: 36px;
-            height: 36px;
-            border-radius: 12px;
-            object-fit: cover;
-            border: 1.5px solid var(--gold);
-            box-shadow: 0 4px 16px rgba(212, 175, 55, .28);
-            flex-shrink: 0;
-            background: #161619;
-            cursor: pointer;
-        }
-
-        header h1 {
-            font-family: 'Cinzel', serif;
-            font-size: .82rem;
-            font-weight: 800;
-            letter-spacing: .6px;
-            color: var(--gold-light);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .header-sub {
-            font-size: .62rem;
-            color: var(--muted);
-            display: block;
-            margin-top: -1px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            flex-wrap: nowrap;
-            flex-shrink: 0;
-        }
-
-        .client-link-btn, .logout-btn, .settings-btn, .sync-btn {
-            background: rgba(255, 255, 255, .05);
-            color: var(--gold-light);
-            border: 1px solid var(--border);
-            padding: 6px 7px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-size: .68rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 2px;
-            cursor: pointer;
-            white-space: nowrap;
-            line-height: 1.1;
-        }
-
-        .logout-btn {
-            background: rgba(244, 63, 94, .12);
-            border-color: rgba(244, 63, 94, .42);
-            color: #fda4af;
-        }
-
-        .sync-btn {
-            background: rgba(212, 175, 55, .14);
-            border-color: var(--border-glow);
-        }
+        header { padding: 9px 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: rgba(9, 9, 11, .92); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(212, 175, 55, .18); position: sticky; top: 0; z-index: 50; gap: 6px; }
+        .brand-pill { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 155px; }
+        .brand-avatar-img { width: 36px; height: 36px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--gold); box-shadow: 0 4px 16px rgba(212, 175, 55, .28); flex-shrink: 0; background: #161619; cursor: pointer; }
+        header h1 { font-family: 'Cinzel', serif; font-size: .82rem; font-weight: 800; letter-spacing: .6px; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .header-sub { font-size: .62rem; color: var(--muted); display: block; margin-top: -1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .header-actions { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; }
+        .client-link-btn, .logout-btn, .settings-btn, .sync-btn { background: rgba(255, 255, 255, .05); color: var(--gold-light); border: 1px solid var(--border); padding: 6px 7px; border-radius: 10px; text-decoration: none; font-size: .68rem; font-weight: 700; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; white-space: nowrap; line-height: 1.1; }
+        .logout-btn { background: rgba(244, 63, 94, .12); border-color: rgba(244, 63, 94, .42); color: #fda4af; }
+        .sync-btn { background: rgba(212, 175, 55, .14); border-color: var(--border-glow); }
 
         @media (max-width: 460px) {
             .brand-pill { flex: 1 1 100%; }
@@ -329,128 +97,25 @@
             .header-actions > * { flex: 1; justify-content: center; }
         }
 
-        .container {
-            max-width: 820px;
-            margin: 0 auto;
-            padding: 14px 14px 0;
-            width: 100%;
-        }
-
+        .container { max-width: 820px; margin: 0 auto; padding: 14px 14px 0; width: 100%; }
         .section { display: none; animation: slideUp .28s cubic-bezier(.16, 1, .3, 1); }
         .section.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .bottom-dock-wrap {
-            position: fixed;
-            bottom: 12px;
-            left: 0;
-            right: 0;
-            width: 100%;
-            z-index: 80;
-            display: flex;
-            justify-content: center;
-            padding: 0 8px;
-            pointer-events: none;
-        }
-
-        .bottom-dock {
-            pointer-events: auto;
-            width: 100%;
-            max-width: 720px;
-            background: rgba(15, 15, 18, .94);
-            backdrop-filter: blur(22px);
-            border: 1px solid var(--border-glow);
-            border-radius: 24px;
-            padding: 6px;
-            display: flex;
-            flex-direction: row;
-            align-items: stretch;
-            justify-content: space-between;
-            gap: 2px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, .88), 0 0 25px rgba(212, 175, 55, .14);
-        }
-
-        .dock-btn {
-            flex: 1 1 0;
-            min-width: 0;
-            background: transparent;
-            border: none;
-            color: var(--muted);
-            padding: 7px 2px;
-            border-radius: 16px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            font-size: .58rem;
-            font-weight: 700;
-            position: relative;
-            white-space: nowrap;
-            transition: all .22s ease;
-        }
-
+        .bottom-dock-wrap { position: fixed; bottom: 12px; left: 0; right: 0; width: 100%; z-index: 80; display: flex; justify-content: center; padding: 0 8px; pointer-events: none; }
+        .bottom-dock { pointer-events: auto; width: 100%; max-width: 720px; background: rgba(15, 15, 18, .94); backdrop-filter: blur(22px); border: 1px solid var(--border-glow); border-radius: 24px; padding: 6px; display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 2px; box-shadow: 0 15px 40px rgba(0, 0, 0, .88), 0 0 25px rgba(212, 175, 55, .14); }
+        .dock-btn { flex: 1 1 0; min-width: 0; background: transparent; border: none; color: var(--muted); padding: 7px 2px; border-radius: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .58rem; font-weight: 700; position: relative; white-space: nowrap; transition: all .22s ease; }
         .dock-btn .ico { font-size: 1rem; line-height: 1.15; }
         .dock-btn.active { background: var(--gold-grad); color: #000; font-weight: 800; box-shadow: 0 4px 16px rgba(212, 175, 55, .35); }
+        .dock-badge { position: absolute; top: 2px; left: 10%; background: var(--danger); color: #fff; font-size: .56rem; font-weight: 800; padding: 0 4px; border-radius: 999px; border: 1.5px solid #101012; line-height: 1.3; }
 
-        .dock-badge {
-            position: absolute;
-            top: 2px;
-            left: 10%;
-            background: var(--danger);
-            color: #fff;
-            font-size: .56rem;
-            font-weight: 800;
-            padding: 0 4px;
-            border-radius: 999px;
-            border: 1.5px solid #101012;
-            line-height: 1.3;
-        }
-
-        .hero-banner {
-            background: linear-gradient(135deg, rgba(212, 175, 55, .18) 0%, rgba(20, 20, 22, .95) 60%, rgba(244, 63, 94, .14) 100%);
-            border: 1px solid var(--border-glow);
-            border-radius: 22px;
-            padding: 18px;
-            margin-bottom: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .hero-banner.income-banner {
-            background: linear-gradient(135deg, rgba(16, 185, 129, .2) 0%, rgba(20, 20, 22, .95) 65%, rgba(212, 175, 55, .14) 100%);
-            border-color: rgba(16, 185, 129, .5);
-        }
-
-        .hero-banner.expense-banner {
-            background: linear-gradient(135deg, rgba(244, 63, 94, .2) 0%, rgba(20, 20, 22, .95) 65%, rgba(212, 175, 55, .12) 100%);
-            border-color: rgba(244, 63, 94, .5);
-        }
-
+        .hero-banner { background: linear-gradient(135deg, rgba(212, 175, 55, .18) 0%, rgba(20, 20, 22, .95) 60%, rgba(244, 63, 94, .14) 100%); border: 1px solid var(--border-glow); border-radius: 22px; padding: 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+        .hero-banner.income-banner { background: linear-gradient(135deg, rgba(16, 185, 129, .2) 0%, rgba(20, 20, 22, .95) 65%, rgba(212, 175, 55, .14) 100%); border-color: rgba(16, 185, 129, .5); }
+        .hero-banner.expense-banner { background: linear-gradient(135deg, rgba(244, 63, 94, .2) 0%, rgba(20, 20, 22, .95) 65%, rgba(212, 175, 55, .12) 100%); border-color: rgba(244, 63, 94, .5); }
         .hero-label { font-size: .8rem; color: var(--gold-light); opacity: .92; }
         .hero-num { font-size: 1.8rem; font-weight: 800; color: #fff; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-        .hero-pill {
-            background: rgba(244, 63, 94, .16);
-            border: 1px solid rgba(244, 63, 94, .45);
-            color: #fda4af;
-            padding: 6px 12px;
-            border-radius: 14px;
-            font-size: .82rem;
-            font-weight: 800;
-        }
-
-        .hero-pill.green {
-            background: rgba(16, 185, 129, .16);
-            border-color: rgba(16, 185, 129, .45);
-            color: #6ee7b7;
-        }
+        .hero-pill { background: rgba(244, 63, 94, .16); border: 1px solid rgba(244, 63, 94, .45); color: #fda4af; padding: 6px 12px; border-radius: 14px; font-size: .82rem; font-weight: 800; }
+        .hero-pill.green { background: rgba(16, 185, 129, .16); border-color: rgba(16, 185, 129, .45); color: #6ee7b7; }
 
         .cal-box { background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 22px; padding: 14px; touch-action: pan-y; }
         .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -465,15 +130,20 @@
         .booking-badge { font-size: .58rem; background: var(--gold-grad); color: #000; padding: 1px 5px; border-radius: 6px; font-weight: 800; max-width: 95%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .quick-book-bar { margin-top: 12px; display: flex; gap: 8px; }
 
-        select, input {
-            width: 100%; min-width: 0; max-width: 100%; height: 44px; padding: 0 12px;
-            border-radius: 14px; border: 1px solid var(--border); background: rgba(15, 15, 17, .95);
-            color: var(--text); font-size: .9rem; outline: none;
-        }
-        input[type="date"] {
-            width: 100%; height: 44px; padding: 0 8px; font-size: .8rem; line-height: 42px;
-            color-scheme: dark; display: block; direction: ltr; text-align: center; appearance: none; -webkit-appearance: none;
-        }
+        .sync-status-bar { margin-top: 10px; padding: 8px 12px; border-radius: 14px; font-size: .76rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--border); background: rgba(16, 185, 129, .1); color: #6ee7b7; }
+        .sync-status-bar.pending { background: rgba(212, 175, 55, .14); border-color: var(--border-glow); color: var(--gold-light); }
+        .sync-status-bar.offline { background: rgba(244, 63, 94, .12); border-color: rgba(244, 63, 94, .42); color: #fda4af; }
+
+        .next-event-card { margin-top: 12px; background: linear-gradient(135deg, rgba(212, 175, 55, .18) 0%, rgba(18, 18, 22, .94) 68%, rgba(16, 185, 129, .1) 100%); border: 1px solid var(--border-glow); border-radius: 20px; padding: 14px 16px; cursor: pointer; }
+        .next-event-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .next-event-days { min-width: 76px; text-align: center; background: var(--gold-grad); color: #000; border-radius: 14px; padding: 8px 6px; font-weight: 900; line-height: 1.15; flex-shrink: 0; }
+        .next-event-days .big { font-size: 1.35rem; display: block; }
+        .next-event-days .lbl { font-size: .64rem; display: block; }
+        .next-event-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .next-event-item { background: rgba(0, 0, 0, .35); border: 1px solid rgba(212, 175, 55, .2); border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+        select, input { width: 100%; min-width: 0; max-width: 100%; height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--border); background: rgba(15, 15, 17, .95); color: var(--text); font-size: .9rem; outline: none; }
+        input[type="date"] { width: 100%; height: 44px; padding: 0 8px; font-size: .8rem; line-height: 42px; color-scheme: dark; display: block; direction: ltr; text-align: center; appearance: none; -webkit-appearance: none; }
         select:focus, input:focus { border-color: var(--gold); }
 
         .exp-meta-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
@@ -600,6 +270,11 @@
                 <button class="btn btn-gold" style="flex:1;padding:14px;font-size:.96rem;border-radius:16px" onclick="openQuickBooking()">⚡ حجز سريع</button>
                 <button class="btn btn-ghost" style="padding:14px 16px;border-radius:16px" onclick="goToToday()">اليوم</button>
             </div>
+            <div id="syncStatusBar" class="sync-status-bar">
+                <span id="syncStatusText">🟢 متصل • كل العمليات متزامنة مع الشيت</span>
+                <button type="button" id="syncQueueNowBtn" class="btn btn-gold" style="padding:4px 10px;font-size:.7rem;display:none" onclick="flushSyncQueue()">مزامنة الآن</button>
+            </div>
+            <div id="nextEventCardWrap"></div>
         </div>
 
         <div id="debtsTab" class="section">
@@ -628,14 +303,14 @@
                     <label>الفئة</label>
                     <select id="expCategory" required onchange="onExpenseCategoryChange()">
                         <option value="" selected disabled>-- اختر الفئة --</option>
-                        <option value="جمعية">🔄 جمعية</option>
-                        <option value="طباعة">🖨️ طباعة</option>
                         <option value="أكل">🍔 أكل</option>
-                        <option value="مستلزمات الشغل">🧽 مستلزمات الشغل</option>
+                        <option value="طباعة">🖨️ طباعة</option>
                         <option value="بنزين">⛽ بنزين</option>
+                        <option value="مستلزمات الشغل">🧽 مستلزمات الشغل</option>
                         <option value="تغيير زيت">🛢️ تغيير زيت</option>
-                        <option value="مواصلات">🚕 مواصلات</option>
+                        <option value="جمعية">🔄 جمعية</option>
                         <option value="كافيه">☕ كافيه</option>
+                        <option value="مواصلات">🚕 مواصلات</option>
                         <option value="صيانة معدات التصوير">📷 صيانة معدات التصوير</option>
                         <option value="صيانة الموتوسيكل">🏍️ صيانة الموتوسيكل</option>
                         <option value="قطع غيار الموتوسيكل">🔧 قطع غيار الموتوسيكل</option>
@@ -953,8 +628,12 @@
                 <label>اتسحبت في إيه؟</label>
                 <div class="quick-chips">
                     <button type="button" class="chip-btn" onclick="selectWalletReason('أكل',this)">🍔 أكل</button>
+                    <button type="button" class="chip-btn" onclick="selectWalletReason('طباعة',this)">🖨️ طباعة</button>
+                    <button type="button" class="chip-btn" onclick="selectWalletReason('بنزين',this)">⛽ بنزين</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('مستلزمات الشغل',this)">🧽 مستلزمات الشغل</button>
+                    <button type="button" class="chip-btn" onclick="selectWalletReason('تغيير زيت',this)">🛢️ تغيير زيت</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('جمعية',this)">🔄 جمعية</button>
+                    <button type="button" class="chip-btn" onclick="selectWalletReason('كافيه',this)">☕ كافيه</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('شحن رصيد',this)">📲 شحن رصيد</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('تجديد باقة',this)">📶 تجديد باقة</button>
                     <button type="button" class="chip-btn" onclick="selectWalletReason('شحن كارت فكة',this)">🎟️ شحن كارت فكة</button>
@@ -1026,7 +705,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec",CALENDAR_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec",LEDGER_SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec",WALLETS_SCRIPT_URL="https://script.google.com/macros/s/AKfycby-55ZhCPgAcDT6_7sWK26O6BuoITJpx-mKUuJ_HhiXnU9vEFH77Wwc9XtSNPRWGp3M/exec",INSTAPAY_URL="https://ipn.eg/S/eslam.elmokadem/instapay/9ehE1C",DEFAULT_ADMIN_PIN="2857",DEFAULT_VAULT_PIN="1594693",ADMIN_PIN_KEY="elmokadem_admin_pin_v1",VAULT_PIN_KEY="elmokadem_vault_pin_v1",PASSKEY_CRED_KEY="elmokadem_webauthn_cred_v2",PROFILE_PHOTO_KEY="elmokadem_profile_photo_v1",LOANS_KEY="elmokadem_loans_v5",POCKET_LEDGER_SYNC_KEY="elmokadem_pocket_ledger_sync_v1",telegramToken="7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs",telegramChatId="720656827";
+        const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwRERPpnK9Xs8o865CvDLqzYRO-EQp072ewWtBmZIsktyzEe6QoowVOp_UpjbM9PWkl/exec",CALENDAR_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxfe8XkU07wPzvk6G32tJlYQ0N3ok7mh-xQoelL57PoC7XvcldsF6JAEHOdfH-EUP_-/exec",LEDGER_SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RNOyC-jw9YMtQX1nhFrBMq2M2KnNTcK5cmai8k-ue4CfcEn2Wc9nSU3c9xhGpSno/exec",WALLETS_SCRIPT_URL="https://script.google.com/macros/s/AKfycby-55ZhCPgAcDT6_7sWK26O6BuoITJpx-mKUuJ_HhiXnU9vEFH77Wwc9XtSNPRWGp3M/exec",INSTAPAY_URL="https://ipn.eg/S/eslam.elmokadem/instapay/9ehE1C",DEFAULT_ADMIN_PIN="2857",DEFAULT_VAULT_PIN="1594693",ADMIN_PIN_KEY="elmokadem_admin_pin_v1",VAULT_PIN_KEY="elmokadem_vault_pin_v1",PASSKEY_CRED_KEY="elmokadem_webauthn_cred_v2",PROFILE_PHOTO_KEY="elmokadem_profile_photo_v1",LOANS_KEY="elmokadem_loans_v5",POCKET_LEDGER_SYNC_KEY="elmokadem_pocket_ledger_sync_v1",DELETED_SYNC_KEY="elmokadem_deleted_sync_v1",telegramToken="7769219526:AAGL3eyYRgdSQRcX2jbpkEgFEnsHcCgnrcs",telegramChatId="720656827";
 
         function intlPhone(p){let d=normalizeDigits(p).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="20"+d.slice(1);else if(d.length===10&&d.startsWith("1"))d="20"+d;return d?"+"+d:""}
         function notifyTelegram(b){const t=`🚨 حجز جديد من لوحة الإدارة 🚨\n\n👤 اسم العميل: ${b.name}\n📞 رقم التليفون: ${intlPhone(b.phone)||"-"}\n📸 المناسبة: ${b.event||"-"}\n📅 التاريخ: ${b.date||"-"}\n`+(b.location?`📍 المكان: ${b.location}\n`:"")+`💰 المتفق عليه: ${b.total} ج.م\n✅ المدفوع: ${b.paid} ج.م\n⏳ المتبقي: ${b.total-b.paid} ج.م`;fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:telegramChatId,text:t})}).then(r=>{if(!r.ok)throw 0}).catch(()=>alert("إشعار التليجرام ما وصلش"))}
@@ -1035,7 +714,7 @@
         let isFlushingQueue=false;
 
         function loadSyncQueue(){try{return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)||"[]")}catch(e){return[]}}
-        function saveSyncQueue(q){try{localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(q))}catch(e){}}
+        function saveSyncQueue(q){try{localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(q))}catch(e){}renderSyncStatusBar()}
         function enqueueSyncJob(url,payload){const q=loadSyncQueue();q.push({id:"q_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),url,payload,ts:Date.now()});saveSyncQueue(q)}
         async function postWithOfflineQueue(url,payload){
             if(!url)return!1;
@@ -1044,9 +723,9 @@
             catch(e){enqueueSyncJob(url,payload);return!1}
         }
         async function flushSyncQueue(){
-            if(isFlushingQueue||!navigator.onLine)return;
+            if(isFlushingQueue||!navigator.onLine){renderSyncStatusBar();return}
             const q=loadSyncQueue();
-            if(!q.length)return;
+            if(!q.length){renderSyncStatusBar();return}
             isFlushingQueue=!0;
             const remaining=[];
             for(const job of q){
@@ -1055,15 +734,34 @@
             }
             saveSyncQueue(remaining);
             isFlushingQueue=!1;
-            if(!remaining.length)syncAllData(!0);
+            if(!remaining.length)setTimeout(()=>syncAllData(!0),1800);
         }
 
-        window.addEventListener("online",()=>{flushSyncQueue()});
+        function renderSyncStatusBar(){
+            const bar=document.getElementById("syncStatusBar"),txt=document.getElementById("syncStatusText"),btn=document.getElementById("syncQueueNowBtn");
+            if(!bar||!txt||!btn)return;
+            const q=loadSyncQueue(),online=navigator.onLine;
+            bar.classList.remove("pending","offline");
+            if(!online){bar.classList.add("offline");txt.innerText=q.length?`🔴 أوفلاين • ${q.length} عملية محفوظة محلياً`:"🔴 أوفلاين • التسجيل محفوظ على جهازك";btn.style.display="none"}
+            else if(q.length>0){bar.classList.add("pending");txt.innerText=`🟡 ${q.length} عملية في انتظار المزامنة مع الشيت`;btn.style.display="inline-flex"}
+            else{txt.innerText="🟢 متصل • كل العمليات متزامنة مع الشيت";btn.style.display="none"}
+        }
+
+        function loadDeletedSync(){try{return JSON.parse(localStorage.getItem(DELETED_SYNC_KEY)||"[]")}catch(e){return[]}}
+        function saveDeletedSync(list){try{localStorage.setItem(DELETED_SYNC_KEY,JSON.stringify(list))}catch(e){}}
+        function recordDeletedEntry(entry){const list=loadDeletedSync();list.push({...entry,ts:Date.now()});saveDeletedSync(list.slice(-300))}
+        function isEntryDeleted(ledgerId,walletTxId){
+            const list=loadDeletedSync();
+            return list.some(d=>(ledgerId&&d.ledgerId&&String(d.ledgerId)===String(ledgerId))||(walletTxId&&d.walletTxId&&String(d.walletTxId)===String(walletTxId)));
+        }
+
+        window.addEventListener("offline",renderSyncStatusBar);
+        window.addEventListener("online",()=>{renderSyncStatusBar();flushSyncQueue()});
         if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});flushSyncQueue()})}
 
-        const EXPENSE_ICONS={"جمعية":"🔄","طباعة":"🖨️","أكل":"🍔","مستلزمات الشغل":"🧽","بنزين":"⛽","تغيير زيت":"🛢️","مواصلات":"🚕","كافيه":"☕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
+        const EXPENSE_ICONS={"أكل":"🍔","طباعة":"🖨️","بنزين":"⛽","مستلزمات الشغل":"🧽","تغيير زيت":"🛢️","جمعية":"🔄","كافيه":"☕","مواصلات":"🚕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
 
-        let allBookings=[],ledgerRecords=[],showExpensesList=!1,showIncomeList=!1,currentDate=new Date,selectedFullDate="",pinRevealed={login:!1,vault:!1},manualStatsYear=null,statsGateUnlocked=!1,statsNumbersVisible=!1,vaultUnlocked=!1,vaultVisible=!1,pendingVaultAction=null,loanModalMode="add",isSavingExpense=!1,isSavingIncome=!1,bioPromptInFlight=!1;
+        let allBookings=[],ledgerRecords=[],showExpensesList=!1,showIncomeList=!1,currentDate=new Date,selectedFullDate="",pinRevealed={login:!1,vault:!1},manualStatsYear=null,statsGateUnlocked=!1,statsNumbersVisible=!1,vaultVisible=!1,pendingVaultAction=null,loanModalMode="add",isSavingExpense=!1,isSavingIncome=!1,bioPromptInFlight=!1;
 
         const arabicMonths=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],dayNames=["سبت","أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة"];
         const getAdminPin=()=>normalizeDigits(localStorage.getItem(ADMIN_PIN_KEY)||DEFAULT_ADMIN_PIN).trim();
@@ -1072,7 +770,7 @@
         function loadPocketLedgerSync(){try{return JSON.parse(localStorage.getItem(POCKET_LEDGER_SYNC_KEY)||"[]")}catch(e){return[]}}
         function savePocketLedgerSync(list){try{localStorage.setItem(POCKET_LEDGER_SYNC_KEY,JSON.stringify(list))}catch(e){}}
         function addPocketLedgerSync(entry){const list=loadPocketLedgerSync();if(!list.some(x=>x.ledgerExpenseId===entry.ledgerExpenseId)){list.push(entry);savePocketLedgerSync(list)}}
-        function removePocketLedgerSync(ledgerExpenseId,walletTxId){const list=loadPocketLedgerSync().filter(x=>x.ledgerExpenseId!==ledgerExpenseId&&(!walletTxId||x.walletTxId!==walletTxId));savePocketLedgerSync(list)}
+        function removePocketLedgerSync(ledgerExpenseId,walletTxId){const list=loadPocketLedgerSync().filter(x=>(!ledgerExpenseId||x.ledgerExpenseId!==ledgerExpenseId)&&(!walletTxId||x.walletTxId!==walletTxId));savePocketLedgerSync(list)}
 
         function b64ToBuf(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
         function bufToB64(buf){const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
@@ -1122,7 +820,7 @@
         async function unlockVaultWithBiometrics(){
             const ok=await verifyBiometricPasskey();
             if(!ok){document.getElementById("vaultPinError").innerText="لم تتم قراءة البصمة، أدخل رمز المرور";document.getElementById("vaultPinError").style.display="block";return}
-            vaultUnlocked=!0;statsGateUnlocked=!0;const act=pendingVaultAction;pendingVaultAction=null;closeModal("vaultPinModal");if(act)act();
+            statsGateUnlocked=!0;vaultVisible=!0;const act=pendingVaultAction;pendingVaultAction=null;closeModal("vaultPinModal");if(act)act();
         }
 
         function getActiveProfileSrc(){return localStorage.getItem(PROFILE_PHOTO_KEY)||"./profile.jpg"}
@@ -1160,14 +858,14 @@
         document.getElementById("vaultPinInput").addEventListener("keyup",e=>{if(e.key==="Enter")verifyVaultPin()});
 
         window.onload=()=>{applyProfilePhoto();syncBiometricsUI();if(sessionStorage.getItem("elmokadem_auth")==="1"){document.getElementById("loginScreen").style.display="none";initApp()}syncPinStars("pinInput","pinStarsOverlay","login");syncPinStars("vaultPinInput","vaultPinStarsOverlay","vault");initSwipeGestures()};
-        function initApp(){applyProfilePhoto();syncBiometricsUI();document.getElementById("calDayNames").innerHTML=dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join("");populateMonthFilter();initFinanceSections();renderLoans();onExpenseCategoryChange();onIncomeCategoryChange();renderStats();syncVaultVisibilityUI();syncAllData(!1)}
+        function initApp(){applyProfilePhoto();syncBiometricsUI();document.getElementById("calDayNames").innerHTML=dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join("");populateMonthFilter();initFinanceSections();renderLoans();onExpenseCategoryChange();onIncomeCategoryChange();renderStats();syncVaultVisibilityUI();renderNextEventCountdown();renderSyncStatusBar();syncAllData(!1)}
         function syncAllData(s=!1){fetchBookings(s);fetchLedgerFromSheet(s);fetchWalletsAndLoansFromSheet(s);flushSyncQueue()}
-        function lockStatsAndVault(){statsGateUnlocked=!1;statsNumbersVisible=!1;vaultUnlocked=!1;vaultVisible=!1;syncVaultVisibilityUI();renderStats()}
+        function lockStatsAndVault(){statsGateUnlocked=!1;statsNumbersVisible=!1;vaultVisible=!1;syncVaultVisibilityUI();renderStats()}
 
         function activateTabNow(t,b){const prevActive=document.querySelector(".section.active");if(prevActive&&prevActive.id==="statsTab"&&t!=="statsTab")lockStatsAndVault();document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));const n=Array.from(document.querySelectorAll(".dock-btn"));n.forEach(x=>x.classList.remove("active"));document.getElementById(t).classList.add("active");const x=b||n[TAB_ORDER.indexOf(t)];if(x)x.classList.add("active");if(t==="loansTab")renderLoans();if(t==="statsTab"){populateYearFilter();renderStats();syncVaultVisibilityUI()}window.scrollTo({top:0,behavior:"smooth"})}
         function switchTab(t,b){
             if(t==="statsTab"&&!statsGateUnlocked){
-                const afterAuth=()=>{statsGateUnlocked=!0;activateTabNow(t,b)};
+                const afterAuth=()=>{statsGateUnlocked=!0;vaultVisible=!0;activateTabNow(t,b)};
                 if(hasPasskeyCred()&&supportsPasskey()){verifyBiometricPasskey().then(ok=>{if(ok)afterAuth();else requireVaultPin(afterAuth)});return}
                 requireVaultPin(afterAuth);return;
             }
@@ -1183,23 +881,11 @@
 
         function onExpenseCategoryChange(){
             const c=document.getElementById("expCategory").value,w=document.getElementById("expQuickChips");
-            if(c==="أكل"){
-                w.style.display="flex";
-                w.innerHTML=FOOD_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn ${l==="الشغل"?"selected":""}" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("");
-            }else if(c==="مستلزمات الشغل"){
-                w.style.display="flex";
-                w.innerHTML=WORK_SUPPLIES_PRESETS.map(l=>`<button type="button" class="chip-btn" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("");
-            }else{
-                w.style.display="none";w.innerHTML="";
-            }
+            if(c==="أكل"){w.style.display="flex";w.innerHTML=FOOD_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn ${l==="الشغل"?"selected":""}" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
+            else if(c==="مستلزمات الشغل"){w.style.display="flex";w.innerHTML=WORK_SUPPLIES_PRESETS.map(l=>`<button type="button" class="chip-btn" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
+            else{w.style.display="none";w.innerHTML=""}
         }
-        function applyNotePreset(l,e){
-            const cleanLabel=l.replace(/^(🧽|🧼|📦)\s*/,"").trim();
-            const n=document.getElementById("expNote");
-            n.value=n.value.trim()?(n.value.includes(cleanLabel)?n.value:`${n.value} - ${cleanLabel}`):cleanLabel;
-            document.querySelectorAll("#expQuickChips .chip-btn").forEach(b=>b.classList.remove("selected"));
-            if(e)e.classList.add("selected");
-        }
+        function applyNotePreset(l,e){const cleanLabel=l.replace(/^(🧽|🧼|📦)\s*/,"").trim();const n=document.getElementById("expNote");n.value=n.value.trim()?(n.value.includes(cleanLabel)?n.value:`${n.value} - ${cleanLabel}`):cleanLabel;document.querySelectorAll("#expQuickChips .chip-btn").forEach(b=>b.classList.remove("selected"));if(e)e.classList.add("selected")}
         function onIncomeCategoryChange(){const c=document.getElementById("incCategory").value,w=document.getElementById("incQuickChips");c==="كوميشن"?(w.style.display="flex",w.innerHTML=COMMISSION_AMOUNT_PRESETS.map(a=>`<button type="button" class="chip-btn green-chip" onclick="applyCommissionPreset(${a},this)">${a} ج.م</button>`).join("")):(w.style.display="none",w.innerHTML="")}
         function applyCommissionPreset(a,e){document.getElementById("incAmount").value=String(a);document.querySelectorAll("#incQuickChips .chip-btn").forEach(b=>b.classList.remove("selected"));if(e)e.classList.add("selected")}
         function toggleLedgerList(t){t==="expenses"?(showExpensesList=!showExpensesList,document.getElementById("expensesList").style.display=showExpensesList?"block":"none",renderExpenses()):(showIncomeList=!showIncomeList,document.getElementById("incomeList").style.display=showIncomeList?"block":"none",renderExtraIncome())}
@@ -1217,7 +903,13 @@
             try{
                 const d=await(await fetch(LEDGER_SCRIPT_URL,{cache:"no-store"})).json(),l=Array.isArray(d)?d:(d?.records||d?.data||d?.rows||[]);
                 const localMap=new Map(loadLedgerCache().map(x=>[String(x.id),x]));
-                ledgerRecords=l.map(r=>{const norm=normalizeSheetRecord(r);if(!norm)return null;const prev=localMap.get(String(norm.id));if(prev){norm.walletId=norm.walletId||prev.walletId||null;norm.walletTxId=norm.walletTxId||prev.walletTxId||null}return norm}).filter(Boolean);
+                ledgerRecords=l.map(r=>{
+                    const norm=normalizeSheetRecord(r);if(!norm)return null;
+                    if(isEntryDeleted(norm.id,norm.walletTxId))return null;
+                    const prev=localMap.get(String(norm.id));
+                    if(prev){norm.walletId=norm.walletId||prev.walletId||null;norm.walletTxId=norm.walletTxId||prev.walletTxId||null}
+                    return norm;
+                }).filter(Boolean);
                 saveLedgerCache(ledgerRecords);renderExpenses();renderExtraIncome();populateYearFilter();renderStats();
             }catch(e){if(!s)alert("تعذر تحديث المصاريف.")}
         }
@@ -1239,7 +931,7 @@
             const parsed=parseBookingDate(dateStr);
             if(parsed){const f=document.getElementById("expMonthFilter");if(f&&f.value!=="all")f.value=String(parsed.m)}
             renderExpenses();renderStats();
-            await postWithOfflineQueue(LEDGER_SCRIPT_URL,{id,type:"expense",amount:amt,reason,date:dateStr});
+            await postWithOfflineQueue(LEDGER_SCRIPT_URL,{id,ledgerExpenseId:id,walletId:walletId||"",walletTxId:walletTxId||"",type:"expense",amount:amt,reason,date:dateStr});
             return id;
         }
 
@@ -1258,16 +950,29 @@
         }
 
         async function deleteExpense(r,id,skipWalletUndo=!1){
-            if(!skipWalletUndo&&!confirm("حذف المصروف وإرجاع المبلغ للخزنة؟"))return;
+            if(!skipWalletUndo&&!confirm("حذف المصروف وإرجاع المبلغ للخزنة ومزامنته مع الشيت؟"))return;
             const target=ledgerRecords.find(x=>x.id===id||(r&&Number(x.row)===Number(r)));
-            if(!skipWalletUndo&&target&&target.walletId&&target.walletTxId){
+            const ledgerId=target?.id||id,rowToDelete=target?.row||r;
+            let walletTxId=target?.walletTxId||null,walletId=target?.walletId||null;
+
+            if(!skipWalletUndo){
                 const data=loadWalletsData();
-                if(Array.isArray(data[target.walletId])){data[target.walletId]=data[target.walletId].filter(tx=>tx.id!==target.walletTxId);saveWalletsData(data);removePocketLedgerSync(target.id,target.walletTxId);renderWalletsSummary();syncWalletsToSheet()}
+                if(!walletId||!walletTxId){
+                    for(const wid of WALLET_IDS){
+                        const found=(data[wid]||[]).find(tx=>tx.type==="out"&&(tx.ledgerExpenseId===ledgerId||(target&&toNum(tx.amount)===toNum(target.amount)&&tx.date===target.date&&String(target.reason||"").startsWith(String(tx.reason||"")))));
+                        if(found){walletId=wid;walletTxId=found.id;break}
+                    }
+                }
+                if(walletId&&Array.isArray(data[walletId])){
+                    data[walletId]=data[walletId].filter(tx=>tx.id!==walletTxId&&tx.ledgerExpenseId!==ledgerId);
+                    saveWalletsData(data);removePocketLedgerSync(ledgerId,walletTxId);renderWalletsSummary();syncWalletsToSheet();
+                }
             }
-            const rowToDelete=target?.row||r;
-            ledgerRecords=ledgerRecords.filter(x=>x.id!==id&&(!rowToDelete||Number(x.row)!==Number(rowToDelete)));
+
+            recordDeletedEntry({ledgerId,walletTxId,row:rowToDelete,type:"expense"});
+            ledgerRecords=ledgerRecords.filter(x=>x.id!==ledgerId&&(!rowToDelete||Number(x.row)!==Number(rowToDelete)));
             saveLedgerCache(ledgerRecords);renderExpenses();renderStats();
-            if(rowToDelete){await postWithOfflineQueue(LEDGER_SCRIPT_URL,{action:"delete",type:"expense",row:Number(rowToDelete)})}
+            await postWithOfflineQueue(LEDGER_SCRIPT_URL,{action:"delete",type:"expense",id:ledgerId,row:rowToDelete?Number(rowToDelete):null,walletTxId:walletTxId||""});
         }
 
         function renderExpenses(){const m=document.getElementById("expMonthFilter").value,l=ledgerRecords.filter(x=>x.type==="expense"&&(m==="all"||parseBookingDate(x.date)?.m===Number(m))).slice().reverse();document.getElementById("totalExpensesSum").innerText=l.reduce((s,x)=>s+toNum(x.amount),0).toLocaleString()+" ج.م";document.getElementById("expensesCountPill").innerText=l.length+" عملية";if(!showExpensesList)return;document.getElementById("expensesList").innerHTML=l.map(x=>{const{category:c,note:n}=splitCategoryAndNote(x.reason);return`<div class="bento-card entry-row"><div class="entry-left"><div class="cat-ico-box">${EXPENSE_ICONS[c]||"📦"}</div><div><div class="entry-title">${c}</div><div class="entry-sub">📅 ${formatDisplayDate(x.date)}${n?" • "+n:""}</div></div></div><div class="entry-right"><span class="pill-due">${toNum(x.amount).toLocaleString()} ج.م</span><button class="entry-del-btn" onclick="deleteExpense(${x.row||null},'${x.id}')">✖</button></div></div>`}).join("")||`<p style="text-align:center;color:var(--muted);margin-top:20px">لا توجد مصروفات</p>`}
@@ -1288,7 +993,7 @@
             }finally{isSavingIncome=!1;if(btn)btn.disabled=!1}
         }
 
-        async function deleteExtraIncome(r,id){if(!confirm("حذف الدخل؟"))return;ledgerRecords=ledgerRecords.filter(x=>x.id!==id&&(!r||Number(x.row)!==Number(r)));saveLedgerCache(ledgerRecords);renderExtraIncome();renderStats();if(r){await postWithOfflineQueue(LEDGER_SCRIPT_URL,{action:"delete",type:"income",row:Number(r)})}}
+        async function deleteExtraIncome(r,id){if(!confirm("حذف الدخل؟"))return;const target=ledgerRecords.find(x=>x.id===id||(r&&Number(x.row)===Number(r)));recordDeletedEntry({ledgerId:target?.id||id,row:target?.row||r,type:"income"});ledgerRecords=ledgerRecords.filter(x=>x.id!==id&&(!r||Number(x.row)!==Number(r)));saveLedgerCache(ledgerRecords);renderExtraIncome();renderStats();if(r||id){await postWithOfflineQueue(LEDGER_SCRIPT_URL,{action:"delete",type:"income",id:target?.id||id,row:r?Number(r):null})}}
         function renderExtraIncome(){const m=document.getElementById("incMonthFilter").value,l=ledgerRecords.filter(x=>x.type==="income"&&(m==="all"||parseBookingDate(x.date)?.m===Number(m))).slice().reverse();document.getElementById("totalIncomeSum").innerText=l.reduce((s,x)=>s+toNum(x.amount),0).toLocaleString()+" ج.م";document.getElementById("incomeCountPill").innerText=l.length+" عملية";if(!showIncomeList)return;document.getElementById("incomeList").innerHTML=l.map(x=>{const{category:c,note:n}=splitCategoryAndNote(x.reason);return`<div class="bento-card entry-row"><div class="entry-left"><div class="cat-ico-box">${INCOME_ICONS[c]||"✨"}</div><div><div class="entry-title">${c}</div><div class="entry-sub">📅 ${formatDisplayDate(x.date)}${n?" • "+n:""}</div></div></div><div class="entry-right"><span class="pill-paid">${toNum(x.amount).toLocaleString()} ج.م</span><button class="entry-del-btn" onclick="deleteExtraIncome(${x.row||null},'${x.id}')">✖</button></div></div>`}).join("")||`<p style="text-align:center;color:var(--muted);margin-top:20px">لا يوجد دخل إضافي</p>`}
 
         function loadLoans(){try{const raw=JSON.parse(localStorage.getItem(LOANS_KEY)||"null");if(Array.isArray(raw))return raw}catch(e){}const todayStr=formatDisplayDate(new Date().toISOString().split("T")[0]);const init=[{id:"loan_ehab",name:"إيهاب هليل",amount:1000,note:"سلفة",date:todayStr},{id:"loan_obaid",name:"محمد عبيد",amount:4500,note:"سلفة",date:todayStr},{id:"loan_salawy",name:"محمد السلاوي",amount:4200,note:"سلفة",date:todayStr},{id:"loan_hommos",name:"حمص ربيع",amount:3000,note:"سلفة",date:todayStr}];saveLoans(init);return init}
@@ -1319,7 +1024,8 @@
         function deleteLoanPerson(id){if(!confirm("حذف الشخص ده من قائمة السلف؟"))return;const next=loadLoans().filter(x=>x.id!==id);saveLoans(next);renderLoans();syncLoansToSheet(next)}
 
         function cleanNumber(v){const s=normalizeDigits(v).trim(),n=parseInt(s.replace(/[^0-9]/g,""),10)||0;return s.startsWith("-")?-n:n}
-        const saveCache=l=>{try{localStorage.setItem(OFFLINE_CACHE_KEY,JSON.stringify(l))}catch(e){}},loadCache=()=>{try{return JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY)||"[]")}catch(e){return[]}},rerenderAll=()=>{populateYearFilter();renderCalendar();renderDebts();renderStats();renderSearch();renderLoans()};
+        const saveCache=l=>{try{localStorage.setItem(OFFLINE_CACHE_KEY,JSON.stringify(l))}catch(e){}},loadCache=()=>{try{return JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY)||"[]")}catch(e){return[]}};
+        const rerenderAll=()=>{populateYearFilter();renderCalendar();renderNextEventCountdown();renderSyncStatusBar();renderDebts();renderStats();renderSearch();renderLoans()};
         async function sendPayloadSet(s,c){const r=[];if(s)r.push(postWithOfflineQueue(SCRIPT_URL,s));if(c&&CALENDAR_SCRIPT_URL)r.push(postWithOfflineQueue(CALENDAR_SCRIPT_URL,c));await Promise.all(r)}
 
         async function fetchBookings(s=!1){
@@ -1338,10 +1044,7 @@
             if(!d)return null;
             const raw=normalizeDigits(d).trim();
             const isoMatch=raw.match(/^(\d{4})-(\d{2})-(\d{2})T/);
-            if(isoMatch){
-                const dt=new Date(raw);
-                if(!isNaN(dt.getTime())){return{d:dt.getDate(),m:dt.getMonth()+1,y:dt.getFullYear()}}
-            }
+            if(isoMatch){const dt=new Date(raw);if(!isNaN(dt.getTime()))return{d:dt.getDate(),m:dt.getMonth()+1,y:dt.getFullYear()}}
             const c=raw.split("T")[0];
             if(c.includes("/")){const p=c.split("/"),d0=parseInt(p[0],10),m0=parseInt(p[1],10);if(isNaN(d0)||isNaN(m0))return null;let y=p[2]?parseInt(p[2],10):new Date().getFullYear();if(y<100)y+=2e3;return{d:d0,m:m0,y}}
             if(c.includes("-")){const p=c.split("-");return{y:+p[0],m:+p[1],d:+p[2]}}
@@ -1350,6 +1053,51 @@
         const formatDisplayDate=d=>{const p=parseBookingDate(d);return p?`${String(p.d).padStart(2,"0")}/${String(p.m).padStart(2,"0")}/${p.y}`:d||""},toIsoDate=d=>{const p=parseBookingDate(d);return p?`${p.y}-${String(p.m).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`:d};
         function changeMonth(s){currentDate.setMonth(currentDate.getMonth()+s);renderCalendar()}
         function renderCalendar(){const y=currentDate.getFullYear(),m=currentDate.getMonth();document.getElementById("monthYearLabel").innerText=`${arabicMonths[m]} ${y}`;const o=(new Date(y,m,1).getDay()+1)%7,d=new Date(y,m+1,0).getDate(),t=new Date;let h=Array(o).fill(`<div class="cal-cell empty"></div>`).join("");for(let i=1;i<=d;i++){const s=`${String(i).padStart(2,"0")}/${String(m+1).padStart(2,"0")}/${y}`,l=allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.d===i&&p.m===m+1&&p.y===y}),isT=i===t.getDate()&&m===t.getMonth()&&y===t.getFullYear();h+=`<div class="cal-cell ${l.length?"has-booking":""} ${isT?"today":""}" onclick="openDayDetails('${s}')"><span class="day-num">${i}</span>${l.length?`<span class="booking-badge">${l.length===1?l[0].name.split(" ")[0]:l.length+" حجوزات"}</span>`:""}</div>`}document.getElementById("calDays").innerHTML=h}
+
+        function renderNextEventCountdown(){
+            const wrap=document.getElementById("nextEventCardWrap");
+            if(!wrap)return;
+            const today=new Date();today.setHours(0,0,0,0);
+
+            const upcoming=allBookings
+                .map(b=>{const p=parseBookingDate(b.date);if(!p)return null;const dt=new Date(p.y,p.m-1,p.d);dt.setHours(0,0,0,0);const diffDays=Math.round((dt-today)/86400000);return diffDays>=0?{...b,diffDays,key:`${p.y}-${String(p.m).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`}:null})
+                .filter(Boolean)
+                .sort((a,b)=>a.diffDays-b.diffDays);
+
+            if(!upcoming.length){wrap.innerHTML="";return}
+
+            const nearestKey=upcoming[0].key;
+            const dayEvents=upcoming.filter(x=>x.key===nearestKey);
+            const diffDays=dayEvents[0].diffDays;
+            const dateStr=formatDisplayDate(dayEvents[0].date);
+
+            const badgeHtml=diffDays===0?`<span class="big">اليوم</span><span class="lbl">🔥 بالتوفيق</span>`
+                :diffDays===1?`<span class="big">1</span><span class="lbl">غداً</span>`
+                :`<span class="big">${diffDays}</span><span class="lbl">يوم متبقي</span>`;
+
+            const itemsHtml=dayEvents.map(b=>{
+                const rem=Math.max(0,toNum(b.total)-toNum(b.paid));
+                return `<div class="next-event-item" onclick="event.stopPropagation();openProfileByRow(${b.rowIndex})">
+                    <div style="min-width:0;flex:1">
+                        <div style="font-size:.96rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.name}</div>
+                        <div style="font-size:.74rem;color:var(--muted);margin-top:2px">${b.event||"مناسبة"}${b.location?" • "+b.location:""}</div>
+                    </div>
+                    <span class="${rem>0?"pill-due":"pill-paid"}">${rem>0?"باقي "+rem.toLocaleString():"خالص"}</span>
+                </div>`;
+            }).join("");
+
+            wrap.innerHTML=`<div class="next-event-card" onclick="openDayDetails('${dateStr}')">
+                <div class="next-event-top">
+                    <div style="min-width:0;flex:1">
+                        <div style="font-size:.74rem;color:var(--gold-light);font-weight:800">⏳ المناسبة القادمة ${dayEvents.length>1?`(${dayEvents.length} مناسبات في نفس اليوم)`:""}</div>
+                        <div style="font-size:.82rem;color:var(--muted);margin-top:2px">📅 ${dateStr}</div>
+                    </div>
+                    <div class="next-event-days">${badgeHtml}</div>
+                </div>
+                <div class="next-event-list">${itemsHtml}</div>
+            </div>`;
+        }
+
         function openDayDetails(s){selectedFullDate=s;const[d,m,y]=s.split("/").map(Number),l=allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.d===d&&p.m===m&&p.y===y});document.getElementById("dayModalTitle").innerText=`حجوزات يوم ${s}`;document.getElementById("dayBookingsList").innerHTML=l.length?l.map(b=>{const r=b.total-b.paid;return`<div class="bento-card" style="background:#17171a"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">${b.event||""} • ${b.location||""}</div></div><span class="${r>0?"pill-due":"pill-paid"}">${r>0?"باقي "+r:"خالص"}</span></div><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${r}</b></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل</button><button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل</button></div></div>`}).join(""):`<p style="text-align:center;color:var(--muted);padding:16px">لا توجد حجوزات</p>`;document.getElementById("dayModal").classList.add("open");syncModalLock()}
         function renderDebts(){const q=normalizeDigits(document.getElementById("debtSearchInput")?.value||"").trim().toLowerCase(),d=allBookings.filter(b=>b.total-b.paid>0);document.getElementById("debtCountBadge").innerText=d.length;document.getElementById("debtClientsCount").innerText=d.length+" عميل";document.getElementById("totalAllDebts").innerText=d.reduce((s,b)=>s+(b.total-b.paid),0).toLocaleString()+" ج.م";const f=d.filter(b=>b.name.toLowerCase().includes(q)||normalizeDigits(b.phone||"").includes(q)||formatDisplayDate(b.date).includes(q));document.getElementById("debtsResults").innerHTML=f.map(b=>{const r=b.total-b.paid,p=b.total>0?Math.min(100,Math.round(b.paid/b.total*100)):0,h=normalizeDigits(b.phone||"").replace(/\D/g,""),w=h.startsWith("0")?"2"+h:h;return`<div class="bento-card"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">📅 ${formatDisplayDate(b.date)} • ${b.event||""}</div></div><span class="pill-due">باقي ${r.toLocaleString()}</span></div><div class="prog-bg"><div class="prog-bar" style="width:${p}%"></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل</button>${w?`<a href="https://wa.me/${w}" target="_blank" class="btn btn-wa">💬 واتساب</a>`:""}<button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button></div></div>`}).join("")||`<p style="text-align:center;color:var(--muted);margin-top:24px">لا يوجد عملاء عليهم فلوس 🎉</p>`}
         function openBookingForm(u=!1){closeModal("dayModal");document.getElementById("formModalTitle").innerText="إضافة حجز جديد";document.getElementById("editRowIndex").value="";document.getElementById("deleteBtn").style.display="none";document.getElementById("fName").value="";document.getElementById("fPhone").value="";document.getElementById("fDate").value=u&&selectedFullDate?toIsoDate(selectedFullDate):"";document.getElementById("fEvent").value="";onEventTypeChange();document.getElementById("fLocation").value="";document.getElementById("fTotal").value="0";document.getElementById("fPaid").value="0";calcRemaining();document.getElementById("formModal").classList.add("open");syncModalLock()}
@@ -1378,14 +1126,14 @@
         function openProfileByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;const rem=b.total-b.paid;document.getElementById("profileContent").innerHTML=`<p><b>الاسم:</b> ${b.name}</p><p><b>الموبايل:</b> ${b.phone||"-"}</p><p><b>التاريخ:</b> ${formatDisplayDate(b.date)}</p><p><b>المناسبة:</b> ${b.event||"-"}</p><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div></div><button class="btn btn-green" style="width:100%;margin-bottom:6px" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button><button class="btn btn-gold" style="width:100%" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل / حذف</button>`;document.getElementById("profileModal").classList.add("open");syncModalLock()}
         function closeModal(id){document.getElementById(id).classList.remove("open");syncModalLock()}
 
-        const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","مستلزمات الشغل","جمعية","طباعة","بنزين","تغيير زيت","مواصلات","كافيه","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","أخرى"];
+        const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","طباعة","بنزين","مستلزمات الشغل","تغيير زيت","جمعية","كافيه","مواصلات","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","أخرى"];
         let activeWalletId="cash",activeWalletType="in",selectedWalletReason="";
 
-        function syncVaultVisibilityUI(){const wrap=document.getElementById("vaultSectionWrap"),btn=document.getElementById("toggleVaultBtn"),lockBtn=document.getElementById("lockVaultBtn");if(!wrap||!btn)return;const showBox=vaultVisible||statsNumbersVisible;wrap.style.display=showBox?"block":"none";btn.innerText=showBox?"🙈 إخفاء الخزائن والسيولة":"🔒 إظهار الخزائن والسيولة";if(lockBtn)lockBtn.style.display=(vaultUnlocked||statsGateUnlocked)?"inline-flex":"none"}
-        function toggleVaultVisibility(){if(vaultVisible||statsNumbersVisible){vaultVisible=!1;statsNumbersVisible=!1;syncVaultVisibilityUI();renderStats();return}requireVaultPin(()=>{vaultUnlocked=!0;vaultVisible=!0;syncVaultVisibilityUI();renderWalletsSummary()})}
+        function syncVaultVisibilityUI(){const wrap=document.getElementById("vaultSectionWrap"),btn=document.getElementById("toggleVaultBtn"),lockBtn=document.getElementById("lockVaultBtn");if(!wrap||!btn)return;const showBox=statsGateUnlocked&&(vaultVisible||statsNumbersVisible);wrap.style.display=showBox?"block":"none";btn.innerText=showBox?"🙈 إخفاء الخزائن والسيولة":"👁️ إظهار الخزائن والسيولة";if(lockBtn)lockBtn.style.display=statsGateUnlocked?"inline-flex":"none"}
+        function toggleVaultVisibility(){if(!statsGateUnlocked){switchTab("statsTab");return}vaultVisible=!(vaultVisible||statsNumbersVisible);if(!vaultVisible)statsNumbersVisible=!1;syncVaultVisibilityUI();renderStats()}
         function openVaultPinModalOnly(){pinRevealed.vault=!1;const inp=document.getElementById("vaultPinInput");inp.value="";inp.classList.remove("revealed");document.getElementById("vaultPinEyeBtn").innerText="👁️";document.getElementById("vaultPinError").style.display="none";syncPinStars("vaultPinInput","vaultPinStarsOverlay","vault");syncBiometricsUI();document.getElementById("vaultPinModal").classList.add("open");syncModalLock();setTimeout(()=>inp.focus(),60)}
-        function requireVaultPin(fn){if(vaultUnlocked){fn();return}pendingVaultAction=fn;openVaultPinModalOnly()}
-        function verifyVaultPin(){const entered=normalizeDigits(document.getElementById("vaultPinInput").value).replace(/\D/g,"").trim();if(entered!==getVaultPin()){document.getElementById("vaultPinError").innerText="رمز المرور غير صحيح";document.getElementById("vaultPinError").style.display="block";return}vaultUnlocked=!0;statsGateUnlocked=!0;const act=pendingVaultAction;pendingVaultAction=null;closeModal("vaultPinModal");if(act)act()}
+        function requireVaultPin(fn){if(statsGateUnlocked){fn();return}pendingVaultAction=fn;openVaultPinModalOnly()}
+        function verifyVaultPin(){const entered=normalizeDigits(document.getElementById("vaultPinInput").value).replace(/\D/g,"").trim();if(entered!==getVaultPin()){document.getElementById("vaultPinError").innerText="رمز المرور غير صحيح";document.getElementById("vaultPinError").style.display="block";return}statsGateUnlocked=!0;vaultVisible=!0;const act=pendingVaultAction;pendingVaultAction=null;closeModal("vaultPinModal");if(act)act()}
 
         function loadWalletsData(){try{const raw=JSON.parse(localStorage.getItem(WALLETS_KEY)||"null");if(raw&&typeof raw==="object")return raw}catch(e){}const init={};WALLET_IDS.forEach(id=>{init[id]=[{id:"init_"+id,type:"in",amount:WALLET_DEFAULTS[id],reason:"رصيد افتتاحي",note:"",date:formatDisplayDate(new Date().toISOString().split("T")[0])}]});saveWalletsData(init);return init}
         function saveWalletsData(d){try{localStorage.setItem(WALLETS_KEY,JSON.stringify(d))}catch(e){}}
@@ -1393,20 +1141,26 @@
         function setOpeningBalance(val){localStorage.setItem(REAL_OPENING_KEY,String(Math.round(toNum(val)*100)/100))}
         function getWalletBalance(list){return(list||[]).reduce((s,x)=>s+(x.type==="in"?toNum(x.amount):-toNum(x.amount)),0)}
 
-        async function syncWalletsToSheet(){if(!navigator.onLine||!WALLETS_SCRIPT_URL)return;const data=loadWalletsData(),c=computeRealCashCounter(),log=[];WALLET_IDS.forEach(id=>{(data[id]||[]).forEach(x=>log.push({tx_id:x.id,transfer_id:x.transferId||"",wallet:id,type:x.type,amount:toNum(x.amount),reason:x.reason||"",note:x.note||"",date:formatDisplayDate(x.date||"")}))});await postWithOfflineQueue(WALLETS_SCRIPT_URL,{action:"save_wallets",summary:{updated_at:new Date().toISOString().slice(0,10),cash:c.walletBalances.cash,pocket:c.walletBalances.pocket,vodafone:c.walletBalances.vodafone,orange:c.walletBalances.orange,instapay:c.walletBalances.instapay,opening_extra:c.openingExtra},log})}
+        async function syncWalletsToSheet(){if(!navigator.onLine||!WALLETS_SCRIPT_URL)return;const data=loadWalletsData(),c=computeRealCashCounter(),log=[];WALLET_IDS.forEach(id=>{(data[id]||[]).forEach(x=>log.push({tx_id:x.id,transfer_id:x.transferId||"",wallet:id,type:x.type,amount:toNum(x.amount),reason:x.reason||"",note:x.note||"",date:formatDisplayDate(x.date||""),ledgerExpenseId:x.ledgerExpenseId||""}))});await postWithOfflineQueue(WALLETS_SCRIPT_URL,{action:"save_wallets",summary:{updated_at:new Date().toISOString().slice(0,10),cash:c.walletBalances.cash,pocket:c.walletBalances.pocket,vodafone:c.walletBalances.vodafone,orange:c.walletBalances.orange,instapay:c.walletBalances.instapay,opening_extra:c.openingExtra},log})}
         async function syncLoansToSheet(list){if(!navigator.onLine||!WALLETS_SCRIPT_URL)return;const loans=(list||loadLoans()).map(x=>({loan_id:x.id,name:x.name,amount:toNum(x.amount),type:x.note||"سلفة",date:formatDisplayDate(x.date||"")}));await postWithOfflineQueue(WALLETS_SCRIPT_URL,{action:"save_loans",loans})}
 
         async function fetchWalletsAndLoansFromSheet(silent=!0){
             if(!navigator.onLine||!WALLETS_SCRIPT_URL)return;
             try{
                 const res=await fetch(WALLETS_SCRIPT_URL,{cache:"no-store"});const d=await res.json();if(!d||!d.ok)return;
-                const localWallets=loadWalletsData();
-                const pendingSyncs=loadPocketLedgerSync();
+                const localWallets=loadWalletsData(),pendingSyncs=loadPocketLedgerSync();
                 if(Array.isArray(d.log)&&d.log.length){
                     const grouped={};WALLET_IDS.forEach(id=>grouped[id]=[]);
-                    d.log.forEach(row=>{const w=String(row.wallet||row["الخزنة"]||"").trim();if(!WALLET_IDS.includes(w))return;grouped[w].push({id:String(row.tx_id||row["رقم الحركة"]||("tx_"+Math.random().toString(36).slice(2,7))),transferId:String(row.transfer_id||row["رقم التحويل"]||""),type:String(row.type||row["النوع"]||"in").trim()==="out"?"out":"in",amount:toNum(row.amount??row["المبلغ"]??0),reason:String(row.reason||row["السبب"]||""),note:String(row.note??row["ملاحظة"]??""),date:formatDisplayDate(String(row.date??row["التاريخ"]??"")),ledgerExpenseId:row.ledgerExpenseId||""})});
+                    d.log.forEach(row=>{
+                        const w=String(row.wallet||row["الخزنة"]||"").trim();if(!WALLET_IDS.includes(w))return;
+                        const txId=String(row.tx_id||row["رقم الحركة"]||("tx_"+Math.random().toString(36).slice(2,7)));
+                        const legId=String(row.ledgerExpenseId||row["ledgerExpenseId"]||"");
+                        if(isEntryDeleted(legId,txId))return;
+                        grouped[w].push({id:txId,transferId:String(row.transfer_id||row["رقم التحويل"]||""),type:String(row.type||row["النوع"]||"in").trim()==="out"?"out":"in",amount:toNum(row.amount??row["المبلغ"]??0),reason:String(row.reason||row["السبب"]||""),note:String(row.note??row["ملاحظة"]??""),date:formatDisplayDate(String(row.date??row["التاريخ"]??"")),ledgerExpenseId:legId});
+                    });
                     pendingSyncs.forEach(ps=>{
                         if(!ps.walletId||!WALLET_IDS.includes(ps.walletId))return;
+                        if(isEntryDeleted(ps.ledgerExpenseId,ps.walletTxId))return;
                         if(!Array.isArray(grouped[ps.walletId]))grouped[ps.walletId]=[];
                         const exists=grouped[ps.walletId].some(tx=>tx.id===ps.walletTxId||(ps.ledgerExpenseId&&tx.ledgerExpenseId===ps.ledgerExpenseId));
                         if(!exists){grouped[ps.walletId].push({id:ps.walletTxId,type:ps.type,amount:ps.amount,reason:ps.reason,note:ps.note,date:ps.date,ledgerExpenseId:ps.ledgerExpenseId})}
@@ -1418,7 +1172,7 @@
                     WALLET_IDS.forEach(id=>{
                         let amt=toNum(s[id]??WALLET_DEFAULTS[id]);
                         if(id==="pocket"&&(amt===100||amt===110))amt=WALLET_DEFAULTS.pocket;
-                        const existingLocal=Array.isArray(localWallets[id])?localWallets[id].filter(x=>x.id!=="init_"+id):[];
+                        const existingLocal=Array.isArray(localWallets[id])?localWallets[id].filter(x=>x.id!=="init_"+id&&!isEntryDeleted(x.ledgerExpenseId,x.id)):[];
                         grouped[id]=[{id:"init_"+id,type:"in",amount:amt,reason:"رصيد افتتاحي",note:"",date:formatDisplayDate(String(s.updated_at||""))},...existingLocal];
                     });
                     saveWalletsData(grouped);
@@ -1430,8 +1184,8 @@
         }
 
         function computeRealCashCounter(){const wallets=loadWalletsData(),openingExtra=getOpeningBalance(),walletBalances={};let walletsSum=0;WALLET_IDS.forEach(id=>{const bal=Math.round(getWalletBalance(wallets[id])*100)/100;walletBalances[id]=bal;walletsSum+=bal});walletsSum=Math.round(walletsSum*100)/100;const total=Math.round((walletsSum+openingExtra)*100)/100;return{walletBalances,walletsSum,openingExtra,total}}
-        function renderWalletsSummary(){const data=loadWalletsData(),showAll=statsNumbersVisible||vaultVisible;WALLET_IDS.forEach(id=>{const bal=Math.round(getWalletBalance(data[id])*100)/100,el=document.getElementById("walletBal_"+id);if(el){el.innerText=showAll?bal.toLocaleString()+" ج.م":"••••";el.className="stat-val "+(bal<0?"red":"green")}});renderRealCashCounter()}
-        function renderRealCashCounter(){const c=computeRealCashCounter(),showAll=statsNumbersVisible||vaultVisible,el=document.getElementById("realTotalBalance"),sub=document.getElementById("realTotalBreakdown");if(el){el.innerText=showAll?c.total.toLocaleString()+" ج.م":"••••";el.className="stat-val "+(c.total<0?"red":"green")}if(sub){sub.style.display="none";sub.innerText=""}}
+        function renderWalletsSummary(){const data=loadWalletsData(),showAll=statsGateUnlocked&&(statsNumbersVisible||vaultVisible);WALLET_IDS.forEach(id=>{const bal=Math.round(getWalletBalance(data[id])*100)/100,el=document.getElementById("walletBal_"+id);if(el){el.innerText=showAll?bal.toLocaleString()+" ج.م":"••••";el.className="stat-val "+(bal<0?"red":"green")}});renderRealCashCounter()}
+        function renderRealCashCounter(){const c=computeRealCashCounter(),showAll=statsGateUnlocked&&(statsNumbersVisible||vaultVisible),el=document.getElementById("realTotalBalance"),sub=document.getElementById("realTotalBreakdown");if(el){el.innerText=showAll?c.total.toLocaleString()+" ج.م":"••••";el.className="stat-val "+(c.total<0?"red":"green")}if(sub){sub.style.display="none";sub.innerText=""}}
         function isNoPhoneWithdrawReason(){if(activeWalletType!=="out")return!1;const note=(document.getElementById("wNote")?.value||"").trim();return NO_PHONE_WITHDRAW_REASONS.includes(selectedWalletReason)||NO_PHONE_WITHDRAW_REASONS.some(r=>note.includes(r))}
         function syncWalletWithdrawFields(){const wrap=document.getElementById("wPhoneWrap"),lbl=document.getElementById("wPhoneLabel"),inp=document.getElementById("wPhone"),btn=document.getElementById("saveWalletTxBtn");if(activeWalletType==="transfer_pocket"){if(wrap)wrap.style.display="none";if(btn)btn.innerText="👝 تحويل للمحفظة الشخصية";return}if(activeWalletType==="transfer_from_pocket"){if(wrap)wrap.style.display="none";if(btn)btn.innerText="💵 تحويل من المحفظة الشخصية للدرج";return}const skipPhone=isNoPhoneWithdrawReason(),isOutTransfer=activeWalletType==="out"&&!skipPhone&&(activeWalletId==="vodafone"||activeWalletId==="orange"||activeWalletId==="instapay");if(wrap)wrap.style.display=isOutTransfer?"block":"none";if(lbl)lbl.innerText=activeWalletId==="instapay"?"رقم الموبايل أو حساب InstaPay اللي هتحول عليه":"رقم التليفون اللي هتحول عليه";if(inp)inp.placeholder=activeWalletId==="instapay"?"مثال: 010xxxxxxxx أو اسم حساب InstaPay":"010xxxxxxxx";if(btn)btn.innerText=skipPhone?"📤 تسجيل السحب (بدون تحويل)":(activeWalletType==="out"&&activeWalletId==="vodafone")?"📤 سحب وتحويل فودافون كاش":(activeWalletType==="out"&&activeWalletId==="orange")?"📤 سحب وتحويل أورنج كاش":(activeWalletType==="out"&&activeWalletId==="instapay")?"📤 سحب وفتح إنستا باي":"💾 تسجيل العملية"}
         function runWithdrawTransfer(walletId,amount,targetPhone){const amt=toNum(amount),phone=normalizeDigits(targetPhone||"").replace(/\D/g,"");if(amt<=0)return;if(walletId==="vodafone"){if(!phone)return alert("اكتب رقم التليفون اللي هتحول عليه");const code=`*9*7*${phone}*${amt}#`;navigator.clipboard?.writeText(code).catch(()=>{});window.location.href=`tel:${encodeURIComponent(code)}`;return}if(walletId==="orange"){if(!phone)return alert("اكتب رقم التليفون اللي هتحول عليه");const code=`#7115*7*${amt}*${phone}#`;navigator.clipboard?.writeText(code).catch(()=>{});window.location.href=`tel:${encodeURIComponent(code)}`;return}if(walletId==="instapay"){const copyText=phone?`${phone} - ${amt}`:`${amt}`;navigator.clipboard?.writeText(copyText).catch(()=>{});window.location.href=INSTAPAY_URL}}
@@ -1463,14 +1217,20 @@
         }
 
         async function deleteWalletTx(txId){
-            if(!confirm("حذف الحركة دي ومزامنتها مع المصاريف؟"))return;
+            if(!confirm("حذف الحركة دي ومزامنتها مع المصاريف والشيت؟"))return;
             const data=loadWalletsData(),target=(data[activeWalletId]||[]).find(x=>x.id===txId),trId=target?.transferId;
             if(trId){WALLET_IDS.forEach(id=>{data[id]=(data[id]||[]).filter(x=>x.transferId!==trId)})}else{data[activeWalletId]=(data[activeWalletId]||[]).filter(x=>x.id!==txId)}
             removePocketLedgerSync(target?.ledgerExpenseId,txId);
             saveWalletsData(data);
             if(target&&target.type==="out"){
+                recordDeletedEntry({ledgerId:target.ledgerExpenseId||"",walletTxId:txId,type:"expense"});
                 const matchRec=ledgerRecords.find(x=>x.type==="expense"&&((target.ledgerExpenseId&&x.id===target.ledgerExpenseId)||x.walletTxId===txId||(toNum(x.amount)===toNum(target.amount)&&x.date===target.date&&String(x.reason||"").startsWith(String(target.reason||"")))));
-                if(matchRec){await deleteExpense(matchRec.row||null,matchRec.id,!0)}
+                if(matchRec){
+                    ledgerRecords=ledgerRecords.filter(x=>x.id!==matchRec.id);
+                    saveLedgerCache(ledgerRecords);
+                    renderExpenses();
+                    await postWithOfflineQueue(LEDGER_SCRIPT_URL,{action:"delete",type:"expense",id:matchRec.id,row:matchRec.row?Number(matchRec.row):null,walletTxId:txId});
+                }
             }
             renderWalletsSummary();renderWalletModalBody();renderStats();syncWalletsToSheet()
         }
