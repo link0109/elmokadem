@@ -106,7 +106,6 @@
         .section.active { display: block; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* شريط الأقسام السفلي ثابت تماماً فوق المحتوى أثناء التمرير */
         .bottom-dock-wrap {
             position: fixed;
             bottom: 12px;
@@ -366,9 +365,17 @@
                         <option value="مصاريف الخطوبة">💍 مصاريف الخطوبة</option>
                         <option value="مصاريف البيت">🏠 مصاريف البيت</option>
                         <option value="مصاريف الشقة">🛋️ مصاريف الشقة</option>
-                        <option value="أخرى">📦 أخرى</option>
+                        <option value="شراء معدة جديدة">🆕 شراء معدة جديدة</option>
                         <option value="تجديد معدات تصوير">🔁 تجديد معدات تصوير</option>
+                        <option value="أخرى">📦 أخرى</option>
                     </select>
+                </div>
+
+                <div id="newGearBuyWrap" class="gear-upgrade-box" style="display:none">
+                    <div class="form-group" style="margin-bottom:0">
+                        <label>اسم المعدة الجديدة</label>
+                        <input type="text" id="newGearNameInput" placeholder="مثال: عدسة 50mm / فلاش إضافي / حامل..."/>
+                    </div>
                 </div>
 
                 <div id="gearUpgradeWrap" class="gear-upgrade-box" style="display:none">
@@ -392,7 +399,7 @@
 
                     <div id="gearPanel_lenses" class="gear-pair-row" style="display:none">
                         <div class="gear-lens-card">
-                            <div class="gear-lens-title">عدسة 35mm</div>
+                            <div class="gear-lens-title">عدسة 1</div>
                             <div>
                                 <span class="gear-mini-lbl">من</span>
                                 <input type="text" id="gearLens35From" readonly/>
@@ -403,7 +410,7 @@
                             </div>
                         </div>
                         <div class="gear-lens-card">
-                            <div class="gear-lens-title">عدسة 85mm</div>
+                            <div class="gear-lens-title">عدسة 2</div>
                             <div>
                                 <span class="gear-mini-lbl">من</span>
                                 <input type="text" id="gearLens85From" readonly/>
@@ -585,7 +592,7 @@
             <div class="vault-toggle-bar">
                 <div style="font-weight:800;color:var(--gold-light);font-size:.98rem">💼 الخزائن والسيولة الحالية</div>
                 <div style="display:flex;gap:6px">
-                    <button type="button" class="btn btn-ghost" id="toggleVaultBtn" onclick="toggleVaultVisibility()">🔒 إظهار الخزائن والسيولة</button>
+                    <button type="button" class="btn btn-ghost" id="toggleVaultBtn" onclick="toggleVaultVisibility()">👁️ إظهار الخزائن والسيولة</button>
                     <button type="button" class="btn btn-ghost" id="lockVaultBtn" style="display:none" onclick="lockStatsAndVault()">🔐 قفل الكل</button>
                 </div>
             </div>
@@ -900,7 +907,7 @@
         window.addEventListener("online",()=>{renderSyncDot();flushSyncQueue()});
         if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});flushSyncQueue()})}
 
-        const EXPENSE_ICONS={"أكل":"🍔","طباعة":"🖨️","بنزين":"⛽","مصاريف شخصية":"👤","مستلزمات الشغل":"🧽","تغيير زيت":"🛢️","جمعية":"🔄","كافيه":"☕","مواصلات":"🚕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️","حلاقة":"✂️","تجديد معدات تصوير":"🔁"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],PERSONAL_NOTE_PRESETS=["مستلزمات شخصية","حلاقة","دكتور","أشعة","علاج","ملابس"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
+        const EXPENSE_ICONS={"أكل":"🍔","طباعة":"🖨️","بنزين":"⛽","مصاريف شخصية":"👤","مستلزمات الشغل":"🧽","تغيير زيت":"🛢️","جمعية":"🔄","كافيه":"☕","مواصلات":"🚕","صيانة معدات التصوير":"📷","صيانة الموتوسيكل":"🏍️","قطع غيار الموتوسيكل":"🔧","مصور مساعد":"🤝","Media Coverage":"🎬","أخرى":"📦","مصاريف الخطوبة":"💍","مصاريف البيت":"🏠","مصاريف الشقة":"🛋️","حلاقة":"✂️","شراء معدة جديدة":"🆕","تجديد معدات تصوير":"🔁"},INCOME_ICONS={"كوميشن":"💸","تصوير إضافي":"📸","راتب الشركة":"💼","دخل من الشركة إضافي":"🏢","مستحقات خارجية":"🧾","بنزين":"⛽","انشاء موقع":"🌐","كاميرا":"📷","أخرى":"✨"},FOOD_NOTE_PRESETS=["الشغل","فطار","غداء","كريب","مطعم","حلويات"],PERSONAL_NOTE_PRESETS=["مستلزمات شخصية","حلاقة","دكتور","أشعة","علاج","ملابس"],WORK_SUPPLIES_PRESETS=["🧽 ليفة","🧼 صابونة","📦 أخرى"],COMMISSION_AMOUNT_PRESETS=[400,500,1000],TAB_ORDER=["calendarTab","debtsTab","expensesTab","incomeTab","loansTab","statsTab","searchTab"];
 
         const EXPENSE_AMOUNT_PRESETS={
             "تغيير زيت":[220],
@@ -951,8 +958,8 @@
             }else if(activeGearType==="lenses"){
                 const to35=(document.getElementById("gearLens35To")?.value||"").trim();
                 const to85=(document.getElementById("gearLens85To")?.value||"").trim();
-                if(to35){parts.push(`عدسة 35 من ${st.lens35} إلى ${to35}`);st.lens35=to35;document.getElementById("gearLens35To").value=""}
-                if(to85){parts.push(`عدسة 85 من ${st.lens85} إلى ${to85}`);st.lens85=to85;document.getElementById("gearLens85To").value=""}
+                if(to35){parts.push(`عدسة 1 من ${st.lens35} إلى ${to35}`);st.lens35=to35;document.getElementById("gearLens35To").value=""}
+                if(to85){parts.push(`عدسة 2 من ${st.lens85} إلى ${to85}`);st.lens85=to85;document.getElementById("gearLens85To").value=""}
             }else if(activeGearType==="flash"){
                 const toF1=(document.getElementById("gearFlash1To")?.value||"").trim();
                 const toF2=(document.getElementById("gearFlash2To")?.value||"").trim();
@@ -1025,7 +1032,7 @@
         async function unlockVaultWithBiometrics(){
             const ok=await verifyBiometricPasskey();
             if(!ok){document.getElementById("vaultPinError").innerText="لم تتم قراءة البصمة، أدخل رمز المرور";document.getElementById("vaultPinError").style.display="block";return}
-            statsGateUnlocked=!0;vaultVisible=!0;const act=pendingVaultAction;pendingVaultAction=null;closeModal("vaultPinModal");if(act)act();
+            statsGateUnlocked=!0;vaultVisible=!1;statsNumbersVisible=!1;const act=pendingVaultAction;pendingVaultAction=null;closeModal("vaultPinModal");if(act)act();
         }
 
         function getActiveProfileSrc(){return localStorage.getItem(PROFILE_PHOTO_KEY)||"./profile.jpg"}
@@ -1070,7 +1077,7 @@
         function activateTabNow(t,b){const prevActive=document.querySelector(".section.active");if(prevActive&&prevActive.id==="statsTab"&&t!=="statsTab")lockStatsAndVault();document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));const n=Array.from(document.querySelectorAll(".dock-btn"));n.forEach(x=>x.classList.remove("active"));document.getElementById(t).classList.add("active");const x=b||n[TAB_ORDER.indexOf(t)];if(x)x.classList.add("active");if(t==="loansTab")renderLoans();if(t==="statsTab"){populateYearFilter();renderStats();syncVaultVisibilityUI()}window.scrollTo({top:0,behavior:"smooth"})}
         function switchTab(t,b){
             if(t==="statsTab"&&!statsGateUnlocked){
-                const afterAuth=()=>{statsGateUnlocked=!0;vaultVisible=!0;activateTabNow(t,b)};
+                const afterAuth=()=>{statsGateUnlocked=!0;vaultVisible=!1;statsNumbersVisible=!1;activateTabNow(t,b)};
                 if(hasPasskeyCred()&&supportsPasskey()){verifyBiometricPasskey().then(ok=>{if(ok)afterAuth();else requireVaultPin(afterAuth)});return}
                 requireVaultPin(afterAuth);return;
             }
@@ -1112,8 +1119,9 @@
         }
 
         function onExpenseCategoryChange(){
-            const c=document.getElementById("expCategory").value,w=document.getElementById("expQuickChips"),gearBox=document.getElementById("gearUpgradeWrap");
+            const c=document.getElementById("expCategory").value,w=document.getElementById("expQuickChips"),gearBox=document.getElementById("gearUpgradeWrap"),newGearBox=document.getElementById("newGearBuyWrap");
             renderExpenseAmountChips(c);
+            if(newGearBox)newGearBox.style.display=c==="شراء معدة جديدة"?"block":"none";
             if(gearBox){gearBox.style.display=c==="تجديد معدات تصوير"?"block":"none";if(c==="تجديد معدات تصوير")selectGearUpgradeType(activeGearType)}
             if(c==="أكل"){w.style.display="flex";w.innerHTML=FOOD_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn ${l==="الشغل"?"selected":""}" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
             else if(c==="مصاريف شخصية"){w.style.display="flex";w.innerHTML=PERSONAL_NOTE_PRESETS.map(l=>`<button type="button" class="chip-btn" onclick="applyNotePreset('${l}',this)">${l}</button>`).join("")}
@@ -1127,11 +1135,12 @@
         function parseCalcSum(v){return Math.round(normalizeDigits(v).replace(/\s+/g,"").split("+").filter(Boolean).reduce((s,p)=>s+(parseFloat(p.replace(/[^0-9.-]/g,""))||0),0)*100)/100}
         function appendPlusToAmount(id){const e=document.getElementById(id);if(e&&e.value.trim()&&!e.value.trim().endsWith("+"))e.value=e.value.trim()+"+";e?.focus()}
         function evalAmountInput(id){const e=document.getElementById(id),t=parseCalcSum(e?.value||"");if(t>0)e.value=String(t)}
-        function normalizeSheetRecord(r,f="expense"){if(!r||typeof r!=="object")return null;const t=String(r.type||r.kind||r.categoryType||f).toLowerCase(),y=t.includes("inc")||t.includes("دخل")?"income":"expense",a=toNum(r.amount??r.value??0),n=String(r.reason??r.note??r.category??"أخرى").trim(),d=formatDisplayDate(r.date??"");if(a===0&&!r.reason&&!r.category)return null;return{id:String(r.id||`s_${y}_${r.row||Math.random().toString(36).slice(2,7)}`),row:r.row??r.rowIndex??null,type:y,amount:a,reason:n,date:d,walletId:r.walletId||null,walletTxId:r.walletTxId||null,pendingSync:!1}}
+        function isBookingPaymentReason(reason){const s=String(reason||"").trim();return s.startsWith("حجز:")||s.startsWith("دفعة عميل:")}
+        function normalizeSheetRecord(r,f="expense"){if(!r||typeof r!=="object")return null;const t=String(r.type||r.kind||r.categoryType||f).toLowerCase(),y=t.includes("inc")||t.includes("دخل")?"income":"expense",a=toNum(r.amount??r.value??0),n=String(r.reason??r.note??r.category??"أخرى").trim(),d=formatDisplayDate(r.date??"");if(y==="income"&&isBookingPaymentReason(n))return null;if(a===0&&!r.reason&&!r.category)return null;return{id:String(r.id||`s_${y}_${r.row||Math.random().toString(36).slice(2,7)}`),row:r.row??r.rowIndex??null,type:y,amount:a,reason:n,date:d,walletId:r.walletId||null,walletTxId:r.walletTxId||null,pendingSync:!1}}
         function loadLedgerCache(){try{return JSON.parse(localStorage.getItem(LEDGER_CACHE_KEY)||"[]")}catch(e){return[]}}
         function saveLedgerCache(r){try{localStorage.setItem(LEDGER_CACHE_KEY,JSON.stringify(r))}catch(e){}}
         function splitCategoryAndNote(s){const t=String(s||"").trim(),i=t.indexOf(" - ");return i>-1?{category:t.slice(0,i).trim(),note:t.slice(i+3).trim()}:{category:t||"أخرى",note:""}}
-        function initFinanceSections(){const t=new Date().toISOString().split("T")[0];document.getElementById("expDate").value=t;document.getElementById("incDate").value=t;const m=new Date().getMonth()+1;let o=`<option value="all">كل الشهور</option>`+arabicMonths.map((x,i)=>`<option value="${i+1}" ${i+1===m?"selected":""}>شهر ${x}</option>`).join("");document.getElementById("expMonthFilter").innerHTML=o;document.getElementById("incMonthFilter").innerHTML=o;ledgerRecords=loadLedgerCache();renderExpenses();renderExtraIncome()}
+        function initFinanceSections(){const t=new Date().toISOString().split("T")[0];document.getElementById("expDate").value=t;document.getElementById("incDate").value=t;const m=new Date().getMonth()+1;let o=`<option value="all">كل الشهور</option>`+arabicMonths.map((x,i)=>`<option value="${i+1}" ${i+1===m?"selected":""}>شهر ${x}</option>`).join("");document.getElementById("expMonthFilter").innerHTML=o;document.getElementById("incMonthFilter").innerHTML=o;ledgerRecords=loadLedgerCache().filter(x=>!(x.type==="income"&&isBookingPaymentReason(x.reason)));saveLedgerCache(ledgerRecords);renderExpenses();renderExtraIncome()}
 
         async function fetchLedgerFromSheet(s=!0){
             if(!navigator.onLine)return;
@@ -1148,6 +1157,7 @@
                 }).filter(Boolean);
 
                 const pendingLocal=localCache.filter(x=>{
+                    if(x.type==="income"&&isBookingPaymentReason(x.reason))return !1;
                     if(isEntryDeleted(x.id,x.walletTxId))return !1;
                     const alreadyInSheet=sheetList.some(sh=>String(sh.id)===String(x.id)||(x.walletTxId&&sh.walletTxId===x.walletTxId)||(sh.type===x.type&&toNum(sh.amount)===toNum(x.amount)&&sh.date===x.date&&sh.reason===x.reason));
                     return !alreadyInSheet&&(x.pendingSync||x.walletTxId||String(x.id).startsWith("exp_")||String(x.id).startsWith("inc_"));
@@ -1187,7 +1197,11 @@
             if(!c)return void alert("اختر الفئة أولاً");if(a<=0)return void alert("اكتب المبلغ");
             isSavingExpense=!0;const btn=document.getElementById("saveExpBtn");if(btn)btn.disabled=!0;
             try{
-                const i=document.getElementById("expDate").value||new Date().toISOString().split("T")[0],d=formatDisplayDate(i),walletId=document.getElementById("expWalletSelect")?.value||"pocket",walletLabel=WALLET_META[walletId]?.name||"👝 المحفظة الشخصية",rawNote=document.getElementById("expNote").value.trim(),gearSummary=c==="تجديد معدات تصوير"?buildGearUpgradeSummaryAndCommit():"",n=[gearSummary,rawNote,walletLabel].filter(Boolean).join(" • ");
+                const i=document.getElementById("expDate").value||new Date().toISOString().split("T")[0],d=formatDisplayDate(i),walletId=document.getElementById("expWalletSelect")?.value||"pocket",walletLabel=WALLET_META[walletId]?.name||"👝 المحفظة الشخصية",rawNote=document.getElementById("expNote").value.trim();
+                let gearSummary="";
+                if(c==="تجديد معدات تصوير")gearSummary=buildGearUpgradeSummaryAndCommit();
+                else if(c==="شراء معدة جديدة"){const gName=(document.getElementById("newGearNameInput")?.value||"").trim();if(gName){gearSummary=`معدة: ${gName}`;document.getElementById("newGearNameInput").value=""}}
+                const n=[gearSummary,rawNote,walletLabel].filter(Boolean).join(" • ");
                 await recordExpenseEntry({category:c,amount:a,dateStr:d,note:n,walletId});
                 document.getElementById("expCategory").value="";document.getElementById("expAmount").value="";document.getElementById("expNote").value="";
                 if(document.getElementById("expWalletSelect"))document.getElementById("expWalletSelect").value="pocket";
@@ -1225,21 +1239,24 @@
 
         async function recordIncomeEntry({category,amount,dateStr,note,walletId="pocket",source="income"}){
             const amt=toNum(amount);if(!category||amt<=0)return null;
-            const walletLabel=WALLET_META[walletId]?.name||"👝 المحفظة الشخصية";
-            const noteWithWallet=[note,walletLabel].filter(Boolean).join(" • ");
-            const r=noteWithWallet?`${category} - ${noteWithWallet}`:category;
-            const id="inc_"+Date.now();
-            ledgerRecords.push({id,row:null,type:"income",amount:amt,reason:r,date:dateStr,pendingSync:!0});
-            saveLedgerCache(ledgerRecords);
             if(source==="income"){
+                const walletLabel=WALLET_META[walletId]?.name||"👝 المحفظة الشخصية";
+                const noteWithWallet=[note,walletLabel].filter(Boolean).join(" • ");
+                const r=noteWithWallet?`${category} - ${noteWithWallet}`:category;
+                const id="inc_"+Date.now();
+                ledgerRecords.push({id,row:null,type:"income",amount:amt,reason:r,date:dateStr,pendingSync:!0});
+                saveLedgerCache(ledgerRecords);
                 applyExtraIncomeToWallet(walletId,amt,category,dateStr);
                 syncLedgerFilterToDate("incDate","incMonthFilter",renderExtraIncome);
+                renderStats();
+                await postWithOfflineQueue(LEDGER_SCRIPT_URL,{id,type:"income",amount:amt,reason:r,date:dateStr});
+                return id;
             }else if(source==="booking"){
                 applyClientPaymentToWallet(walletId,amt,category,dateStr);
+                renderStats();
+                return null;
             }
-            renderStats();
-            await postWithOfflineQueue(LEDGER_SCRIPT_URL,{id,type:"income",amount:amt,reason:r,date:dateStr});
-            return id;
+            return null;
         }
 
         async function addExtraIncome(){
@@ -1257,14 +1274,28 @@
         }
 
         async function deleteExtraIncome(r,id){if(!confirm("حذف الدخل؟"))return;const target=ledgerRecords.find(x=>x.id===id||(r&&Number(x.row)===Number(r)));recordDeletedEntry({ledgerId:target?.id||id,row:target?.row||r,type:"income"});ledgerRecords=ledgerRecords.filter(x=>x.id!==id&&(!r||Number(x.row)!==Number(r)));saveLedgerCache(ledgerRecords);renderExtraIncome();renderStats();if(r||id){await postWithOfflineQueue(LEDGER_SCRIPT_URL,{action:"delete",type:"income",id:target?.id||id,row:r?Number(r):null})}}
-        function renderExtraIncome(){const m=document.getElementById("incMonthFilter").value,l=ledgerRecords.filter(x=>x.type==="income"&&(m==="all"||parseBookingDate(x.date)?.m===Number(m))).slice().reverse();document.getElementById("totalIncomeSum").innerText=l.reduce((s,x)=>s+toNum(x.amount),0).toLocaleString()+" ج.م";document.getElementById("incomeCountPill").innerText=l.length+" عملية";if(!showIncomeList)return;document.getElementById("incomeList").innerHTML=l.map(x=>{const{category:c,note:n}=splitCategoryAndNote(x.reason);return`<div class="bento-card entry-row"><div class="entry-left"><div class="cat-ico-box">${INCOME_ICONS[c]||"✨"}</div><div><div class="entry-title">${c}</div><div class="entry-sub">📅 ${formatDisplayDate(x.date)}${n?" • "+n:""}</div></div></div><div class="entry-right"><span class="pill-paid">${toNum(x.amount).toLocaleString()} ج.م</span><button class="entry-del-btn" onclick="deleteExtraIncome(${x.row||null},'${x.id}')">✖</button></div></div>`}).join("")||`<p style="text-align:center;color:var(--muted);margin-top:20px">لا يوجد دخل إضافي</p>`}
+        function renderExtraIncome(){const m=document.getElementById("incMonthFilter").value,l=ledgerRecords.filter(x=>x.type==="income"&&!isBookingPaymentReason(x.reason)&&(m==="all"||parseBookingDate(x.date)?.m===Number(m))).slice().reverse();document.getElementById("totalIncomeSum").innerText=l.reduce((s,x)=>s+toNum(x.amount),0).toLocaleString()+" ج.م";document.getElementById("incomeCountPill").innerText=l.length+" عملية";if(!showIncomeList)return;document.getElementById("incomeList").innerHTML=l.map(x=>{const{category:c,note:n}=splitCategoryAndNote(x.reason);return`<div class="bento-card entry-row"><div class="entry-left"><div class="cat-ico-box">${INCOME_ICONS[c]||"✨"}</div><div><div class="entry-title">${c}</div><div class="entry-sub">📅 ${formatDisplayDate(x.date)}${n?" • "+n:""}</div></div></div><div class="entry-right"><span class="pill-paid">${toNum(x.amount).toLocaleString()} ج.م</span><button class="entry-del-btn" onclick="deleteExtraIncome(${x.row||null},'${x.id}')">✖</button></div></div>`}).join("")||`<p style="text-align:center;color:var(--muted);margin-top:20px">لا يوجد دخل إضافي</p>`}
 
         function loadLoans(){try{const raw=JSON.parse(localStorage.getItem(LOANS_KEY)||"null");if(Array.isArray(raw))return raw}catch(e){}const todayStr=formatDisplayDate(new Date().toISOString().split("T")[0]);const init=[{id:"loan_ehab",name:"إيهاب هليل",amount:1000,note:"سلفة",date:todayStr},{id:"loan_obaid",name:"محمد عبيد",amount:4500,note:"سلفة",date:todayStr},{id:"loan_salawy",name:"محمد السلاوي",amount:4200,note:"سلفة",date:todayStr},{id:"loan_hommos",name:"حمص ربيع",amount:3000,note:"سلفة",date:todayStr}];saveLoans(init);return init}
         function saveLoans(list){try{localStorage.setItem(LOANS_KEY,JSON.stringify(list))}catch(e){}}
-        function applyLoanOutFromWallet(walletId,amount,personName,dateStr){const amt=toNum(amount);if(!walletId||amt<=0)return;const data=loadWalletsData();if(!Array.isArray(data[walletId]))data[walletId]=[];data[walletId].push({id:"loanw_"+Date.now(),type:"out",amount:amt,reason:"سلفة: "+(personName||""),note:"",date:dateStr||formatDisplayDate(new Date().toISOString().split("T")[0])});saveWalletsData(data);renderWalletsSummary();syncWalletsToSheet()}
+        function applyLoanOutFromWallet(walletId,amount,personName,dateStr,loanId){
+            const amt=toNum(amount);if(!walletId||amt<=0)return null;
+            const data=loadWalletsData();if(!Array.isArray(data[walletId]))data[walletId]=[];
+            const txId="loanw_"+Date.now();
+            data[walletId].push({id:txId,type:"out",amount:amt,reason:"سلفة: "+(personName||""),note:"",date:dateStr||formatDisplayDate(new Date().toISOString().split("T")[0]),loanId:loanId||""});
+            saveWalletsData(data);renderWalletsSummary();syncWalletsToSheet();
+            return {walletId,txId};
+        }
+        function refundLoanToWallet(person,amountToRefund){
+            const amt=toNum(amountToRefund);if(!person||amt<=0)return;
+            const wid=(person.walletId&&WALLET_IDS.includes(person.walletId))?person.walletId:"cash";
+            const data=loadWalletsData();if(!Array.isArray(data[wid]))data[wid]=[];
+            data[wid].push({id:"loan_ref_"+Date.now(),type:"in",amount:amt,reason:"استرداد سلفة: "+(person.name||""),note:"تم حذف السلفة",date:formatDisplayDate(new Date().toISOString().split("T")[0]),loanId:person.id||""});
+            saveWalletsData(data);renderWalletsSummary();syncWalletsToSheet();
+        }
         function renderLoans(){const list=loadLoans().filter(x=>toNum(x.amount)>0);const total=list.reduce((s,x)=>s+toNum(x.amount),0);const sumEl=document.getElementById("totalLoansSum"),pillEl=document.getElementById("loansCountPill"),badgeEl=document.getElementById("loansCountBadge"),wrap=document.getElementById("loansList");if(sumEl)sumEl.innerText=total.toLocaleString()+" ج.م";if(pillEl)pillEl.innerText=list.length+" شخص";if(badgeEl)badgeEl.innerText=list.length;if(!wrap)return;wrap.innerHTML=list.map(x=>`<div class="bento-card"><div class="card-top"><div><div class="client-name">🤝 ${x.name}</div><div class="client-meta">📅 ${formatDisplayDate(x.date)||""}${x.note?" • "+x.note:""}</div></div><span class="pill-due">${toNum(x.amount).toLocaleString()} ج.م</span></div><div class="actions-row" style="margin-top:12px"><button class="btn btn-green" style="flex:1" onclick="openLoanActionModal('pay','${x.id}')">💵 تحصيل / سداد</button><button class="btn btn-gold" onclick="openLoanActionModal('add_amt','${x.id}')">➕ زود سلفة</button><button class="btn btn-danger" onclick="deleteLoanPerson('${x.id}')">🗑️</button></div></div>`).join("")||`<p style="text-align:center;color:var(--muted);margin-top:24px">مفيش سلف متبقية بره 🎉</p>`}
         function openAddLoanModal(){loanModalMode="add";document.getElementById("loanEditId").value="";document.getElementById("loanModalTitle").innerText="➕ إضافة سلفة جديدة";document.getElementById("loanNameGroup").style.display="block";document.getElementById("loanWalletGroup").style.display="block";document.getElementById("loanWalletLabel").innerText="الفلوس طلعت منين؟";document.getElementById("loanWalletSelect").value="pocket";document.getElementById("loanAmountLabel").innerText="المبلغ";document.getElementById("loanPersonName").value="";document.getElementById("loanAmountInput").value="";document.getElementById("loanNoteInput").value="";document.getElementById("loanSaveBtn").className="btn btn-gold";document.getElementById("loanSaveBtn").innerText="💾 حفظ السلفة";document.getElementById("loanModal").classList.add("open");syncModalLock()}
-        function openLoanActionModal(mode,id){const list=loadLoans(),person=list.find(x=>x.id===id);if(!person)return;loanModalMode=mode;document.getElementById("loanEditId").value=id;document.getElementById("loanNameGroup").style.display="none";document.getElementById("loanAmountInput").value="";document.getElementById("loanNoteInput").value="";document.getElementById("loanWalletGroup").style.display="block";document.getElementById("loanWalletSelect").value="pocket";if(mode==="pay"){document.getElementById("loanModalTitle").innerText=`💵 تحصيل سلفة من ${person.name}`;document.getElementById("loanAmountLabel").innerText=`هيسد قد إيه؟ (المتبقي: ${toNum(person.amount).toLocaleString()} ج.م)`;document.getElementById("loanWalletLabel").innerText="الفلوس هتدخل فين؟";document.getElementById("loanSaveBtn").className="btn btn-green";document.getElementById("loanSaveBtn").innerText="✅ تأكيد التحصيل"}else{document.getElementById("loanModalTitle").innerText=`➕ زيادة سلفة على ${person.name}`;document.getElementById("loanAmountLabel").innerText="هياخد قد إيه تاني؟";document.getElementById("loanWalletLabel").innerText="الفلوس طلعت منين؟";document.getElementById("loanSaveBtn").className="btn btn-gold";document.getElementById("loanSaveBtn").innerText="💾 حفظ الزيادة"}document.getElementById("loanModal").classList.add("open");syncModalLock()}
+        function openLoanActionModal(mode,id){const list=loadLoans(),person=list.find(x=>x.id===id);if(!person)return;loanModalMode=mode;document.getElementById("loanEditId").value=id;document.getElementById("loanNameGroup").style.display="none";document.getElementById("loanAmountInput").value="";document.getElementById("loanNoteInput").value="";document.getElementById("loanWalletGroup").style.display="block";document.getElementById("loanWalletSelect").value=person.walletId||"pocket";if(mode==="pay"){document.getElementById("loanModalTitle").innerText=`💵 تحصيل سلفة من ${person.name}`;document.getElementById("loanAmountLabel").innerText=`هيسد قد إيه؟ (المتبقي: ${toNum(person.amount).toLocaleString()} ج.م)`;document.getElementById("loanWalletLabel").innerText="الفلوس هتدخل فين؟";document.getElementById("loanSaveBtn").className="btn btn-green";document.getElementById("loanSaveBtn").innerText="✅ تأكيد التحصيل"}else{document.getElementById("loanModalTitle").innerText=`➕ زيادة سلفة على ${person.name}`;document.getElementById("loanAmountLabel").innerText="هياخد قد إيه تاني؟";document.getElementById("loanWalletLabel").innerText="الفلوس طلعت منين؟";document.getElementById("loanSaveBtn").className="btn btn-gold";document.getElementById("loanSaveBtn").innerText="💾 حفظ الزيادة"}document.getElementById("loanModal").classList.add("open");syncModalLock()}
 
         function saveLoanAction(){
             const amt=toNum(document.getElementById("loanAmountInput").value);if(amt<=0)return void alert("اكتب المبلغ الأول");
@@ -1272,19 +1303,34 @@
             let list=loadLoans();
             if(loanModalMode==="add"){
                 const name=document.getElementById("loanPersonName").value.trim();if(!name)return void alert("اكتب اسم الشخص");
+                const newId="loan_"+Date.now();
+                const txInfo=applyLoanOutFromWallet(walletId,amt,name,dateStr,newId);
                 const existing=list.find(x=>x.name.trim()===name);
-                if(existing){existing.amount=Math.round((toNum(existing.amount)+amt)*100)/100;existing.date=dateStr;if(note)existing.note=note}
-                else{list.push({id:"loan_"+Date.now(),name,amount:amt,note:note||"سلفة",date:dateStr})}
-                applyLoanOutFromWallet(walletId,amt,name,dateStr);
+                if(existing){existing.amount=Math.round((toNum(existing.amount)+amt)*100)/100;existing.date=dateStr;existing.walletId=walletId;existing.lastTxId=txInfo?.txId||existing.lastTxId;if(note)existing.note=note}
+                else{list.push({id:newId,name,amount:amt,note:note||"سلفة",date:dateStr,walletId,lastTxId:txInfo?.txId||""})}
             }else{
                 const id=document.getElementById("loanEditId").value,person=list.find(x=>x.id===id);if(!person)return;
-                if(loanModalMode==="add_amt"){person.amount=Math.round((toNum(person.amount)+amt)*100)/100;person.date=dateStr;if(note)person.note=note;applyLoanOutFromWallet(walletId,amt,person.name,dateStr)}
-                else{const paidAmt=Math.min(toNum(person.amount),amt);person.amount=Math.round((toNum(person.amount)-paidAmt)*100)/100;person.date=dateStr;if(note)person.note=note;applyExtraIncomeToWallet(walletId,paidAmt,`سداد سلفة: ${person.name}`,dateStr);list=list.filter(x=>toNum(x.amount)>0)}
+                if(loanModalMode==="add_amt"){
+                    const txInfo=applyLoanOutFromWallet(walletId,amt,person.name,dateStr,person.id);
+                    person.amount=Math.round((toNum(person.amount)+amt)*100)/100;person.date=dateStr;person.walletId=walletId;person.lastTxId=txInfo?.txId||person.lastTxId;if(note)person.note=note;
+                }else{
+                    const paidAmt=Math.min(toNum(person.amount),amt);person.amount=Math.round((toNum(person.amount)-paidAmt)*100)/100;person.date=dateStr;if(note)person.note=note;
+                    applyExtraIncomeToWallet(walletId,paidAmt,`سداد سلفة: ${person.name}`,dateStr);
+                    list=list.filter(x=>toNum(x.amount)>0);
+                }
             }
             saveLoans(list);renderLoans();syncLoansToSheet(list);closeModal("loanModal");
         }
 
-        function deleteLoanPerson(id){if(!confirm("حذف الشخص ده من قائمة السلف؟"))return;const next=loadLoans().filter(x=>x.id!==id);saveLoans(next);renderLoans();syncLoansToSheet(next)}
+        function deleteLoanPerson(id){
+            const list=loadLoans();
+            const person=list.find(x=>x.id===id);
+            if(!person)return;
+            if(!confirm(`حذف سلفة ${person.name} وإرجاع ${toNum(person.amount).toLocaleString()} ج.م للخزنة؟`))return;
+            refundLoanToWallet(person,person.amount);
+            const next=list.filter(x=>x.id!==id);
+            saveLoans(next);renderLoans();syncLoansToSheet(next);
+        }
 
         function cleanNumber(v){const s=normalizeDigits(v).trim(),n=parseInt(s.replace(/[^0-9]/g,""),10)||0;return s.startsWith("-")?-n:n}
         const saveCache=l=>{try{localStorage.setItem(OFFLINE_CACHE_KEY,JSON.stringify(l))}catch(e){}},loadCache=()=>{try{return JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY)||"[]")}catch(e){return[]}};
@@ -1385,10 +1431,10 @@
         async function saveQuickPayment(){const r=Number(document.getElementById("payRowIndex").value),b=allBookings.find(x=>Number(x.rowIndex)===r);if(!b)return;const addedPaid=toNum(document.getElementById("addNewPaid").value),addedTotal=toNum(document.getElementById("addExtraTotal").value),t=b.total+addedTotal,p=b.paid+addedPaid,walletId=document.getElementById("payWalletSelect")?.value||"pocket",payload={action:"admin_update",rowIndex:b.rowIndex,name:b.name,phone:b.phone||"",date:formatDisplayDate(b.date),event:b.event||"",location:b.location||"",total:t,paid:p};allBookings=allBookings.map(x=>Number(x.rowIndex)===r?{...x,total:t,paid:p}:x);saveCache(allBookings);if(addedPaid>0)await recordIncomeEntry({category:`دفعة عميل: ${b.name}`,amount:addedPaid,dateStr:formatDisplayDate(b.date)||formatDisplayDate(new Date().toISOString().split("T")[0]),note:b.event||"",walletId,source:"booking"});rerenderAll();closeModal("paymentModal");await sendPayloadSet(payload,null)}
 
         function populateMonthFilter(){document.getElementById("statsMonthSelect").innerHTML=`<option value="all" selected>كل الشهور</option>`+arabicMonths.map((m,i)=>`<option value="${i+1}">شهر ${m}</option>`).join("");populateYearFilter()}
-        function populateYearFilter(){const s=document.getElementById("statsYearSelect"),y=new Date().getFullYear(),t=manualStatsYear||y,e=new Set([y,t]);for(let i=2025;i<=2040;i++)e.add(i);allBookings.forEach(b=>{const p=parseBookingDate(b.date);if(p)e.add(p.y)});ledgerRecords.forEach(x=>{const p=parseBookingDate(x.date);if(p)e.add(p.y)});s.innerHTML=Array.from(e).sort((a,b)=>a-b).map(x=>`<option value="${x}" ${x===t?"selected":""}>${x}</option>`).join("")}
-        function onStatsYearChange(){const s=document.getElementById("statsYearSelect");manualStatsYear=parseInt(normalizeDigits(s.value),10)||new Date().getFullYear();renderStats()}
+        function populateYearFilter(){const s=document.getElementById("statsYearSelect"),y=Math.max(2026,new Date().getFullYear()),t=Math.max(2026,manualStatsYear||y),e=new Set([2026,y,t]);for(let i=2026;i<=2040;i++)e.add(i);allBookings.forEach(b=>{const p=parseBookingDate(b.date);if(p&&p.y>=2026)e.add(p.y)});ledgerRecords.forEach(x=>{const p=parseBookingDate(x.date);if(p&&p.y>=2026)e.add(p.y)});s.innerHTML=Array.from(e).sort((a,b)=>a-b).map(x=>`<option value="${x}" ${x===t?"selected":""}>${x}</option>`).join("")}
+        function onStatsYearChange(){const s=document.getElementById("statsYearSelect");manualStatsYear=Math.max(2026,parseInt(normalizeDigits(s.value),10)||new Date().getFullYear());renderStats()}
         function getFilteredStatsBookings(){const m=document.getElementById("statsMonthSelect").value,y=parseInt(normalizeDigits(document.getElementById("statsYearSelect").value),10);return{list:allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.y===y&&(m==="all"||p.m===+m)}),periodLabel:m==="all"?`كل الشهور ${y}`:`شهر ${arabicMonths[+m-1]} ${y}`}}
-        function getFilteredStatsLedger(t){const m=document.getElementById("statsMonthSelect").value,y=parseInt(normalizeDigits(document.getElementById("statsYearSelect").value),10);return{list:ledgerRecords.filter(x=>{const p=parseBookingDate(x.date);return x.type===t&&p&&p.y===y&&(m==="all"||p.m===+m)})}}
+        function getFilteredStatsLedger(t){const m=document.getElementById("statsMonthSelect").value,y=parseInt(normalizeDigits(document.getElementById("statsYearSelect").value),10);return{list:ledgerRecords.filter(x=>{const p=parseBookingDate(x.date);if(x.type==="income"&&isBookingPaymentReason(x.reason))return!1;return x.type===t&&p&&p.y===y&&(m==="all"||p.m===+m)})}}
         function toggleStatsMoneyVisibility(){statsNumbersVisible=!statsNumbersVisible;if(statsNumbersVisible)vaultVisible=!0;syncVaultVisibilityUI();renderStats()}
         function renderStats(){const{list}=getFilteredStatsBookings(),t=list.reduce((s,b)=>s+b.total,0),p=list.reduce((s,b)=>s+b.paid,0),r=t-p,e=getFilteredStatsLedger("expense").list.reduce((s,x)=>s+toNum(x.amount),0),i=getFilteredStatsLedger("income").list.reduce((s,x)=>s+toNum(x.amount),0);document.getElementById("statCount").innerText=list.length;const mask="••••";document.getElementById("statTotal").innerText=statsNumbersVisible?t.toLocaleString()+" ج.م":mask;document.getElementById("statPaid").innerText=statsNumbersVisible?p.toLocaleString()+" ج.م":mask;document.getElementById("statRem").innerText=statsNumbersVisible?r.toLocaleString()+" ج.م":mask;document.getElementById("statExpenses").innerText=statsNumbersVisible?e.toLocaleString()+" ج.م":mask;document.getElementById("statExtraIncome").innerText=statsNumbersVisible?i.toLocaleString()+" ج.م":mask;const n=p+i-e;document.getElementById("statNetTotal").innerText=statsNumbersVisible?n.toLocaleString()+" ج.م":mask;const fEl=document.getElementById("statNetFormula");if(fEl){fEl.style.display="none";fEl.innerText=""}const topBtn=document.getElementById("toggleAllStatsMoneyBtn");if(topBtn)topBtn.innerText=statsNumbersVisible?"🙈 إخفاء كل الأرقام":"👁️ إظهار كل الأرقام";renderWalletsSummary()}
         function openNetTotalModal(){const{list,periodLabel}=getFilteredStatsBookings(),p=list.reduce((s,b)=>s+b.paid,0),e=getFilteredStatsLedger("expense").list.reduce((s,x)=>s+toNum(x.amount),0),i=getFilteredStatsLedger("income").list.reduce((s,x)=>s+toNum(x.amount),0);document.getElementById("statsDrilldownTitle").innerText=`الصافي • ${periodLabel}`;document.getElementById("statsDrilldownSummary").innerHTML="";document.getElementById("statsDrilldownList").innerHTML=`<div class="money-grid"><div><span>المدفوع</span><b style="color:var(--success)">${statsNumbersVisible?p:"••••"}</b></div><div><span>دخل إضافي</span><b>${statsNumbersVisible?i:"••••"}</b></div><div><span>المصاريف</span><b style="color:var(--danger)">${statsNumbersVisible?e:"••••"}</b></div></div>`;document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock()}
@@ -1399,14 +1445,14 @@
         function openProfileByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;const rem=b.total-b.paid;document.getElementById("profileContent").innerHTML=`<p><b>الاسم:</b> ${b.name}</p><p><b>الموبايل:</b> ${b.phone||"-"}</p><p><b>التاريخ:</b> ${formatDisplayDate(b.date)}</p><p><b>المناسبة:</b> ${b.event||"-"}</p><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div></div><button class="btn btn-green" style="width:100%;margin-bottom:6px" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button><button class="btn btn-gold" style="width:100%" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل / حذف</button>`;document.getElementById("profileModal").classList.add("open");syncModalLock()}
         function closeModal(id){document.getElementById(id).classList.remove("open");syncModalLock()}
 
-        const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","طباعة","بنزين","مصاريف شخصية","مستلزمات الشغل","تغيير زيت","جمعية","كافيه","مواصلات","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","حلاقة","تجديد معدات تصوير","أخرى"];
+        const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","طباعة","بنزين","مصاريف شخصية","مستلزمات الشغل","تغيير زيت","جمعية","كافيه","مواصلات","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","حلاقة","شراء معدة جديدة","تجديد معدات تصوير","أخرى"];
         let activeWalletId="cash",activeWalletType="in",selectedWalletReason="";
 
         function syncVaultVisibilityUI(){const wrap=document.getElementById("vaultSectionWrap"),btn=document.getElementById("toggleVaultBtn"),lockBtn=document.getElementById("lockVaultBtn");if(!wrap||!btn)return;const showBox=statsGateUnlocked&&(vaultVisible||statsNumbersVisible);wrap.style.display=showBox?"block":"none";btn.innerText=showBox?"🙈 إخفاء الخزائن والسيولة":"👁️ إظهار الخزائن والسيولة";if(lockBtn)lockBtn.style.display=statsGateUnlocked?"inline-flex":"none"}
         function toggleVaultVisibility(){if(!statsGateUnlocked){switchTab("statsTab");return}vaultVisible=!(vaultVisible||statsNumbersVisible);if(!vaultVisible)statsNumbersVisible=!1;syncVaultVisibilityUI();renderStats()}
         function openVaultPinModalOnly(){pinRevealed.vault=!1;const inp=document.getElementById("vaultPinInput");inp.value="";inp.classList.remove("revealed");document.getElementById("vaultPinEyeBtn").innerText="👁️";document.getElementById("vaultPinError").style.display="none";syncPinStars("vaultPinInput","vaultPinStarsOverlay","vault");syncBiometricsUI();document.getElementById("vaultPinModal").classList.add("open");syncModalLock();setTimeout(()=>inp.focus(),60)}
         function requireVaultPin(fn){if(statsGateUnlocked){fn();return}pendingVaultAction=fn;openVaultPinModalOnly()}
-        function verifyVaultPin(){const entered=normalizeDigits(document.getElementById("vaultPinInput").value).replace(/\D/g,"").trim();if(entered!==getVaultPin()){document.getElementById("vaultPinError").innerText="رمز المرور غير صحيح";document.getElementById("vaultPinError").style.display="block";return}statsGateUnlocked=!0;vaultVisible=!0;const act=pendingVaultAction;pendingVaultAction=null;closeModal("vaultPinModal");if(act)act()}
+        function verifyVaultPin(){const entered=normalizeDigits(document.getElementById("vaultPinInput").value).replace(/\D/g,"").trim();if(entered!==getVaultPin()){document.getElementById("vaultPinError").innerText="رمز المرور غير صحيح";document.getElementById("vaultPinError").style.display="block";return}statsGateUnlocked=!0;vaultVisible=!1;statsNumbersVisible=!1;const act=pendingVaultAction;pendingVaultAction=null;closeModal("vaultPinModal");if(act)act()}
 
         function loadWalletsData(){try{const raw=JSON.parse(localStorage.getItem(WALLETS_KEY)||"null");if(raw&&typeof raw==="object")return raw}catch(e){}const init={};WALLET_IDS.forEach(id=>{init[id]=[{id:"init_"+id,type:"in",amount:WALLET_DEFAULTS[id],reason:"رصيد افتتاحي",note:"",date:formatDisplayDate(new Date().toISOString().split("T")[0])}]});saveWalletsData(init);return init}
         function saveWalletsData(d){try{localStorage.setItem(WALLETS_KEY,JSON.stringify(d))}catch(e){}}
@@ -1498,12 +1544,22 @@
         }
 
         async function deleteWalletTx(txId){
-            if(!confirm("حذف الحركة دي ومزامنتها مع المصاريف والشيت؟"))return;
+            if(!confirm("حذف الحركة دي ومزامنتها مع السلف والمصاريف والشيت؟"))return;
             const data=loadWalletsData(),target=(data[activeWalletId]||[]).find(x=>x.id===txId),trId=target?.transferId;
             if(trId){WALLET_IDS.forEach(id=>{data[id]=(data[id]||[]).filter(x=>x.transferId!==trId)})}else{data[activeWalletId]=(data[activeWalletId]||[]).filter(x=>x.id!==txId)}
             removePocketLedgerSync(target?.ledgerExpenseId,txId);
             saveWalletsData(data);
+
             if(target&&target.type==="out"){
+                if(target.loanId||String(target.reason||"").startsWith("سلفة:")){
+                    let loans=loadLoans();
+                    const person=loans.find(l=>(target.loanId&&l.id===target.loanId)||String(target.reason||"").includes(l.name));
+                    if(person){
+                        person.amount=Math.max(0,Math.round((toNum(person.amount)-toNum(target.amount))*100)/100);
+                        loans=loans.filter(l=>toNum(l.amount)>0);
+                        saveLoans(loans);renderLoans();syncLoansToSheet(loans);
+                    }
+                }
                 recordDeletedEntry({ledgerId:target.ledgerExpenseId||"",walletTxId:txId,type:"expense"});
                 const matchRec=ledgerRecords.find(x=>x.type==="expense"&&((target.ledgerExpenseId&&x.id===target.ledgerExpenseId)||x.walletTxId===txId||(toNum(x.amount)===toNum(target.amount)&&x.date===target.date&&String(x.reason||"").startsWith(String(target.reason||"")))));
                 if(matchRec){
