@@ -204,6 +204,8 @@
         .stat-val.red { color: var(--danger); }
 
         .bento-card { background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-top: 12px; }
+        .bento-card.clickable-row { cursor: pointer; transition: border-color .2s, transform .15s; }
+        .bento-card.clickable-row:hover { border-color: var(--border-glow); }
         .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
         .client-name { font-size: 1.08rem; font-weight: 800; }
         .client-meta { font-size: .8rem; color: var(--muted); margin-top: 3px; }
@@ -1438,7 +1440,60 @@
         function toggleStatsMoneyVisibility(){statsNumbersVisible=!statsNumbersVisible;if(statsNumbersVisible)vaultVisible=!0;syncVaultVisibilityUI();renderStats()}
         function renderStats(){const{list}=getFilteredStatsBookings(),t=list.reduce((s,b)=>s+b.total,0),p=list.reduce((s,b)=>s+b.paid,0),r=t-p,e=getFilteredStatsLedger("expense").list.reduce((s,x)=>s+toNum(x.amount),0),i=getFilteredStatsLedger("income").list.reduce((s,x)=>s+toNum(x.amount),0);document.getElementById("statCount").innerText=list.length;const mask="••••";document.getElementById("statTotal").innerText=statsNumbersVisible?t.toLocaleString()+" ج.م":mask;document.getElementById("statPaid").innerText=statsNumbersVisible?p.toLocaleString()+" ج.م":mask;document.getElementById("statRem").innerText=statsNumbersVisible?r.toLocaleString()+" ج.م":mask;document.getElementById("statExpenses").innerText=statsNumbersVisible?e.toLocaleString()+" ج.م":mask;document.getElementById("statExtraIncome").innerText=statsNumbersVisible?i.toLocaleString()+" ج.م":mask;const n=p+i-e;document.getElementById("statNetTotal").innerText=statsNumbersVisible?n.toLocaleString()+" ج.م":mask;const fEl=document.getElementById("statNetFormula");if(fEl){fEl.style.display="none";fEl.innerText=""}const topBtn=document.getElementById("toggleAllStatsMoneyBtn");if(topBtn)topBtn.innerText=statsNumbersVisible?"🙈 إخفاء كل الأرقام":"👁️ إظهار كل الأرقام";renderWalletsSummary()}
         function openNetTotalModal(){const{list,periodLabel}=getFilteredStatsBookings(),p=list.reduce((s,b)=>s+b.paid,0),e=getFilteredStatsLedger("expense").list.reduce((s,x)=>s+toNum(x.amount),0),i=getFilteredStatsLedger("income").list.reduce((s,x)=>s+toNum(x.amount),0);document.getElementById("statsDrilldownTitle").innerText=`الصافي • ${periodLabel}`;document.getElementById("statsDrilldownSummary").innerHTML="";document.getElementById("statsDrilldownList").innerHTML=`<div class="money-grid"><div><span>المدفوع</span><b style="color:var(--success)">${statsNumbersVisible?p:"••••"}</b></div><div><span>دخل إضافي</span><b>${statsNumbersVisible?i:"••••"}</b></div><div><span>المصاريف</span><b style="color:var(--danger)">${statsNumbersVisible?e:"••••"}</b></div></div>`;document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock()}
-        function openLedgerStatsDrilldown(t){const{list}=getFilteredStatsLedger(t),g={};list.forEach(x=>{const c=splitCategoryAndNote(x.reason).category;g[c]=(g[c]||0)+toNum(x.amount)});document.getElementById("statsDrilldownTitle").innerText=t==="expense"?"المصاريف حسب الفئة":"الدخل حسب الفئة";document.getElementById("statsDrilldownSummary").innerHTML="";document.getElementById("statsDrilldownList").innerHTML=Object.entries(g).map(([c,v])=>`<div class="bento-card entry-row"><b>${c}</b><span class="${t==="expense"?"pill-due":"pill-paid"}">${statsNumbersVisible?v.toLocaleString()+" ج.م":"••••"}</span></div>`).join("")||`<p style="color:var(--muted)">لا توجد بيانات</p>`;document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock()}
+
+        function openLedgerStatsDrilldown(t){
+            const{list}=getFilteredStatsLedger(t),g={};
+            list.forEach(x=>{const c=splitCategoryAndNote(x.reason).category;g[c]=(g[c]||0)+toNum(x.amount)});
+            const entries=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+            const totalSum=entries.reduce((s,[,v])=>s+v,0);
+            document.getElementById("statsDrilldownTitle").innerText=t==="expense"?"إحصائيات المصاريف":"إحصائيات الدخل الإضافي";
+            document.getElementById("statsDrilldownSummary").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><span class="pill-paid">الإجمالي: ${statsNumbersVisible?totalSum.toLocaleString()+" ج.م":"••••"}</span><button type="button" class="btn btn-gold" onclick="openAllLedgerEntriesModal('${t}')">📋 عرض كل العمليات (${list.length})</button></div>`;
+            document.getElementById("statsDrilldownList").innerHTML=entries.map(([c,v])=>{
+                const safeCat=encodeURIComponent(c);
+                return `<div class="bento-card entry-row clickable-row" onclick="openCategoryBreakdownModal('${t}',decodeURIComponent('${safeCat}'))"><div><b>${EXPENSE_ICONS[c]||INCOME_ICONS[c]||"📦"} ${c}</b><div style="font-size:.72rem;color:var(--muted)">اضغط لعرض التفاصيل</div></div><span class="${t==="expense"?"pill-due":"pill-paid"}">${statsNumbersVisible?v.toLocaleString()+" ج.م":"••••"}</span></div>`;
+            }).join("")||`<p style="color:var(--muted)">لا توجد بيانات</p>`;
+            document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock();
+        }
+
+        function openCategoryBreakdownModal(t,categoryName){
+            const{list}=getFilteredStatsLedger(t);
+            const items=list.filter(x=>{
+                const split=splitCategoryAndNote(x.reason);
+                if(split.category===categoryName)return !0;
+                if(categoryName==="مصاريف شخصية"&&(split.category==="حلاقة"||String(x.reason||"").includes("حلاقة")))return !0;
+                return !1;
+            }).slice().reverse();
+            const sum=items.reduce((s,x)=>s+toNum(x.amount),0);
+            document.getElementById("statsDrilldownTitle").innerText=`${EXPENSE_ICONS[categoryName]||INCOME_ICONS[categoryName]||"📦"} ${categoryName}`;
+            document.getElementById("statsDrilldownSummary").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><span class="${t==="expense"?"pill-due":"pill-paid"}">المجموع: ${sum.toLocaleString()} ج.م (${items.length})</span><button type="button" class="btn btn-ghost" onclick="openLedgerStatsDrilldown('${t}')">↩️ رجوع للفئات</button></div>`;
+            document.getElementById("statsDrilldownList").innerHTML=items.map(x=>{
+                const{category:c,note:n}=splitCategoryAndNote(x.reason);
+                const detailText=[c!==categoryName?c:"",n].filter(Boolean).join(" • ");
+                return `<div class="bento-card entry-row" style="background:#17171a"><div><div class="entry-title">${toNum(x.amount).toLocaleString()} ج.م</div><div class="entry-sub">📅 ${formatDisplayDate(x.date)}${detailText?" • "+detailText:""}</div></div><button class="entry-del-btn" onclick="deleteEntryFromDrilldown('${t}',${x.row||null},'${x.id}','${encodeURIComponent(categoryName)}')">✖</button></div>`;
+            }).join("")||`<p style="color:var(--muted)">لا توجد عمليات في هذا البند</p>`;
+            document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock();
+        }
+
+        function openAllLedgerEntriesModal(t){
+            const{list}=getFilteredStatsLedger(t);
+            const items=list.slice().reverse();
+            const sum=items.reduce((s,x)=>s+toNum(x.amount),0);
+            document.getElementById("statsDrilldownTitle").innerText=t==="expense"?"📋 كل عمليات المصاريف":"📋 كل عمليات الدخل الإضافي";
+            document.getElementById("statsDrilldownSummary").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><span class="${t==="expense"?"pill-due":"pill-paid"}">الإجمالي: ${sum.toLocaleString()} ج.م (${items.length})</span><button type="button" class="btn btn-ghost" onclick="openLedgerStatsDrilldown('${t}')">↩️ رجوع للفئات</button></div>`;
+            document.getElementById("statsDrilldownList").innerHTML=items.map(x=>{
+                const{category:c,note:n}=splitCategoryAndNote(x.reason);
+                return `<div class="bento-card entry-row" style="background:#17171a"><div><div class="entry-title">${EXPENSE_ICONS[c]||INCOME_ICONS[c]||"📦"} ${c} • ${toNum(x.amount).toLocaleString()} ج.م</div><div class="entry-sub">📅 ${formatDisplayDate(x.date)}${n?" • "+n:""}</div></div><button class="entry-del-btn" onclick="deleteEntryFromDrilldown('${t}',${x.row||null},'${x.id}','__ALL__')">✖</button></div>`;
+            }).join("")||`<p style="color:var(--muted)">لا توجد عمليات</p>`;
+            document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock();
+        }
+
+        async function deleteEntryFromDrilldown(t,row,id,scope){
+            if(t==="expense")await deleteExpense(row,id);
+            else await deleteExtraIncome(row,id);
+            if(scope==="__ALL__")openAllLedgerEntriesModal(t);
+            else openCategoryBreakdownModal(t,decodeURIComponent(scope));
+        }
+
         function openStatsDrilldown(m){const{list,periodLabel}=getFilteredStatsBookings(),i=m==="debtors"?list.filter(b=>b.total-b.paid>0):list;document.getElementById("statsDrilldownTitle").innerText=periodLabel;document.getElementById("statsDrilldownSummary").innerHTML="";document.getElementById("statsDrilldownList").innerHTML=i.map(b=>`<div class="bento-card entry-row"><div><b>${b.name}</b><div style="font-size:.74rem;color:var(--muted)">${formatDisplayDate(b.date)}</div></div><button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">تعديل</button></div>`).join("");document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock()}
         function clearSearch(){document.getElementById("searchInput").value="";renderSearch()}
         function renderSearch(){const q=normalizeDigits(document.getElementById("searchInput").value).trim().toLowerCase(),f=allBookings.filter(b=>b.name.toLowerCase().includes(q)||normalizeDigits(b.phone||"").includes(q)||formatDisplayDate(b.date).includes(q));document.getElementById("searchResults").innerHTML=f.map(b=>`<div class="bento-card entry-row"><div><b>${b.name}</b><div style="font-size:.74rem;color:var(--muted)">📅 ${formatDisplayDate(b.date)}</div></div><button class="btn btn-gold" onclick="openProfileByRow(${b.rowIndex})">ملف</button></div>`).join("")}
