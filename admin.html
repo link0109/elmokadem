@@ -1553,24 +1553,12 @@
                 const badge=m==="paid"?`<span class="pill-paid">دفع ${showAmt?paid.toLocaleString():mask}</span>`
                     :m==="debtors"?`<span class="pill-due">باقي ${showAmt?rem.toLocaleString():mask}</span>`
                     :`<span class="${rem>0?"pill-due":"pill-paid"}">${rem>0?"باقي "+(showAmt?rem.toLocaleString():mask):"خالص"}</span>`;
-                return `<div class="bento-card" style="background:#17171a">
-                    <div class="card-top">
-                        <div>
-                            <div class="client-name">${b.name}</div>
-                            <div class="client-meta">📅 ${formatDisplayDate(b.date)}${b.event?" • "+b.event:""}</div>
-                        </div>
-                        ${badge}
+                return `<div class="bento-card entry-row clickable-row" style="background:#17171a" onclick="openProfileByRow(${b.rowIndex})">
+                    <div style="min-width:0">
+                        <div class="client-name">${b.name}</div>
+                        <div class="client-meta">${formatDisplayDate(b.date)}</div>
                     </div>
-                    <div class="money-grid" style="margin-top:10px">
-                        <div><span>الكلي</span><b>${showAmt?total.toLocaleString():mask}</b></div>
-                        <div><span>المدفوع</span><b style="color:var(--success)">${showAmt?paid.toLocaleString():mask}</b></div>
-                        <div><span>المتبقي</span><b style="color:${rem>0?"var(--danger)":"var(--success)"}">${showAmt?rem.toLocaleString():mask}</b></div>
-                    </div>
-                    <div class="actions-row">
-                        ${rem>0?`<button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل / سداد</button>`:""}
-                        <button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل</button>
-                        <button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button>
-                    </div>
+                    ${badge}
                 </div>`;
             }).join("")||`<p style="text-align:center;color:var(--muted);padding:16px">لا توجد بيانات</p>`;
             document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock();
