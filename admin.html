@@ -1526,7 +1526,55 @@
             else openCategoryBreakdownModal(t,decodeURIComponent(scope));
         }
 
-        function openStatsDrilldown(m){const{list,periodLabel}=getFilteredStatsBookings(),i=m==="debtors"?list.filter(b=>b.total-b.paid>0):list;document.getElementById("statsDrilldownTitle").innerText=periodLabel;document.getElementById("statsDrilldownSummary").innerHTML="";document.getElementById("statsDrilldownList").innerHTML=i.map(b=>`<div class="bento-card entry-row"><div><b>${b.name}</b><div style="font-size:.74rem;color:var(--muted)">${formatDisplayDate(b.date)}</div></div><button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">تعديل</button></div>`).join("");document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock()}
+        function openStatsDrilldown(m){
+            const{list,periodLabel}=getFilteredStatsBookings();
+            let items=[],title=periodLabel,summaryHtml="";
+            if(m==="paid"){
+                items=list.filter(b=>toNum(b.paid)>0);
+                const sumPaid=items.reduce((s,b)=>s+toNum(b.paid),0);
+                title=`إجمالي المدفوع • ${periodLabel}`;
+                summaryHtml=`<div style="margin-bottom:10px"><span class="pill-paid">الإجمالي: ${statsNumbersVisible?sumPaid.toLocaleString()+" ج.م":"••••"} (${items.length})</span></div>`;
+            }else if(m==="debtors"){
+                items=list.filter(b=>(toNum(b.total)-toNum(b.paid))>0);
+                const sumRem=items.reduce((s,b)=>s+(toNum(b.total)-toNum(b.paid)),0);
+                title=`المتبقي عند العملاء • ${periodLabel}`;
+                summaryHtml=`<div style="margin-bottom:10px"><span class="pill-due">الإجمالي: ${statsNumbersVisible?sumRem.toLocaleString()+" ج.م":"••••"} (${items.length})</span></div>`;
+            }else{
+                items=list;
+                const sumTotal=items.reduce((s,b)=>s+toNum(b.total),0);
+                title=m==="bookings"?`عدد الحجوزات • ${periodLabel}`:`إجمالي المتفق عليه • ${periodLabel}`;
+                summaryHtml=`<div style="margin-bottom:10px"><span class="pill-paid" style="border-color:var(--border-glow);color:var(--gold-light);background:rgba(212,175,55,.14)">الإجمالي: ${statsNumbersVisible?sumTotal.toLocaleString()+" ج.م":"••••"} (${items.length})</span></div>`;
+            }
+            document.getElementById("statsDrilldownTitle").innerText=title;
+            document.getElementById("statsDrilldownSummary").innerHTML=summaryHtml;
+            const mask="••••";
+            document.getElementById("statsDrilldownList").innerHTML=items.map(b=>{
+                const total=toNum(b.total),paid=toNum(b.paid),rem=Math.max(0,total-paid),showAmt=statsNumbersVisible;
+                const badge=m==="paid"?`<span class="pill-paid">دفع ${showAmt?paid.toLocaleString():mask}</span>`
+                    :m==="debtors"?`<span class="pill-due">باقي ${showAmt?rem.toLocaleString():mask}</span>`
+                    :`<span class="${rem>0?"pill-due":"pill-paid"}">${rem>0?"باقي "+(showAmt?rem.toLocaleString():mask):"خالص"}</span>`;
+                return `<div class="bento-card" style="background:#17171a">
+                    <div class="card-top">
+                        <div>
+                            <div class="client-name">${b.name}</div>
+                            <div class="client-meta">📅 ${formatDisplayDate(b.date)}${b.event?" • "+b.event:""}</div>
+                        </div>
+                        ${badge}
+                    </div>
+                    <div class="money-grid" style="margin-top:10px">
+                        <div><span>الكلي</span><b>${showAmt?total.toLocaleString():mask}</b></div>
+                        <div><span>المدفوع</span><b style="color:var(--success)">${showAmt?paid.toLocaleString():mask}</b></div>
+                        <div><span>المتبقي</span><b style="color:${rem>0?"var(--danger)":"var(--success)"}">${showAmt?rem.toLocaleString():mask}</b></div>
+                    </div>
+                    <div class="actions-row">
+                        ${rem>0?`<button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل / سداد</button>`:""}
+                        <button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل</button>
+                        <button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button>
+                    </div>
+                </div>`;
+            }).join("")||`<p style="text-align:center;color:var(--muted);padding:16px">لا توجد بيانات</p>`;
+            document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock();
+        }
         function clearSearch(){document.getElementById("searchInput").value="";renderSearch()}
         function renderSearch(){const q=normalizeDigits(document.getElementById("searchInput").value).trim().toLowerCase(),f=allBookings.filter(b=>b.name.toLowerCase().includes(q)||normalizeDigits(b.phone||"").includes(q)||formatDisplayDate(b.date).includes(q));document.getElementById("searchResults").innerHTML=f.map(b=>`<div class="bento-card entry-row"><div><b>${b.name}</b><div style="font-size:.74rem;color:var(--muted)">📅 ${formatDisplayDate(b.date)}</div></div><button class="btn btn-gold" onclick="openProfileByRow(${b.rowIndex})">ملف</button></div>`).join("")}
         function openProfileByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;const rem=b.total-b.paid;const timingBadge=getEventTimingBadge(b.date,!0);document.getElementById("profileContent").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><span style="font-size:.84rem;color:var(--muted)">📅 ${formatDisplayDate(b.date)}</span>${timingBadge}</div><p><b>الاسم:</b> ${b.name}</p><p><b>الموبايل:</b> ${b.phone||"-"}</p><p><b>المناسبة:</b> ${b.event||"-"}</p><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div></div><button class="btn btn-green" style="width:100%;margin-bottom:6px" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button><button class="btn btn-gold" style="width:100%" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل / حذف</button>`;document.getElementById("profileModal").classList.add("open");syncModalLock()}
