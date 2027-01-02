@@ -171,10 +171,25 @@
 
         .next-event-card { margin-top: 12px; background: linear-gradient(135deg, rgba(212, 175, 55, .18) 0%, rgba(18, 18, 22, .94) 68%, rgba(16, 185, 129, .1) 100%); border: 1px solid var(--border-glow); border-radius: 20px; padding: 14px 16px; cursor: pointer; }
         .next-event-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .next-event-days { min-width: 72px; text-align: center; background: var(--gold-grad); color: #000; border-radius: 14px; padding: 8px 8px; font-weight: 900; line-height: 1.15; flex-shrink: 0; }
-        .next-event-days .big { font-size: 1.35rem; display: block; }
-        .next-event-days .today-lbl { font-size: .92rem; font-weight: 900; display: block; letter-spacing: .2px; }
-        .next-event-days .lbl { font-size: .64rem; display: block; }
+        .countdown-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: rgba(212, 175, 55, .16);
+            border: 1px solid rgba(250, 227, 156, .55);
+            color: var(--gold-light);
+            font-size: .78rem;
+            font-weight: 800;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .35);
+            flex-shrink: 0;
+        }
+        .countdown-chip.today-chip { background: rgba(16, 185, 129, .18); border-color: rgba(16, 185, 129, .55); color: #6ee7b7; }
+        .countdown-chip.past-chip { background: rgba(244, 63, 94, .14); border-color: rgba(244, 63, 94, .45); color: #fda4af; font-size: .72rem; padding: 4px 9px; border-radius: 10px; }
+        .countdown-chip.future-chip-sm { background: rgba(212, 175, 55, .14); border-color: rgba(212, 175, 55, .42); color: var(--gold-light); font-size: .72rem; padding: 4px 9px; border-radius: 10px; }
         .next-event-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
         .next-event-item { background: rgba(0, 0, 0, .35); border: 1px solid rgba(212, 175, 55, .2); border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
@@ -1365,6 +1380,23 @@
         function changeMonth(s){currentDate.setMonth(currentDate.getMonth()+s);renderCalendar()}
         function renderCalendar(){const y=currentDate.getFullYear(),m=currentDate.getMonth();document.getElementById("monthYearLabel").innerText=`${arabicMonths[m]} ${y}`;const o=(new Date(y,m,1).getDay()+1)%7,d=new Date(y,m+1,0).getDate(),t=new Date;let h=Array(o).fill(`<div class="cal-cell empty"></div>`).join("");for(let i=1;i<=d;i++){const s=`${String(i).padStart(2,"0")}/${String(m+1).padStart(2,"0")}/${y}`,l=allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.d===i&&p.m===m+1&&p.y===y}),isT=i===t.getDate()&&m===t.getMonth()&&y===t.getFullYear();h+=`<div class="cal-cell ${l.length?"has-booking":""} ${isT?"today":""}" onclick="openDayDetails('${s}')"><span class="day-num">${i}</span>${l.length?`<span class="booking-badge">${l.length===1?l[0].name.split(" ")[0]:l.length+" حجوزات"}</span>`:""}</div>`}document.getElementById("calDays").innerHTML=h}
 
+        function getEventDayDiff(dateStr){
+            const p=parseBookingDate(dateStr);
+            if(!p)return null;
+            const today=new Date();today.setHours(0,0,0,0);
+            const dt=new Date(p.y,p.m-1,p.d);dt.setHours(0,0,0,0);
+            return Math.round((dt-today)/86400000);
+        }
+        function getEventTimingBadge(dateStr,compact=false){
+            const diff=getEventDayDiff(dateStr);
+            if(diff===null)return "";
+            if(diff===0)return `<span class="countdown-chip today-chip">✦ مناسبة اليوم</span>`;
+            if(diff===1)return `<span class="countdown-chip ${compact?"future-chip-sm":""}">⏳ باقي يوم واحد</span>`;
+            if(diff>1)return `<span class="countdown-chip ${compact?"future-chip-sm":""}">⏳ متبقي ${diff} يوم</span>`;
+            const passed=Math.abs(diff);
+            return `<span class="countdown-chip past-chip">🕒 عدى ${passed} ${passed===1?"يوم":"أيام"}</span>`;
+        }
+
         function renderNextEventCountdown(){
             const wrap=document.getElementById("nextEventCardWrap");
             if(!wrap)return;
@@ -1382,9 +1414,9 @@
             const diffDays=dayEvents[0].diffDays;
             const dateStr=formatDisplayDate(dayEvents[0].date);
 
-            const badgeHtml=diffDays===0?`<span class="today-lbl">اليوم</span>`
-                :diffDays===1?`<span class="big">1</span><span class="lbl">غداً</span>`
-                :`<span class="big">${diffDays}</span><span class="lbl">يوم متبقي</span>`;
+            const chipHtml=diffDays===0?`<span class="countdown-chip today-chip">✦ اليوم</span>`
+                :diffDays===1?`<span class="countdown-chip">⏳ غداً</span>`
+                :`<span class="countdown-chip">⏳ متبقي ${diffDays} يوم</span>`;
 
             const itemsHtml=dayEvents.map(b=>{
                 const rem=Math.max(0,toNum(b.total)-toNum(b.paid));
@@ -1400,16 +1432,16 @@
             wrap.innerHTML=`<div class="next-event-card" onclick="openDayDetails('${dateStr}')">
                 <div class="next-event-top">
                     <div style="min-width:0;flex:1">
-                        <div style="font-size:.74rem;color:var(--gold-light);font-weight:800">⏳ المناسبة القادمة ${dayEvents.length>1?`(${dayEvents.length} مناسبات في نفس اليوم)`:""}</div>
+                        <div style="font-size:.76rem;color:var(--gold-light);font-weight:800">المناسبة القادمة ${dayEvents.length>1?`• ${dayEvents.length} حجوزات`:""}</div>
                         <div style="font-size:.82rem;color:var(--muted);margin-top:2px">📅 ${dateStr}</div>
                     </div>
-                    <div class="next-event-days">${badgeHtml}</div>
+                    ${chipHtml}
                 </div>
                 <div class="next-event-list">${itemsHtml}</div>
             </div>`;
         }
 
-        function openDayDetails(s){selectedFullDate=s;const[d,m,y]=s.split("/").map(Number),l=allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.d===d&&p.m===m&&p.y===y});document.getElementById("dayModalTitle").innerText=`حجوزات يوم ${s}`;document.getElementById("dayBookingsList").innerHTML=l.length?l.map(b=>{const r=b.total-b.paid;return`<div class="bento-card" style="background:#17171a"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">${b.event||""} • ${b.location||""}</div></div><span class="${r>0?"pill-due":"pill-paid"}">${r>0?"باقي "+r:"خالص"}</span></div><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${r}</b></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل</button><button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل</button></div></div>`}).join(""):`<p style="text-align:center;color:var(--muted);padding:16px">لا توجد حجوزات</p>`;document.getElementById("dayModal").classList.add("open");syncModalLock()}
+        function openDayDetails(s){selectedFullDate=s;const[d,m,y]=s.split("/").map(Number),l=allBookings.filter(b=>{const p=parseBookingDate(b.date);return p&&p.d===d&&p.m===m&&p.y===y});const timingChip=getEventTimingBadge(s,!0);document.getElementById("dayModalTitle").innerHTML=`<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><span>حجوزات يوم ${s}</span>${timingChip}</span>`;document.getElementById("dayBookingsList").innerHTML=l.length?l.map(b=>{const r=b.total-b.paid;return`<div class="bento-card" style="background:#17171a"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">${b.event||""} • ${b.location||""}</div></div><span class="${r>0?"pill-due":"pill-paid"}">${r>0?"باقي "+r:"خالص"}</span></div><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${r}</b></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل</button><button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل</button></div></div>`}).join(""):`<p style="text-align:center;color:var(--muted);padding:16px">لا توجد حجوزات</p>`;document.getElementById("dayModal").classList.add("open");syncModalLock()}
         function renderDebts(){const q=normalizeDigits(document.getElementById("debtSearchInput")?.value||"").trim().toLowerCase(),d=allBookings.filter(b=>b.total-b.paid>0);document.getElementById("debtCountBadge").innerText=d.length;document.getElementById("debtClientsCount").innerText=d.length+" عميل";document.getElementById("totalAllDebts").innerText=d.reduce((s,b)=>s+(b.total-b.paid),0).toLocaleString()+" ج.م";const f=d.filter(b=>b.name.toLowerCase().includes(q)||normalizeDigits(b.phone||"").includes(q)||formatDisplayDate(b.date).includes(q));document.getElementById("debtsResults").innerHTML=f.map(b=>{const r=b.total-b.paid,p=b.total>0?Math.min(100,Math.round(b.paid/b.total*100)):0,h=normalizeDigits(b.phone||"").replace(/\D/g,""),w=h.startsWith("0")?"2"+h:h;return`<div class="bento-card"><div class="card-top"><div><div class="client-name">${b.name}</div><div class="client-meta">📅 ${formatDisplayDate(b.date)} • ${b.event||""}</div></div><span class="pill-due">باقي ${r.toLocaleString()}</span></div><div class="prog-bg"><div class="prog-bar" style="width:${p}%"></div></div><div class="actions-row"><button class="btn btn-green" style="flex:1" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل</button>${w?`<a href="https://wa.me/${w}" target="_blank" class="btn btn-wa">💬 واتساب</a>`:""}<button class="btn btn-ghost" onclick="openProfileByRow(${b.rowIndex})">📂 ملف</button></div></div>`}).join("")||`<p style="text-align:center;color:var(--muted);margin-top:24px">لا يوجد عملاء عليهم فلوس 🎉</p>`}
         function openBookingForm(u=!1){closeModal("dayModal");document.getElementById("formModalTitle").innerText="إضافة حجز جديد";document.getElementById("editRowIndex").value="";document.getElementById("deleteBtn").style.display="none";document.getElementById("fName").value="";document.getElementById("fPhone").value="";document.getElementById("fDate").value=u&&selectedFullDate?toIsoDate(selectedFullDate):"";document.getElementById("fEvent").value="";onEventTypeChange();document.getElementById("fLocation").value="";document.getElementById("fTotal").value="0";document.getElementById("fPaid").value="0";const wg=document.getElementById("fWalletGroup"),ws=document.getElementById("fWalletSelect");if(wg)wg.style.display="block";if(ws)ws.value="pocket";calcRemaining();document.getElementById("formModal").classList.add("open");syncModalLock()}
         function matchEventOptionValue(selectEl, rawEvent){
@@ -1497,7 +1529,7 @@
         function openStatsDrilldown(m){const{list,periodLabel}=getFilteredStatsBookings(),i=m==="debtors"?list.filter(b=>b.total-b.paid>0):list;document.getElementById("statsDrilldownTitle").innerText=periodLabel;document.getElementById("statsDrilldownSummary").innerHTML="";document.getElementById("statsDrilldownList").innerHTML=i.map(b=>`<div class="bento-card entry-row"><div><b>${b.name}</b><div style="font-size:.74rem;color:var(--muted)">${formatDisplayDate(b.date)}</div></div><button class="btn btn-gold" onclick="editBookingByRow(${b.rowIndex})">تعديل</button></div>`).join("");document.getElementById("statsDrilldownModal").classList.add("open");syncModalLock()}
         function clearSearch(){document.getElementById("searchInput").value="";renderSearch()}
         function renderSearch(){const q=normalizeDigits(document.getElementById("searchInput").value).trim().toLowerCase(),f=allBookings.filter(b=>b.name.toLowerCase().includes(q)||normalizeDigits(b.phone||"").includes(q)||formatDisplayDate(b.date).includes(q));document.getElementById("searchResults").innerHTML=f.map(b=>`<div class="bento-card entry-row"><div><b>${b.name}</b><div style="font-size:.74rem;color:var(--muted)">📅 ${formatDisplayDate(b.date)}</div></div><button class="btn btn-gold" onclick="openProfileByRow(${b.rowIndex})">ملف</button></div>`).join("")}
-        function openProfileByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;const rem=b.total-b.paid;document.getElementById("profileContent").innerHTML=`<p><b>الاسم:</b> ${b.name}</p><p><b>الموبايل:</b> ${b.phone||"-"}</p><p><b>التاريخ:</b> ${formatDisplayDate(b.date)}</p><p><b>المناسبة:</b> ${b.event||"-"}</p><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div></div><button class="btn btn-green" style="width:100%;margin-bottom:6px" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button><button class="btn btn-gold" style="width:100%" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل / حذف</button>`;document.getElementById("profileModal").classList.add("open");syncModalLock()}
+        function openProfileByRow(r){const b=allBookings.find(x=>Number(x.rowIndex)===Number(r));if(!b)return;const rem=b.total-b.paid;const timingBadge=getEventTimingBadge(b.date,!0);document.getElementById("profileContent").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><span style="font-size:.84rem;color:var(--muted)">📅 ${formatDisplayDate(b.date)}</span>${timingBadge}</div><p><b>الاسم:</b> ${b.name}</p><p><b>الموبايل:</b> ${b.phone||"-"}</p><p><b>المناسبة:</b> ${b.event||"-"}</p><div class="money-grid" style="margin-top:10px"><div><span>الكلي</span><b>${b.total}</b></div><div><span>المدفوع</span><b style="color:var(--success)">${b.paid}</b></div><div><span>المتبقي</span><b style="color:var(--danger)">${rem}</b></div></div><button class="btn btn-green" style="width:100%;margin-bottom:6px" onclick="openPaymentModalByRow(${b.rowIndex})">💵 تحصيل دفعة</button><button class="btn btn-gold" style="width:100%" onclick="editBookingByRow(${b.rowIndex})">✏️ تعديل / حذف</button>`;document.getElementById("profileModal").classList.add("open");syncModalLock()}
         function closeModal(id){document.getElementById(id).classList.remove("open");syncModalLock()}
 
         const WALLETS_KEY="elmokadem_wallets_v6",REAL_OPENING_KEY="elmokadem_real_opening_v6",WALLET_IDS=["cash","pocket","vodafone","orange","instapay"],WALLET_DEFAULTS={cash:74700,pocket:80,vodafone:168.42,orange:81.60,instapay:360.15},DEFAULT_OPENING_EXTRA=0,WALLET_META={cash:{name:"💵 الخزنة (الدرج)"},pocket:{name:"👝 المحفظة الشخصية"},vodafone:{name:"📱 فودافون كاش"},orange:{name:"🟠 أورنج كاش"},instapay:{name:"🏦 إنستا باي"}},AUTO_DEDUCT_REASONS=["جمعية","شحن رصيد","تجديد باقة","شحن كارت فكة","فلوس طباعة","مصاريف الشقة","مصاريف البيت","مصاريف خطوبة","تحويل لشخص"],NO_PHONE_WITHDRAW_REASONS=["شحن رصيد","تجديد باقة","شحن كارت فكة"],EXPENSE_SYNC_REASONS=["أكل","طباعة","بنزين","مصاريف شخصية","مستلزمات الشغل","تغيير زيت","جمعية","كافيه","مواصلات","صيانة معدات التصوير","صيانة الموتوسيكل","قطع غيار الموتوسيكل","مصور مساعد","Media Coverage","مصاريف الخطوبة","مصاريف البيت","مصاريف الشقة","حلاقة","شراء معدة جديدة","تجديد معدات تصوير","أخرى"];
